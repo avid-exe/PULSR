@@ -199,7 +199,7 @@ dialog li button:not(:first-child){padding-inline:6px}
   dialog[open] h2{animation:panel-enter .22s ease-out}
   dialog .dismiss,header button svg,.downloadIcon{transition:rotate .18s ease-out,scale .16s,background-color .16s}
   header button:active svg{scale:.88}
-  #colors button::before{transition:scale .16s ease-out,filter .35s ease-out}
+  #colors button::before{transition:scale .16s ease-out}
   #colors button[aria-pressed=true]::before{scale:1.1}
   dialog label:has(input[type=range]:active){color:var(--accent)}
   @media(hover:hover){

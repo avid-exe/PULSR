@@ -79,12 +79,9 @@ fieldset.choices{border:0;min-width:0;padding:0;margin:0 0 16px}
 @keyframes panel-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 
 :root{--accent:#ededed}
-html:not(.has-palette) :is(main canvas,#sky),html:not(.has-palette) #colors button::before{filter:grayscale(1)}
+header a.brand,header h1 a{color:#fff}
 .has-palette .choices input:checked+span,.has-palette .preview #variants [aria-pressed=true]{
   background:color-mix(in srgb,var(--accent) 12%,#191919);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 42%,transparent)
 }
 .has-palette :is(input,summary){accent-color:var(--accent)}
-@media(prefers-reduced-motion:no-preference){
-  main canvas,#sky{transition:filter .35s ease-out}
-}
