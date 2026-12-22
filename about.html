@@ -1,15 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Music in motion · PULSR</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/src/pages.css"></head>
-<body><header><a class="brand" href="/about.html"><img src="/icon.svg" width="28" alt="">PULSR</a><a href="/developers.html">Developers</a><a href="/">Player ↗</a></header>
-<main><section><article><small>Music visualizer</small><h1>See what<br>you hear.</h1>
-<p>Drop a song into PULSR. Watch the bass push the ring out and the highs scatter into stars, all in the colours of your album cover.</p>
-<a class="primary" href="/">Open player ↗</a> <button id="listen">Play demo</button></article>
-<div class="preview"><canvas aria-label="Interactive preview"></canvas><div id="variants"></div></div></section>
-<div class="features">
-<article><h2>Listen offline</h2><p>Install the player and open local files without a connection. Your audio stays on your device.</p></article>
-<article><h2>Take it on stream</h2><p>Share a silent visualizer link, add a transparent OBS Browser Source or save a 720p clip with audio.</p></article>
-<article><h2>Make it yours</h2><p>Use a small canvas in your portfolio or connect the renderer to your own player.</p><a href="/developers.html">Build a widget →</a></article>
-</div></main>
-<footer><a href="https://github.com/avid-exe/PULSR">GitHub ↗</a><a href="https://www.4xdavid.me/">Built by David</a></footer>
-<script type="module" src="/src/pages.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PULSR — A visualizer for your music</title>
+<meta name="description" content="Play Night Signal, switch between four real-time visualizers or open a track from your device.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/sleeve.css">
+</head>
+<body>
+<header>
+  <a href="/about.html" class="brand"><img src="/icon.svg" width="26" alt="">PULSR</a>
+  <a href="/developers.html">Developers</a>
+  <a href="https://github.com/avid-exe/PULSR">GitHub ↗</a>
+</header>
+<main>
+  <div class="record">
+    <div class="print">
+      <div class="stamp"><span>David &nbsp; / &nbsp; 01</span><span>Mono</span></div>
+      <canvas aria-label="Live music visualizer"></canvas>
+      <div class="stamp"><span>12 bands</span><span>100 BPM</span></div>
+    </div>
+    <div class="deck">
+      <button id="listen" aria-label="Play demo" title="Play Night Signal"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg></button>
+      <label for="timeline">Night Signal</label>
+      <input type="range" id="timeline" aria-label="Seek demo" min="0" max="38.4" value="0" step=".01">
+      <time>0:00 / 0:38</time>
+    </div>
+  </div>
+  <article>
+    <h1>Your music, <br>in motion.</h1>
+    <p>Play a track from your device. PULSR follows twelve bands of sound and takes its colours from the cover.</p>
+    <a class="open" href="/">Open player <span>↗</span></a>
+    <section>
+      <h2>Visual styles</h2>
+      <div id="variants" aria-label="Choose a visualizer"></div>
+    </section>
+  </article>
+</main>
+<footer>
+  <h2>Liner notes</h2>
+  <div><p>Open <strong>Studio</strong> in the player to record a clip, share a silent live link or add a transparent overlay to OBS. Install the player to listen offline.</p>
+  <a href="/developers.html">Put PULSR on your site →</a></div>
+  <a href="https://www.4xdavid.me/">Made by David ↗</a>
+</footer>
+<script type="module" src="/src/pages.js"></script>
+</body></html>

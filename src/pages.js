@@ -4,9 +4,18 @@ import {styles} from './scenes.js'
 
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'),button=$('#listen')
+const timeline=$('#timeline')
+if(timeline) {
+  timeline.oninput=()=>audio.currentTime=timeline.valueAsNumber
+}
 const audio=new Audio(URL.createObjectURL(makeDemo()))
 audio.loop=true
 audio.volume=.38
+if(timeline) audio.ontimeupdate=()=>{
+  timeline.value=audio.currentTime
+  timeline.style.setProperty('--played',100*audio.currentTime/38.4+'%')
+  $('time').textContent='0:'+String(Math.floor(audio.currentTime)).padStart(2,'0')+' / 0:38'
+}
 let ctx,analyser,ring,variant='Orbit'
 const base="import {createPulsr} from 'https://pulsr-visualizer.vercel.app/pulsr.js'"
 function refresh(){
@@ -60,6 +69,11 @@ audio.addEventListener('play', () => {
 for(const name of styles) {
   const b=document.createElement('button')
   b.textContent=name
+  if(timeline) {
+    const paths=['M20 12a6 6 0 1 0 -12 0a6 6 0 1 0 12 0M26 12a12 3 0 1 0 -24 0a12 3 0 1 0 24 0','M1 12h5l3-7 5 14 4-10 3 3h6','M4 10v4m5-8v12m5-15v18m5-14v10m5-8v6','M5 12h.4m5-6h.4m0 12h.4m5-6h.4m4-8h.4m2 12h.4']
+    const index=styles.indexOf(name)
+    b.innerHTML='<span>0'+(index+1)+'</span>'+name+'<svg aria-hidden="true" viewBox="0 0 28 24"><path d="'+paths[index]+'"/></svg>'
+  }
   b.setAttribute('aria-pressed',String(name===variant))
   b.onclick=()=>{
     $('#variants [aria-pressed=true]').setAttribute('aria-pressed','false')
@@ -80,7 +94,12 @@ button.onclick=async()=>{
   await ctx.resume()
   if(audio.paused) await audio.play()
   else audio.pause()
-  button.textContent=audio.paused?'Play demo':'Pause demo'
+  const caption=audio.paused?'Play demo':'Pause demo'
+  if(timeline) {
+    button.setAttribute('aria-label',caption)
+    button.title=caption
+    button.querySelector('path').setAttribute('d',audio.paused?'M7 4v16l13-8Z':'M6 5h4v14H6zM14 5h4v14h-4z')
+  } else button.textContent=caption
 }
 if($('#copy')){
   $('#copy').onclick=async()=>{
