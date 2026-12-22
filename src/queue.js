@@ -3,11 +3,29 @@ import {slidingPanel} from './panel.js'
 // Decode one local thumbnail at a time and let removed files be collected.
 const metadata=new WeakMap()
 let pending=Promise.resolve()
+function mediaDuration(file){
+  return new Promise(resolve=>{
+    const probe=new Audio()
+    const url=URL.createObjectURL(file)
+    const timeout=setTimeout(finish,5000)
+    function finish(){
+      clearTimeout(timeout)
+      probe.onloadedmetadata=probe.onerror=null
+      resolve(probe.duration)
+      probe.removeAttribute('src')
+      probe.load()
+      URL.revokeObjectURL(url)
+    }
+    probe.preload='metadata'
+    probe.onloadedmetadata=probe.onerror=finish
+    probe.src=url
+  })
+}
 function trackInfo(file){
   if(!metadata.has(file)){
     pending=pending.then(async()=>{
       const {embeddedCover}=await import('./metadata.js')
-      const {blob,duration}=await embeddedCover(file)
+      const {blob,duration}=await embeddedCover(file).catch(()=>({}))
       let thumbnail
       if(blob){
         const bitmap=await createImageBitmap(blob)
@@ -19,7 +37,10 @@ function trackInfo(file){
         thumbnail=canvas.toDataURL()
       }
       return {duration,thumbnail}
-    }).catch(()=>({}))
+    }).catch(()=>({})).then(async info=>{
+      if(!Number.isFinite(info.duration)) info.duration=await mediaDuration(file)
+      return info
+    })
     metadata.set(file,pending)
   }
   return metadata.get(file)
@@ -95,6 +116,7 @@ export function setupQueue(load,notify) {
         row.classList.add('dragging')
         let target=i
         drag.onpointermove=event=>{
+          if(!row.isConnected) return
           const bounds=scroller.getBoundingClientRect()
           if(event.clientY>bounds.bottom-35) scroller.scrollTop+=12
           if(event.clientY<bounds.top+60) scroller.scrollTop-=12
