@@ -41,7 +41,7 @@ export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, pa
       pending=false
       impact=detectImpact(levels,dt)
       const energy=Math.max(...levels)
-      if(!motion.matches) clock+=Math.min(.06,dt)*energy
+      if(!motion.matches) clock+=Math.min(.06,dt)*(variant==='Twin Peaks'?1:energy)
       draw()
       if(!analyser && energy<.002) return
     }

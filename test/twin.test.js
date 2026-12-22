@@ -1,43 +1,41 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createDrift,createPeaks} from '../src/twin.js'
+import {createPeaks} from '../src/twin.js'
 
-test('both bass peaks stay across the ring while their separation changes',()=>{
+test('no idle peaks or repeated hits on sustained bass',()=>{
+  const peaks=createPeaks()
+  assert.equal(peaks(0,0).length,0)
+  assert.equal(peaks(.1,.8).length,1)
+  assert.equal(peaks(.3,.8).length,1)
+  assert.equal(peaks(.5,.8).length,0)
+  assert.equal(peaks(.7,.8).length,0)
+})
+
+test('new hits pop elsewhere while the old pair fades in place',()=>{
+  const values=[0,.5,.25,.5]
+  const peaks=createPeaks(()=>values.shift())
+  const original=peaks(0,1)[0]
+  const top=peaks(.033,.7)[0].power
+  peaks(.14,.1)
+  const [old,next]=peaks(.17,.95)
+  assert.equal(old,original)
+  assert.ok(old.power>0 && old.power<top)
+  assert.deepEqual([old.first,old.second],[0,Math.PI])
+  assert.deepEqual([next.first,next.second],[Math.PI/2,1.5*Math.PI])
+  assert.equal(peaks(.17,.95).length,2)
+  assert.equal(peaks(.4,.1).length,1)
+  assert.equal(peaks(.1,0).length,0)
+})
+
+test('random hits cover every quadrant and stay separated',()=>{
   let seed=91
   const peaks=createPeaks(()=> (seed=seed*16807%2147483647)/2147483647)
-  const gaps=[]
-  for(let frame=0;frame<3600;frame++){
-    const [a,b]=peaks(frame/60,frame%26===0?1:0)
-    const gap=Math.acos(Math.cos(a-b))
-    assert.ok(gap>2*Math.PI/3)
-    gaps.push(gap)
+  const sectors=new Set()
+  for(let i=0;i<100;i++){
+    const [p]=peaks(i*.5,1)
+    sectors.add(Math.floor(2*p.first/Math.PI))
+    assert.ok(Math.acos(Math.cos(p.first-p.second))>2*Math.PI/3)
+    peaks(i*.5+.25,0)
   }
-  assert.ok(Math.max(...gaps)-Math.min(...gaps)>.4)
-})
-
-test('ribbons travel around the full circle without jumping on kicks or seeks',()=>{
-  const move=createDrift(()=>.7)
-  let last=0
-  for(let i=0;i<360;i++) {
-    const {angle}=move(i/60,i%30===0?1:0)
-    assert.ok(Math.abs(angle-last)<.09)
-    last=angle
-  }
-  assert.ok(last>2*Math.PI)
-  assert.equal(move(1,1).angle,last)
-  assert.equal(move(1,0).angle,last)
-  assert.equal(move(0,0).angle,last)
-})
-
-test('a new bass attack can reverse the orbit and change peak spacing',()=>{
-  const values=[.8,.5,.5,.5,.1,.7,.95,.7]
-  const move=createDrift(()=>values.shift())
-  let before,after
-  for(let i=1;i<=90;i++) {
-    const state=move(i/60,i===46?1:0)
-    if(i===45) before=state
-    if(i===90) after=state
-  }
-  assert.ok(after.angle<before.angle)
-  assert.ok(after.spread>before.spread)
+  assert.equal(sectors.size,4)
 })

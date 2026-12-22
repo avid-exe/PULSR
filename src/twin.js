@@ -6,45 +6,45 @@ const bell=(angle,width)=>Math.exp((Math.cos(angle)-1)*2/(width*width))
 
 const motions=new WeakMap()
 
-// Choose a new course on an attack, then ease into it. Playback time
-// keeps a paused frame still, including while the canvas is resized.
-export function createDrift(random=Math.random) {
-  let angle=0, spread=0, desiredSpread=0, speed=0, target=0
-  let previousTime=0, previousKick=0, elapsed=0, interval=0
-  return (time,kick)=>{
-    const dt=Math.min(.08,Math.max(0,time-previousTime))
-    previousTime=time
-    if(!dt) return {angle,spread}
-    elapsed+=dt
-    const hit=kick>.42 && previousKick<=.42
-    previousKick=kick
-    if(elapsed>=interval || (hit && elapsed>.38)) {
-      const direction=target===0 ? (random()<.5?-1:1) : Math.sign(target)*(random()<.28?-1:1)
-      target=direction*(.65+random()*1.15)
-      desiredSpread=random()*.37-.08
-      elapsed=0
-      interval=1.3+random()*1.7
-    }
-    speed+=(target-speed)*(1-Math.exp(-dt*6))
-    spread+=(desiredSpread-spread)*(1-Math.exp(-dt*4))
-    angle+=speed*dt*(1+1.6*kick)
-    return {angle,spread}
-  }
-}
+const distance=(a,b)=>Math.acos(Math.cos(a-b))
 
+// Each attack creates a new pair. Old peaks never change angle while fading.
 export function createPeaks(random=Math.random) {
-  const first=createDrift(random), second=createDrift(random)
+  let bursts=[],old,previousTime=-Infinity,lastHit=-Infinity,previousKick=0
   return (time,kick)=>{
-    const left=first(time,kick), right=second(time,kick)
-    // Independent wandering within opposing sectors prevents bunching.
-    const a=left.angle+.29*Math.sin(right.angle)+left.spread
-    const b=left.angle+Math.PI+.29*Math.sin(left.angle*1.3)-right.spread+.2
-    return [a,b]
+    if(time<previousTime || time-previousTime>.5) {
+      bursts=[]
+      old=undefined
+      lastHit=-Infinity
+      previousKick=0
+    }
+    const hit=time!==previousTime && time-lastHit>=.115 &&
+      kick>.19 && kick-previousKick>.075
+    previousTime=time
+    previousKick=kick
+    bursts=bursts.filter(b=>time-b.start<.36)
+    if(hit) {
+      const fresh=angle=>!old || (distance(angle,old.first)>.55 && distance(angle,old.second)>.55)
+      let first,second
+      for(let i=0;i<16;i++) {
+        first=random()*tau
+        second=(first+tau*(.34+.32*random()))%tau
+        if(fresh(first) && fresh(second)) break
+      }
+      old={first,second,start:time,strength:kick}
+      bursts.push(old)
+      lastHit=time
+    }
+    for(const burst of bursts) {
+      const age=time-burst.start
+      const attack=.38+.62*Math.min(1,age/.033)
+      const release=Math.max(0,1-Math.max(0,age-.033)/.327)**2
+      burst.power=attack*release*(.28+.72*burst.strength)
+    }
+    return bursts
   }
 }
 
-// The two bass peaks share the kick but respond to different low bands.
-// Midrange lobes occupy the gaps on either side, even on sustained bass.
 export function twinPeaks(c,amp,t,colors,cover,impact) {
   const {width,height}=c.canvas
   // Leave room for a fully extended peak in every direction.
@@ -72,11 +72,9 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
   c.globalAlpha=1
   const core=.94+.06*kick
   if(!motions.has(c)) motions.set(c,createPeaks())
-  const [first,second]=motions.get(c)(t,kick)
-  const gap=(first+second)/2
-  const base=.3+.22*low+.5*kick
-  const strengthA=base+.19*amp(0)
-  const strengthB=base+.19*amp(1)
+  const bursts=motions.get(c)(t,kick)
+  const strengthA=.99+.19*amp(0)
+  const strengthB=.99+.19*amp(1)
   for(let layer=0;layer<2;layer++){
     const width=.31+.065*mid+.015*layer
     const offset=.035*layer
@@ -84,14 +82,16 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
     for(let edge=0;edge<2;edge++){
       for(let i=0;i<=384;i++){
         const angle=(edge?384-i:i)*tau/384
-        const a=bell(angle-first-offset,width)
-        const b=bell(angle-second+offset,width)
-        const sideA=bell(angle-gap-.14*amp(4),.39)
-        const sideB=bell(angle-gap-Math.PI+.14*amp(6),.39)
-        const sides=sideA*(.13+.35*amp(3)+.19*kick)+sideB*(.13+.35*amp(5)+.19*kick)
-        const wave=.055+.035*mid+high*(.022+.016*Math.cos(17*angle-5*t))
-        const spread=.023+.065*(a+b)+.032*mid
-        const radius=core+a*strengthA+b*strengthB+sides+wave
+        let peak=0
+        for(const burst of bursts) {
+          const a=bell(angle-burst.first-offset,width)
+          const b=bell(angle-burst.second+offset,width)
+          peak=Math.max(peak,burst.power*(a*strengthA+b*strengthB))
+        }
+        const wave=.055+mid*(.06+.05*Math.cos(6*angle))
+          +high*(.022+.016*Math.cos(17*angle))
+        const spread=.023+.065*peak+.032*mid
+        const radius=core+peak+wave
           -(layer*1.32+edge)*spread
         c.lineTo(radius*Math.sin(angle),-radius*Math.cos(angle))
       }
@@ -114,7 +114,6 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
     c.arc(0,0,d,0,tau)
     c.stroke()
   }
-  c.rotate(t*.32)
   c.strokeStyle='#ffffff'
   for(let i=0;i<3;i++){
     c.beginPath()
