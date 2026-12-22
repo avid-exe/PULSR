@@ -149,36 +149,37 @@ dialog input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 
 header{position:relative}
 #exportCard{
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  background:#191a25;border:1px solid #ffffff16;border-radius:14px;
-  padding:14px;color:#f6f6ff;font:13px/1.4 system-ui
+  display:flex;align-items:center;gap:0;flex-wrap:wrap;
+  background:#15161df7;border:1px solid #ffffff1a;border-radius:13px;
+  padding:5px;color:#f6f6ff;font:13px/1.35 system-ui
 }
-#outputs #exportCard{margin-top:14px}
+#outputs #exportCard{margin-top:12px}
 header #exportCard{
   position:absolute;top:100%;right:4vw;z-index:3;
-  width:min(368px,92vw);box-shadow:0 12px 36px #0006
+  width:min(262px,92vw);box-shadow:0 8px 24px #0004
 }
-.exportText{flex:1;min-width:max-content}
-#exportTitle{font-weight:600;font-size:14px}
-#exportDetails{display:block;color:#bcbccb;font-size:11px;margin-top:3px;font-variant-numeric:tabular-nums}
-#exportPercent{color:#ddd7ff;font-variant-numeric:tabular-nums}
+.exportText{min-width:0;flex:1;display:grid;gap:2px}
+#exportMessage{padding:5px 8px}
+.exportText strong{font:550 13px/17px system-ui}
+.exportText span{color:#aaaeba;font:11px/15px system-ui;font-variant-numeric:tabular-nums}
+#exportPercent{color:#dadce6;font-variant-numeric:tabular-nums;padding-right:6px}
 #exportPercent:empty{display:none}
-#exportProgress{appearance:none;border:0;border-radius:4px;overflow:hidden;width:100%;height:4px;background:#393a49;accent-color:var(--accent)}
+#exportProgress{appearance:none;border:0;border-radius:4px;overflow:hidden;width:100%;margin:3px 8px 7px;height:3px;background:#393a49;accent-color:var(--accent)}
 #exportProgress::-webkit-progress-bar{background:#393a49}
 #exportProgress::-webkit-progress-value{background:var(--accent)}
 #exportProgress::-moz-progress-bar{background:var(--accent)}
-#save{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--action-height);padding:0 12px;
-  background:color-mix(in srgb,var(--accent) 55%,white);color:#10111a;
-  font:600 13px system-ui;text-decoration:none;border-radius:9px}
-#save:hover{background:#fff}
-#save svg,#hideExport svg{width:17px}
-#hideExport{color:#c0bfd1}
+#save{display:flex;align-items:center;flex:1;gap:10px;padding:5px;
+  color:inherit;text-decoration:none;border-radius:9px}
+.downloadIcon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff0e;border:1px solid #ffffff17}
+#save:hover,#save:focus-visible{background:#ffffff08}
+#save:is(:hover,:focus-visible) .downloadIcon{background:#eeeef4;color:#101019}
+#save svg{width:17px}
+#hideExport{color:#a9abb8;min-width:40px}
+#hideExport svg{width:15px}
+#hideExport:hover{color:white}
 dialog #hideExport{display:none}
 dialog a.credits{color:#aaaabd;font-size:12px;text-decoration:none}
 dialog a.credits:hover{text-decoration:underline}
-@media(max-width:410px){
-  #exportCard #save{order:1;width:100%}
-}
 .recording #studioButton{color:#ff8686}
 .recording #studioButton::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 dialog a{display:inline-block;padding:8px 0;color:var(--accent)}

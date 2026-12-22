@@ -19,6 +19,7 @@ export function outputs(audio,graph,redraw) {
   $('#hideExport').onclick=()=>{dismissed=true;placeCard()}
   function showExport(label,info=''){
     dismissed=false
+    $('#exportMessage').hidden=!$('#save').hidden
     title.textContent=label
     details.textContent=info
     percent.textContent=''
@@ -120,9 +121,10 @@ export function outputs(audio,graph,redraw) {
         download=URL.createObjectURL(blob)
         link.href=download
         link.download='PULSR-'+Date.now()+'.'+recorder.ext
-        link.setAttribute('aria-label','Download '+recorder.ext.toUpperCase())
+        $('#downloadTitle').textContent='Download '+recorder.ext.toUpperCase()
+        $('#downloadInfo').textContent=surface.width+' × '+surface.height+' · '+(blob.size/1e6).toFixed(1)+' MB'
         link.hidden=false
-        showExport('Video ready',info+' · '+(blob.size/1e6).toFixed(1)+' MB')
+        showExport('Video ready')
         reset('')
         return
       }
