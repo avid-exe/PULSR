@@ -5,7 +5,7 @@ export function outputs(audio,graph,redraw) {
   const video=document.createElement('video')
   video.muted=true
   video.playsInline=true
-  let stream,recorder,destination,download,starting=false,busy=false,fps
+  let stream,recorder,download,starting=false,busy=false,fps
   const record=$('#record'),pip=$('#pip'),status=$('#outputStatus')
   const card=$('#exportCard'),studio=$('#studio'),bar=$('#exportProgress')
   const title=$('#exportTitle'),details=$('#exportDetails'),percent=$('#exportPercent')
@@ -133,12 +133,8 @@ export function outputs(audio,graph,redraw) {
       status.textContent='Preparing encoder…'
       begin()
       const {encode}=await import('./encode.js')
-      if(!destination) {
-        destination=ctx.createMediaStreamDestination()
-        analyser.connect(destination)
-      }
       let error=false
-      recorder=await encode(deferred?surface:stream,destination.stream.getAudioTracks()[0],container.value,
+      recorder=await encode(deferred?surface:stream,{ctx,analyser},container.value,
         surface.width,surface.height,fps,session=>{
           error=true
           if(session===recorder){

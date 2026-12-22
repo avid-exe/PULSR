@@ -1,4 +1,5 @@
 import {styleIcons} from './icons.js'
+import {interpolate} from './interpolate.js'
 import {snapshot} from './twin.js'
 import {editor} from './editor.js'
 import {createMeter,createImpact} from './spectrum.js'
@@ -133,7 +134,7 @@ function render(dt=0) {
   scene(c,...args)
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
   const blur=bg.value==='Blurred cover', motion=!reduced.matches
-  composite((target,frame=args,key=c)=>{
+  composite((target,frame=args,key=c,step=dt)=>{
     if(photo) backdrop(target,photo,blur)
     if(motion){
       const {width,height}=target.canvas
@@ -143,7 +144,7 @@ function render(dt=0) {
         atmosphere.canvas.width=w
         atmosphere.canvas.height=h
       }
-      exportSky(atmosphere,frame[0],frame[1],frame[2],dt,h/2)
+      exportSky(atmosphere,frame[0],frame[1],frame[2],step,h/2)
       target.drawImage(atmosphere.canvas,0,0,width,height)
     }
     scene(target,...frame,key)
@@ -151,8 +152,11 @@ function render(dt=0) {
     const frame=args.slice()
     frame[0]=shaped.slice()
     frame[7]=mode.value==='Waveform'?samples.slice():null
-    const key={bursts:snapshot(c)}
-    return target=>draw(target,frame,key)
+    const state={frame,bursts:snapshot(c)}
+    return {state,paint(target,next,mix,step){
+      const sample=interpolate(state,next,mix)
+      draw(target,sample.frame,sample,step)
+    }}
   })
 }
 reduced.onchange=()=>{

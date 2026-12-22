@@ -9,7 +9,7 @@ await build({...options,entryPoints:['src/app.js'],external:['./metadata.js','./
 await build({...options,entryPoints:['src/encode.js'],outfile:'dist/src/encode.js'})
 await build({...options,entryPoints:['src/watch.js'],outfile:'dist/src/watch.js'})
 await build({...options,entryPoints:['src/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
-for(const path of ['src/controls.css','about.html','developers.html','src/pages.css','src/sleeve.css','app.webmanifest','watch.html','index.html','icon.svg','src/style.css','src/metadata.js']) {
+for(const path of ['src/capture.js','src/controls.css','about.html','developers.html','src/pages.css','src/sleeve.css','app.webmanifest','watch.html','index.html','icon.svg','src/style.css','src/metadata.js']) {
   await copyFile(path,'dist/'+path)
 }
 
