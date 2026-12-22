@@ -3,9 +3,9 @@ import {paint} from './ring.js'
 import {twinPeaks} from './twin.js'
 
 export const styles=['Orbit','Waveform','Spectrum','Particles','Twin Peaks']
-export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0,fx=defaults) {
+export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0,fx=defaults,mirror) {
   const {width:w,height:h}=c.canvas
-  c.clearRect(0,0,w,h)
+  if(!mirror) c.clearRect(0,0,w,h)
   c.save()
   c.translate(w/2,h/2)
   const zoom=size*(1+.04*fx.punch*impact**3)
@@ -17,7 +17,7 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   colors.forEach((color,i)=>gradient.addColorStop(i/2,color))
   c.fillStyle=c.strokeStyle=gradient
   if(style==='Twin Peaks') {
-    twinPeaks(c,amp,t,colors,cover,impact,fx)
+    twinPeaks(c,amp,t,colors,cover,impact,fx,mirror)
   } else if(style==='Spectrum') {
     for(let i=0;i<48;i++) {
       const bin=i*11/47

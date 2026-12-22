@@ -6,6 +6,10 @@ const tau=Math.PI*2
 const bell=(angle,width)=>Math.exp((Math.cos(angle)-1)*2/(width*width))
 
 const motions=new WeakMap()
+const visible=new WeakMap()
+export function snapshot(c) {
+  return visible.get(c)?.map(b=>({...b})) || []
+}
 
 const distance=(a,b)=>Math.acos(Math.cos(a-b))
 
@@ -79,7 +83,7 @@ export function createPeaks(random=Math.random) {
   }
 }
 
-export function twinPeaks(c,amp,t,colors,cover,impact,fx=defaults) {
+export function twinPeaks(c,amp,t,colors,cover,impact,fx=defaults,key=c) {
   const {width,height}=c.canvas
   // Leave room for a fully extended peak in every direction.
   const r=Math.min(width,height)*.192
@@ -104,8 +108,12 @@ export function twinPeaks(c,amp,t,colors,cover,impact,fx=defaults) {
     c.fill()
   }
   c.globalAlpha=1
-  if(!motions.has(c)) motions.set(c,createPeaks())
-  const bursts=motions.get(c)(t,kick,amp,fx.peaks)
+  let bursts=key.bursts
+  if(!bursts){
+    if(!motions.has(key)) motions.set(key,createPeaks())
+    bursts=motions.get(key)(t,kick,amp,fx.peaks)
+    visible.set(c,bursts)
+  }
   // Follow the same attack and release as the peaks without stacking rapid kicks.
   let pulse=0
   for(const burst of bursts) pulse=Math.max(pulse,burst.power)

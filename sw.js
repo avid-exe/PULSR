@@ -1,5 +1,5 @@
 const cache='pulsr-__REV__'
-const files=['/','/index.html','/src/app.js','/src/style.css','/src/controls.css','/src/metadata.js','/icon.svg','/192.png','/512.png','/app.webmanifest']
+const files=['/','/index.html','/src/app.js','/src/encode.js','/src/style.css','/src/controls.css','/src/metadata.js','/icon.svg','/192.png','/512.png','/app.webmanifest']
 self.addEventListener('install',event=>event.waitUntil(caches.open(cache).then(c=>c.addAll(files))))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const key of await caches.keys()) if(key.startsWith('pulsr-') && key!==cache) await caches.delete(key)

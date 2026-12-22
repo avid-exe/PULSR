@@ -1,4 +1,5 @@
 import {styleIcons} from './icons.js'
+import {snapshot} from './twin.js'
 import {editor} from './editor.js'
 import {createMeter,createImpact} from './spectrum.js'
 import {scene,backdrop} from './scenes.js'
@@ -47,7 +48,9 @@ if(!palettes[manual]) manual=0
 const auto=$('#auto')
 
 const broadcast=share()
-const composite=outputs(canvas,sky,audio,()=>({ctx,analyser}))
+const exportSky=createSky()
+const atmosphere=document.createElement('canvas').getContext('2d')
+const composite=outputs(audio,()=>({ctx,analyser}),()=>render())
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
 const fx=editor($('#effects'),values=>{
   effects=values
@@ -126,9 +129,31 @@ function render(dt=0) {
   background.clearRect(0,0,sky.width,sky.height)
   if(photo) backdrop(background,photo,bg.value==='Blurred cover')
   if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,centerY,true)
-  scene(c,shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),effects)
+  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),effects]
+  scene(c,...args)
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
-  composite()
+  const blur=bg.value==='Blurred cover', motion=!reduced.matches
+  composite((target,frame=args,key=c)=>{
+    if(photo) backdrop(target,photo,blur)
+    if(motion){
+      const {width,height}=target.canvas
+      const scale=Math.min(1,1080/Math.max(width,height))
+      const w=Math.round(width*scale), h=Math.round(height*scale)
+      if(atmosphere.canvas.width!==w || atmosphere.canvas.height!==h){
+        atmosphere.canvas.width=w
+        atmosphere.canvas.height=h
+      }
+      exportSky(atmosphere,frame[0],frame[1],frame[2],dt,h/2)
+      target.drawImage(atmosphere.canvas,0,0,width,height)
+    }
+    scene(target,...frame,key)
+  },draw=>{
+    const frame=args.slice()
+    frame[0]=shaped.slice()
+    frame[7]=mode.value==='Waveform'?samples.slice():null
+    const key={bursts:snapshot(c)}
+    return target=>draw(target,frame,key)
+  })
 }
 reduced.onchange=()=>{
   updateMedia()

@@ -1,50 +1,44 @@
-export function outputs(canvas,sky,audio,graph) {
+export function outputs(audio,graph,redraw) {
   const $=s=>document.querySelector(s)
   const surface=document.createElement('canvas')
-  surface.width=1280
-  surface.height=720
-  const c=surface.getContext('2d')
+  const c=surface.getContext('2d',{alpha:false})
   const video=document.createElement('video')
   video.muted=true
   video.playsInline=true
-  let stream,recorder,destination,download,starting=false
+  let stream,recorder,destination,download,starting=false,busy=false,fps
   const record=$('#record'),pip=$('#pip'),status=$('#outputStatus')
-  const aspect=$('#aspect')
-  const formats={wide:[1280,720],vertical:[720,1280],square:[1080,1080]}
+  const aspect=$('#aspect'),quality=$('#quality'),container=$('#container')
   function resize(){
-    const [width,height]=formats[aspect.value]
-    $('#resolution').textContent=width+' × '+height
-    if(stream) return
-    surface.width=width
-    surface.height=height
+    const short=Number(quality.value),long=short*16/9
+    fps=short===2160?30:60
+    surface.width=aspect.value==='wide'?long:short
+    surface.height=aspect.value==='vertical'?long:short
+    $('#resolution').textContent=surface.width+' × '+surface.height+' · up to '+fps+' fps'
   }
-  aspect.oninput=resize
+  aspect.oninput=quality.oninput=resize
   resize()
-  function composite() {
-    if(!stream) return
+  let lastDraw=0
+  function composite(draw,freeze) {
+    if(recorder?.capture){
+      if(!busy) recorder.capture(()=>freeze(draw))
+      return
+    }
+    const now=performance.now()
+    if(!stream || now-lastDraw<1000/fps-2) return
+    lastDraw=now
     c.fillStyle='#08090f'
-    const {width,height}=surface
-    c.fillRect(0,0,width,height)
-    if(!canvas.width || !canvas.height || !sky.width || !sky.height) return
-    const fill=Math.max(width/sky.width,height/sky.height)
-    c.drawImage(sky,(width-sky.width*fill)/2,(height-sky.height*fill)/2,sky.width*fill,sky.height*fill)
-    const round=['Orbit','Twin Peaks','Particles'].includes($('#style').value)
-    const scale=round ? Math.min(width,height)/Math.min(canvas.width,canvas.height)
-      : Math.min(width/canvas.width,height/canvas.height)
-    const w=canvas.width*scale,h=canvas.height*scale
-    c.drawImage(canvas,(width-w)/2,(height-h)/2,w,h)
+    c.fillRect(0,0,surface.width,surface.height)
+    draw(c)
   }
   function begin(){
-    stream ||= surface.captureStream(30)
-    for(const radio of document.querySelectorAll('[name=aspect]')) radio.disabled=true
-    composite()
-    return stream.getVideoTracks()[0]
+    stream ||= surface.captureStream(fps)
+    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container]')) radio.disabled=true
   }
   function release(){
-    if(recorder || document.pictureInPictureElement===video || starting) return
+    if(recorder || document.pictureInPictureElement===video || starting || busy) return
     stream?.getTracks().forEach(track=>track.stop())
     stream=null
-    for(const radio of document.querySelectorAll('[name=aspect]')) radio.disabled=false
+    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container]')) radio.disabled=false
     video.srcObject=null
   }
   pip.disabled=!document.pictureInPictureEnabled || !surface.captureStream
@@ -53,6 +47,8 @@ export function outputs(canvas,sky,audio,graph) {
     starting=true
     try {
       begin()
+      lastDraw=0
+      redraw()
       video.srcObject=stream
       await video.play()
       await video.requestPictureInPicture()
@@ -61,58 +57,82 @@ export function outputs(canvas,sky,audio,graph) {
     finally {starting=false;release()}
   }
   video.onleavepictureinpicture=()=>{pip.textContent='Picture-in-picture';release()}
-  record.disabled=!window.MediaRecorder || !surface.captureStream
-  record.onclick=()=>{
-    if(recorder) {
-      record.disabled=true
-      recorder.stop()
-      return
-    }
+  function lockMedia(locked){
+    for(const control of document.querySelectorAll('[name=backdrop],#image')) control.disabled=locked
+    pip.disabled=locked || !document.pictureInPictureEnabled || !surface.captureStream
+  }
+  function reset(text){
+    lockMedia(false)
+    status.textContent=text
+    record.textContent='Record video'
+    record.disabled=busy=false
+    recorder=null
+    document.body.classList.remove('recording')
+    release()
+  }
+  const failed='Could not encode both tracks. Try Full HD in a current desktop browser.'
+  if(!surface.captureStream || !window.VideoEncoder || !window.AudioEncoder){
+    record.disabled=true
+    status.textContent='Recording needs a browser with WebCodecs audio and video support.'
+  }
+  record.onclick=async()=>{
+    if(busy) return
     const {ctx,analyser}=graph()
-    if(!ctx || audio.paused) {
+    if(!recorder && (!ctx || audio.paused)) {
       status.textContent='Play a track first, then start recording'
       return
     }
-    const type=['video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
-    if(!type) { status.textContent='This browser cannot record video';return }
-    const chunks=[]
+    busy=record.disabled=true
     try {
+      if(recorder) {
+        status.textContent='Finishing recording…'
+        const blob=await recorder.finish(percent=>status.textContent='Rendering '+percent+'%')
+        const link=$('#save')
+        if(download) URL.revokeObjectURL(download)
+        download=URL.createObjectURL(blob)
+        link.href=download
+        link.download='PULSR-'+Date.now()+'.'+recorder.ext
+        link.textContent='Download '+recorder.ext.toUpperCase()
+        link.hidden=false
+        reset('Recording ready')
+        return
+      }
+      const deferred=$('#backdrop').value!=='Custom video' && document.pictureInPictureElement!==video
+      lockMedia(true)
+      status.textContent='Preparing encoder…'
+      begin()
+      const {encode}=await import('./encode.js')
       if(!destination) {
         destination=ctx.createMediaStreamDestination()
         analyser.connect(destination)
       }
-      const tracks=[begin(),...destination.stream.getAudioTracks()]
-      recorder=new MediaRecorder(new MediaStream(tracks),{mimeType:type,videoBitsPerSecond:5000000})
-      recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data)}
-      recorder.onstop=()=>{
-        const link=$('#save')
-        if(chunks.length){
-          if(download) URL.revokeObjectURL(download)
-          download=URL.createObjectURL(new Blob(chunks,{type}))
-          link.href=download
-          link.download='PULSR-'+Date.now()+(type.includes('mp4')?'.mp4':'.webm')
-          link.hidden=false
-        }
-        status.textContent=chunks.length?'Recording ready':'Recording failed'
-        record.textContent='Record video'
-        record.disabled=false
-        recorder=null
-        document.body.classList.remove('recording')
-        release()
+      let error=false
+      recorder=await encode(deferred?surface:stream,destination.stream.getAudioTracks()[0],container.value,
+        surface.width,surface.height,fps,session=>{
+          error=true
+          if(session===recorder){
+            session.cancel()
+            if(!busy) reset(failed)
+          }
+        })
+      if(error || audio.paused){
+        recorder.cancel()
+        reset(error?failed:'Playback paused before recording started')
+        return
       }
-      recorder.start(1000)
-      composite()
-      tracks[0].requestFrame?.()
       $('#save').hidden=true
       document.body.classList.add('recording')
-      status.textContent='Recording video with track audio, even when muted'
+      status.textContent=recorder.ext==='mkv' && container.value==='MP4'
+        ? 'MP4 unavailable here. Recording MKV with track audio.'
+        : 'Recording '+container.value+' with track audio, even when muted'
       record.textContent='Stop recording'
+      busy=record.disabled=false
+      redraw()
     } catch {
-      recorder=null
-      release()
-      status.textContent='Recording unavailable in this browser'
+      recorder?.cancel()
+      reset(failed)
     }
   }
-  audio.addEventListener('pause',()=>{if(recorder?.state==='recording') record.click()})
+  audio.addEventListener('pause',()=>{if(recorder && !busy) record.click()})
   return composite
 }
