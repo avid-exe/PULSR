@@ -1,7 +1,7 @@
 import {paint} from './ring.js'
 
 export const styles=['Orbit','Waveform','Spectrum','Particles']
-export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples) {
+export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0) {
   const {width:w,height:h}=c.canvas
   c.clearRect(0,0,w,h)
   c.save()
@@ -16,7 +16,7 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples) 
     for(let i=0;i<48;i++) {
       const bin=i*11/47
       const a=Math.floor(bin),f=bin-a
-      const height=h*(.015+.78*((1-f)*amp(a)+f*amp(Math.min(11,a+1))))
+      const height=h*(.015+(.78+.16*impact*(1-i/48))*((1-f)*amp(a)+f*amp(Math.min(11,a+1))))
       c.beginPath()
       c.roundRect((i-24)*width/48,-height/2,width/64,height,width/128)
       c.fill()
@@ -27,7 +27,7 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples) 
       const a=i*2.39996+t*(.07+.012*(i%9))
       const band=Math.floor(i*12/850)
       const power=amp(band)
-      const d=r*(.38+band*.058+power*(.1+.72*(i%23)/23))
+      const d=r*(.38+band*.058+power*(.1+.72*(i%23)/23)+impact*.55*(1-band/11))
       c.globalAlpha=.24+.7*power
       c.fillStyle=colors[band%3]
       c.beginPath()
@@ -40,12 +40,12 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples) 
     for(let i=0;i<512;i++){
       const x=i/511
       const value=samples ? samples[i] : Math.sin(x*60+t)*bands[Math.floor(x*11.99)]
-      c.lineTo((x-.5)*width,Math.max(-1,Math.min(1,value*gain))*h*.44)
+      c.lineTo((x-.5)*width,Math.max(-1,Math.min(1,value*gain*(1+impact*.85)))*h*.44)
     }
     c.stroke()
   } else {
     c.translate(-w/2,-h/2)
-    paint(c,bands,colors,gain,t,cover)
+    paint(c,bands,colors,gain,t,cover,impact)
   }
   c.restore()
 }

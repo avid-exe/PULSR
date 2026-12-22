@@ -1,4 +1,4 @@
-import {createMeter} from './spectrum.js'
+import {createMeter,createImpact} from './spectrum.js'
 import {scene,backdrop} from './scenes.js'
 import {lookup} from './lookup.js'
 import {palettes} from './ring.js'
@@ -25,6 +25,7 @@ const gain = $('#gain')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let ctx, analyser, meter, bins, output, url, frame, last=0
 let levels=new Float32Array(12)
+let detectImpact=createImpact(), impact=0
 let colors=palettes[0]
 let cover, coverColors, revision=0, manual=0
 function remember(key,value) {
@@ -80,7 +81,7 @@ function render(dt=0) {
   background.clearRect(0,0,sky.width,sky.height)
   if(photo) backdrop(background,photo)
   if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,centerY,true)
-  scene(c,shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples)
+  scene(c,shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber))
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
   composite()
 }
@@ -107,6 +108,7 @@ function animate(now) {
     if(mode.value==='Waveform') analyser.getFloatTimeDomainData(samples)
     const dt=(now-last)/1000
     levels=meter(bins,dt)
+    impact=detectImpact(levels,dt)
     last=now
     render(Math.min(.1,dt))
   }
@@ -200,6 +202,8 @@ function load(file) {
   $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
   samples.fill(0)
   levels.fill(0)
+  detectImpact=createImpact()
+  impact=0
   drawSky=createSky()
   choose(presets[manual],palettes[manual])
   if(file) {

@@ -1,4 +1,6 @@
 import {scene,styles} from './scenes.js'
+import {createImpact} from './spectrum.js'
+const detectImpact=createImpact()
 const [room,mode]=location.hash.slice(1).split('/')
 document.body.classList.toggle('obs',mode==='obs')
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),message=document.querySelector('p')
@@ -21,12 +23,13 @@ socket.onmessage=e=>{
   const data=new Uint8Array(e.data)
   const now=performance.now()
   if(data.length!==24 || (reduced.matches && now-last<200)) return
+  const dt=(now-last)/1000
   last=now
   const levels=Float32Array.from(data.slice(0,12),n=>n/255)
   const hex=Array.from(data.slice(12,21),n=>n.toString(16).padStart(2,'0')).join('')
   const colors=hex.match(/.{6}/g).map(x=>'#'+x)
   message.hidden=true
-  scene(c,levels,colors,data[23]/100,reduced.matches?0:now/1000,null,styles[data[21]],data[22]/100)
+  scene(c,levels,colors,data[23]/100,reduced.matches?0:now/1000,null,styles[data[21]],data[22]/100,null,reduced.matches?0:detectImpact(levels,dt))
   clearTimeout(timer)
   timer=setTimeout(()=>idle('Waiting for music…'),2000)
 }

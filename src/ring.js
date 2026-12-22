@@ -44,7 +44,7 @@ function label(c,r,colors,cover) {
   c.restore()
 }
 
-export function paint(c,levels,colors,sensitivity,seconds,cover) {
+export function paint(c,levels,colors,sensitivity,seconds,cover,impact=0) {
   const {width:w,height:h}=c.canvas
   const r=Math.min(w*.316,h*.325)
   const bass=Math.max(...levels.subarray(0,3))
@@ -69,8 +69,8 @@ export function paint(c,levels,colors,sensitivity,seconds,cover) {
   for(let i=0;i<144;i++) {
     const a=i*tau/144
     const amp=Math.min(1,contour(levels,a)*sensitivity)
-    c.globalAlpha=.34+amp*.6
-    c.lineWidth=r*.006
+    c.globalAlpha=Math.min(1,.34+amp*.6+impact*.28)
+    c.lineWidth=r*(.006+.004*impact)
     c.beginPath()
     for(const d of [1.38,1.38+(i%6===0?.045:.019)+amp*.09]) c.lineTo(Math.cos(a)*r*d,Math.sin(a)*r*d)
     c.stroke()
@@ -88,12 +88,12 @@ export function paint(c,levels,colors,sensitivity,seconds,cover) {
     c.stroke()
   }
   c.globalAlpha=1
-  label(c,r*((cover ? .65 : .49)+.035*bass),colors,cover)
+  label(c,r*((cover ? .65 : .49)+.035*bass+.145*impact),colors,cover)
   c.globalCompositeOperation='lighter'
   for(let j=0;j<=14;j++) {
     const f=j/14
     c.globalAlpha=j===0||j===14?.92:.19
-    c.lineWidth=r*(j===0?.014:.006)
+    c.lineWidth=r*(j===0?.014+.009*impact:.006)
     c.shadowColor=colors[j?1:0]
     c.shadowBlur=j===0||j===14?r*.06:0
     c.beginPath()
@@ -101,7 +101,7 @@ export function paint(c,levels,colors,sensitivity,seconds,cover) {
       const a=i*tau/256
       const amp=Math.min(1,contour(levels,a+.22*f)*sensitivity)
       const ripple=.5+.28*Math.sin(a*5+f*4+seconds)+.22*Math.cos(a*7-f*3-seconds)
-      const d=r*(1+(.04+.13*f)*ripple+(.29-.15*f)*amp)
+      const d=r*(1+(.04+.13*f)*ripple+(.29-.15*f)*amp+impact*(.125-.055*f))
       c.lineTo(Math.cos(a)*d,Math.sin(a)*d)
     }
     c.closePath()

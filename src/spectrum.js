@@ -24,3 +24,21 @@ export function contour(bands, angle) {
   const blend = .5 - .5 * Math.cos(Math.PI * (index-lo))
   return bands[lo]*(1-blend) + bands[Math.min(11,lo+1)]*blend
 }
+// Track rising low-frequency energy independently so a held bass note
+// doesn't mask the next kick in a neighbouring band.
+export function createImpact() {
+  const previous=new Float32Array(3)
+  let punch=0
+  return (levels,dt,amount=1)=>{
+    let rise=0,low=0
+    for(let i=0;i<3;i++) {
+      const weight=[1,.95,.65][i]
+      low=Math.max(low,levels[i]*weight)
+      rise=Math.max(rise,(levels[i]-previous[i])*weight)
+      previous[i]=levels[i]
+    }
+    punch=Math.max(punch*Math.exp(-dt/.105),Math.min(1,Math.max(0,rise-.035)*2.5))
+    return Math.min(1,amount*(.28*low*low+.72*punch))
+  }
+}
+

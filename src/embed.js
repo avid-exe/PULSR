@@ -1,4 +1,4 @@
-import {createMeter} from './spectrum.js'
+import {createMeter,createImpact} from './spectrum.js'
 import {scene} from './scenes.js'
 import {palettes} from './ring.js'
 import {artwork} from './cover.js'
@@ -12,13 +12,15 @@ export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, pa
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const samples=analyser && variant==='Waveform' ? new Float32Array(512) : null
   const levels=new Float32Array(12)
+  const detectImpact=createImpact()
+  let impact=0
   const bins=analyser && new Float32Array(analyser.frequencyBinCount)
   const meter=analyser && createMeter(analyser.context.sampleRate,analyser.fftSize)
   let colors=palette, cover, revision=0, disposed=false, visible=true
   let frame=0, last=0, received=-Infinity, clock=0, pending=false
 
   function draw() {
-    if(canvas.width && canvas.height) scene(c,levels,colors,sensitivity,clock,cover,variant,1,samples)
+    if(canvas.width && canvas.height) scene(c,levels,colors,sensitivity,clock,cover,variant,1,samples,motion.matches?0:impact)
   }
   function schedule() {
     if(!disposed && visible && !document.hidden && !frame)
@@ -37,6 +39,7 @@ export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, pa
         for(let i=0;i<12;i++) levels[i]*=Math.exp(-dt/.12)
       }
       pending=false
+      impact=detectImpact(levels,dt)
       const energy=Math.max(...levels)
       if(!motion.matches) clock+=Math.min(.06,dt)*energy
       draw()
