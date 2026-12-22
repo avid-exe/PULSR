@@ -49,7 +49,24 @@ function trackInfo(file){
 export function setupQueue(load,notify) {
   const $=s=>document.querySelector(s)
   const audio=$('audio')
+  // Only parse artwork near the visible part of an open queue.
   const entries=[]
+  const rows=new WeakMap()
+  const visibleTracks=new IntersectionObserver(changes=>{
+    for(const {target,isIntersecting} of changes){
+      if(!isIntersecting || !target.isConnected) continue
+      visibleTracks.unobserve(target)
+      const {file,art,duration}=rows.get(target)
+      trackInfo(file).then(info=>{
+        if(!target.isConnected) return
+        if(info.thumbnail){
+          art.firstChild.remove()
+          art.style.backgroundImage='url('+info.thumbnail+')'
+        }
+        if(Number.isFinite(info.duration)) duration.textContent=Math.floor(info.duration/60)+':'+String(Math.floor(info.duration%60)).padStart(2,'0')
+      })
+    }
+  },{rootMargin:'100px'})
   let originalOrder=null
   let active,repeat=1,appending=false
   const status=$('#listStatus')
@@ -91,6 +108,7 @@ export function setupQueue(load,notify) {
     render()
   }
   function render() {
+    visibleTracks.disconnect()
     $('#songs').replaceChildren()
     for(const [i,file] of entries.entries()) {
       const row=document.createElement('li')
@@ -147,15 +165,8 @@ export function setupQueue(load,notify) {
       song.append(art,caption)
       const duration=document.createElement('time')
       row.append(duration)
-      trackInfo(file).then(info=>{
-        if(!row.isConnected) return
-        if(info.thumbnail){
-          art.textContent=''
-          art.style.backgroundImage='url('+info.thumbnail+')'
-        }
-        if(Number.isFinite(info.duration)) duration.textContent=Math.floor(info.duration/60)+':'+String(Math.floor(info.duration%60)).padStart(2,'0')
-      })
-      song.setAttribute('aria-current',String(file===active))
+      rows.set(row,{file,art,duration})
+      visibleTracks.observe(row)
       if(file===active){
         const wave=document.createElement('span')
         wave.className='trackWave'
