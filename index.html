@@ -61,6 +61,12 @@
     <p>720p with track audio, even if muted. Keep this tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small><a hidden id="save">Download video</a>
   </section>
+  <section>
+    <div class="bar"><button id="share">Start live link</button><label>OBS transparent<input type="checkbox" id="obs"></label></div>
+    <div id="links" hidden><input aria-label="Viewer URL" readonly id="url"><button id="copy">Copy link</button></div>
+    <p>Share frequency levels and colours only. Keep this tab visible. For OBS, paste the transparent link into a Browser Source.</p>
+    <small id="shareStatus" role="status"></small>
+  </section>
   <section id="options">
     <label>Visualizer<select id="style"><option>Orbit</option><option>Waveform</option><option>Spectrum</option><option>Particles</option></select></label>
     <label>Size<input id="size" type="range" min=".45" max="1" step=".01" value="1"></label>

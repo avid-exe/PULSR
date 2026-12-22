@@ -6,6 +6,7 @@ import {makeDemo} from './demo.js'
 import {createSky} from './sky.js'
 import {artwork} from './cover.js'
 
+import {share} from './share.js'
 import {outputs} from './output.js'
 import {setupQueue} from './queue.js'
 
@@ -42,6 +43,7 @@ manual=Number(recall('palette',0))
 if(!palettes[manual]) manual=0
 const auto=$('#auto')
 
+const broadcast=share()
 const composite=outputs(canvas,sky,audio,()=>({ctx,analyser}))
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
 let image, currentFile, search, transition=0, fromColors=colors, toColors=colors
@@ -79,6 +81,7 @@ function render(dt=0) {
   if(photo) backdrop(background,photo)
   if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,centerY,true)
   scene(c,shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples)
+  if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
   composite()
 }
 reduced.onchange=()=>{
