@@ -9,7 +9,7 @@ export const palettes = [
 const tau = Math.PI*2
 
 // Draw the label as an original miniature landscape.
-function label(c,r,colors,cover) {
+export function label(c,r,colors,cover) {
   c.save()
   c.beginPath()
   c.arc(0,0,r,0,tau)

@@ -8,10 +8,10 @@ Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape*
 
 ## Player and studio
 
-[Try the four visual styles](https://pulsr-visualizer.vercel.app/about.html) or [generate an embed](https://pulsr-visualizer.vercel.app/developers.html).
+[Try the five visual styles](https://pulsr-visualizer.vercel.app/about.html) or [generate an embed](https://pulsr-visualizer.vercel.app/developers.html).
 
 - Open multiple tracks or drop them on the player. In Queue, append songs, use the arrows to reorder, shuffle or cycle through repeat modes. Files and the queue stay in the tab.
-- Open Studio using the sliders icon. Switch between Orbit, Waveform, Spectrum and Particles. Set size, bass response, a blurred cover or a custom image. Settings persist locally. Reopen local files and custom images after refreshing.
+- Open Studio using the sliders icon. Switch between Orbit, Waveform, Spectrum, Particles and Twin Peaks. Set size, bass response, a blurred cover or a custom image. Settings persist locally. Reopen local files and custom images after refreshing.
 - Use Space, F and M for play, fullscreen and mute. The arrow keys seek five seconds or change volume when outside a control. Sleep fades the monitor volume over the last five seconds.
 - Start playback before selecting **Record video**. Stop and download to save a 720p WebM or MP4, depending on browser support. Recording captures the track before volume and mute. Use permitted audio and artwork. Keep the tab visible and record short clips, as the browser holds the recording in memory. Picture-in-picture needs a compatible browser.
 - Start a live link while playing. Anyone with the link can see the visualizer. Choose OBS transparent and paste the link into an OBS Browser Source. The server relays 12 levels, palette, size, sensitivity and style, never the song, artwork or title. Remote Waveform approximates the shape from level data. Keep the sender tab visible. Links are temporary, tied to one server instance and limited to 60 viewers. A restart, network change, different server instance or deployment can interrupt viewing. Create a new link if disconnected.
@@ -22,7 +22,7 @@ Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape*
 The browser module has no runtime dependencies. Install the pinned package with npm.
 
 ```sh
-npm install https://github.com/avid-exe/PULSR/releases/download/v0.2.0/pulsr-visualizer-0.2.0.tgz
+npm install https://github.com/avid-exe/PULSR/releases/download/v0.2.1/pulsr-visualizer-0.2.1.tgz
 ```
 
 In a bundled app, import `createPulsr` from `pulsr-visualizer`. For plain HTML you can use the hosted ES module below. The hosted file follows the latest production build.
@@ -37,7 +37,7 @@ export function PlayerBadge({analyser, artwork}) {
 }
 ```
 
-Use React 18 or newer. Pass a stable analyser from your player. Both the React component and vanilla module accept Orbit, Waveform, Spectrum and Particles as the variant.
+Use React 18 or newer. Pass a stable analyser from your player. Both the React component and vanilla module accept Orbit, Waveform, Spectrum, Particles and Twin Peaks as the variant.
 
 ### Visualize your own audio player
 

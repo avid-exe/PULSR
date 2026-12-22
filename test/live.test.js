@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import server from '../api/live.js'
 import {WebSocket} from 'ws'
+import {styles} from '../src/scenes.js'
 test('a viewer can receive bands but cannot publish', {timeout:5000},async t=>{
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
@@ -14,8 +15,10 @@ test('a viewer can receive bands but cannot publish', {timeout:5000},async t=>{
   const watcher=join('?watch='+key)
   t.after(()=>watcher.terminate())
   await once(watcher,'open')
-  source.send(Buffer.alloc(24,1))
-  assert.deepEqual((await once(watcher,'message'))[0],Buffer.alloc(24,1))
+  const packet=Buffer.alloc(24,1)
+  packet[21]=styles.indexOf('Twin Peaks')
+  source.send(packet)
+  assert.deepEqual((await once(watcher,'message'))[0],packet)
   watcher.send(Buffer.alloc(24))
   assert.equal((await once(watcher,'close'))[0],1008)
 })
