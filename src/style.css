@@ -146,6 +146,38 @@ dialog input[type=file]{max-width:180px}
 dialog input::file-selector-button{background:#242531;color:inherit;border:1px solid #ffffff18;border-radius:8px;padding:8px;cursor:pointer}
 dialog input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 
+header{position:relative}
+#exportCard{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:#191a25;border:1px solid #ffffff16;border-radius:14px;
+  padding:14px;color:#f6f6ff;font:13px/1.4 system-ui
+}
+#outputs #exportCard{margin-top:14px}
+header #exportCard{
+  position:absolute;top:100%;right:4vw;z-index:3;
+  width:min(368px,92vw);box-shadow:0 12px 36px #0006
+}
+.exportText{flex:1;min-width:max-content}
+#exportTitle{font-weight:600;font-size:14px}
+#exportDetails{display:block;color:#bcbccb;font-size:11px;margin-top:3px;font-variant-numeric:tabular-nums}
+#exportPercent{color:#ddd7ff;font-variant-numeric:tabular-nums}
+#exportPercent:empty{display:none}
+#exportProgress{appearance:none;border:0;border-radius:4px;overflow:hidden;width:100%;height:4px;background:#393a49;accent-color:var(--accent)}
+#exportProgress::-webkit-progress-bar{background:#393a49}
+#exportProgress::-webkit-progress-value{background:var(--accent)}
+#exportProgress::-moz-progress-bar{background:var(--accent)}
+#save{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 12px;
+  background:color-mix(in srgb,var(--accent) 55%,white);color:#10111a;
+  font:600 13px system-ui;text-decoration:none;border-radius:9px}
+#save:hover{background:#fff}
+#save svg,#hideExport svg{width:17px}
+#hideExport{color:#c0bfd1}
+dialog #hideExport{display:none}
+dialog a.credits{color:#aaaabd;font-size:12px;text-decoration:none}
+dialog a.credits:hover{text-decoration:underline}
+@media(max-width:410px){
+  #exportCard #save{order:1;width:100%}
+}
 .recording #studioButton{color:#ff8686}
 .recording #studioButton::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 dialog a{display:inline-block;padding:8px 0;color:var(--accent)}

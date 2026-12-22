@@ -7,6 +7,24 @@ export function outputs(audio,graph,redraw) {
   video.playsInline=true
   let stream,recorder,destination,download,starting=false,busy=false,fps
   const record=$('#record'),pip=$('#pip'),status=$('#outputStatus')
+  const card=$('#exportCard'),studio=$('#studio'),bar=$('#exportProgress')
+  const title=$('#exportTitle'),details=$('#exportDetails'),percent=$('#exportPercent')
+  let dismissed=false
+  function placeCard(){
+    const host=studio.open?$('#outputs'):$('header')
+    if(card.parentElement!==host) host.append(card)
+    card.hidden=!title.textContent || (!studio.open && dismissed)
+  }
+  new MutationObserver(placeCard).observe(studio,{attributes:true,attributeFilter:['open']})
+  $('#hideExport').onclick=()=>{dismissed=true;placeCard()}
+  function showExport(label,info=''){
+    dismissed=false
+    title.textContent=label
+    details.textContent=info
+    percent.textContent=''
+    bar.hidden=true
+    placeCard()
+  }
   const aspect=$('#aspect'),quality=$('#quality'),container=$('#container')
   function resize(){
     const short=Number(quality.value),long=short*16/9
@@ -62,6 +80,7 @@ export function outputs(audio,graph,redraw) {
     pip.disabled=locked || !document.pictureInPictureEnabled || !surface.captureStream
   }
   function reset(text){
+    if(text===failed && $('#save').hidden) showExport('Export failed','Try Full HD in Studio')
     lockMedia(false)
     status.textContent=text
     record.textContent='Record video'
@@ -85,16 +104,26 @@ export function outputs(audio,graph,redraw) {
     busy=record.disabled=true
     try {
       if(recorder) {
-        status.textContent='Finishing recording…'
-        const blob=await recorder.finish(percent=>status.textContent='Rendering '+percent+'%')
+        document.body.classList.remove('recording')
+        status.textContent=''
+        const info=recorder.ext.toUpperCase()+' · '+surface.width+' × '+surface.height
+        showExport(recorder.capture?'Rendering video':'Finishing video',info)
+        bar.hidden=false
+        bar.removeAttribute('value')
+        const blob=await recorder.finish(value=>{
+          if(bar.hasAttribute('value') && bar.value===value) return
+          bar.value=value
+          percent.textContent=value+'%'
+        })
         const link=$('#save')
         if(download) URL.revokeObjectURL(download)
         download=URL.createObjectURL(blob)
         link.href=download
         link.download='PULSR-'+Date.now()+'.'+recorder.ext
-        link.textContent='Download '+recorder.ext.toUpperCase()
+        link.setAttribute('aria-label','Download '+recorder.ext.toUpperCase())
         link.hidden=false
-        reset('Recording ready')
+        showExport('Video ready',info+' · '+(blob.size/1e6).toFixed(1)+' MB')
+        reset('')
         return
       }
       const deferred=$('#backdrop').value!=='Custom video' && document.pictureInPictureElement!==video
@@ -121,6 +150,7 @@ export function outputs(audio,graph,redraw) {
         return
       }
       $('#save').hidden=true
+      showExport('')
       document.body.classList.add('recording')
       status.textContent=recorder.ext==='mkv' && container.value==='MP4'
         ? 'MP4 unavailable here. Recording MKV with track audio.'
