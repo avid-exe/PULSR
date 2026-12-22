@@ -55,8 +55,20 @@ function animate(now) {
   frame=requestAnimationFrame(animate)
 }
 
+function updateRail(input) {
+  const min=Number(input.min)
+  const fraction=(input.valueAsNumber-min)/(Number(input.max)-min)
+  input.style.setProperty('--progress',(fraction*100).toFixed(3)+'%')
+  if(input===seek) input.setAttribute('aria-valuetext',time(input.valueAsNumber)+' of '+time(Number(input.max)))
+  else input.setAttribute('aria-valuetext',input===gain ? input.value+' times' : Math.round(fraction*100)+' percent')
+}
+for(const input of [gain,volume,seek]) {
+  updateRail(input)
+  input.addEventListener('input',()=>updateRail(input))
+}
+let muted=false
 function applyVolume() {
-  const muted=$('#mute').getAttribute('aria-label')==='Unmute'
+  $('#mute').setAttribute('aria-label',muted || !volume.valueAsNumber ? 'Unmute' : 'Mute')
   if(output) output.gain.setTargetAtTime(muted ? 0 : Number(volume.value),ctx.currentTime,.01)
 }
 async function start() {
@@ -107,6 +119,7 @@ function load(file) {
   url=URL.createObjectURL(file || makeDemo())
   audio.src=url
   seek.value=0
+  updateRail(seek)
   $('#now').textContent=$('#end').textContent='0:00'
   $('#name').textContent=file ? file.name.replace(/\.[^.]+$/,'') : 'Night Signal'
   $('#name').title=$('#name').textContent
@@ -134,18 +147,23 @@ audio.onplay=audio.onpause=sync
 audio.ondurationchange=()=>{
   if(!Number.isFinite(audio.duration)) return
   seek.max=audio.duration
+  updateRail(seek)
   $('#end').textContent=time(audio.duration)
 }
 audio.ontimeupdate=()=>{
   seek.value=audio.currentTime
+  updateRail(seek)
   $('#now').textContent=time(audio.currentTime)
 }
 seek.oninput=()=>{if(Number.isFinite(audio.duration)) audio.currentTime=Number(seek.value)}
 play.onclick=()=>audio.paused ? start() : audio.pause()
-volume.oninput=()=>{$('#mute').setAttribute('aria-label','Mute'); applyVolume()}
+volume.oninput=()=>{muted=false; applyVolume()}
 $('#mute').onclick=()=>{
-  const button=$('#mute')
-  button.setAttribute('aria-label',button.getAttribute('aria-label')==='Mute'?'Unmute':'Mute')
+  if(!volume.valueAsNumber) {
+    volume.value=.45
+    updateRail(volume)
+    muted=false
+  } else muted=!muted
   applyVolume()
 }
 gain.oninput=()=>render()
