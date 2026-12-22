@@ -1,5 +1,6 @@
 import {styleIcons} from './icons.js'
 import {interpolate} from './interpolate.js'
+import {setupStudio} from './studio.js'
 import {snapshot} from './twin.js'
 import {editor} from './editor.js'
 import {createMeter,createImpact} from './spectrum.js'
@@ -367,6 +368,7 @@ function leave() {
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{})
 }
 function expand() {
+  studio.close()
   document.body.classList.add('immersive')
   // Keep the edge-to-edge layout if the browser disallows native fullscreen.
   if(document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(()=>{})
@@ -376,7 +378,9 @@ $('#full').onclick=expand
 $('main').onclick=()=>{if(immersive()) leave()}
 document.onkeydown=e=>{
   if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
-  if($('dialog[open]')) return
+  if($('#queue').open) return
+  if(studio.open && e.code==='Escape') return studio.close()
+  if(e.target.closest('#studio') && e.code!=='KeyF') return
   if(e.code==='KeyM') $('#mute').click()
   if(e.code.startsWith('Arrow') && !e.target.matches('input,select')) {
     e.preventDefault()
@@ -394,7 +398,7 @@ document.onkeydown=e=>{
     play.click()
   }
 }
-$('#studioButton').onclick=()=>{studio.showModal();updateMeter()}
+setupStudio(studio,updateMeter)
 document.querySelectorAll('dialog').forEach(d=>{
   d.querySelector('[data-close]').onclick=()=>d.close()
   d.onclick=e=>{

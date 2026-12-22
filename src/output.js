@@ -11,11 +11,12 @@ export function outputs(audio,graph,redraw) {
   const title=$('#exportTitle'),details=$('#exportDetails'),percent=$('#exportPercent')
   let dismissed=false
   function placeCard(){
-    const host=studio.open?$('#outputs'):$('header')
+    const inside=studio.open && studio.dataset.tool==='outputs'
+    const host=inside?$('#outputs'):$('header')
     if(card.parentElement!==host) host.append(card)
-    card.hidden=!title.textContent || (!studio.open && dismissed)
+    card.hidden=!title.textContent || (!inside && dismissed)
   }
-  new MutationObserver(placeCard).observe(studio,{attributes:true,attributeFilter:['open']})
+  new MutationObserver(placeCard).observe(studio,{attributes:true,attributeFilter:['open','data-tool']})
   $('#hideExport').onclick=()=>{dismissed=true;placeCard()}
   function showExport(label,info=''){
     dismissed=false
