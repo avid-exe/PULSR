@@ -8,7 +8,31 @@ const motions=new WeakMap()
 
 const distance=(a,b)=>Math.acos(Math.cos(a-b))
 
-// Each attack creates a new pair. Old peaks never change angle while fading.
+// Roll once per hit, keeping even equally strong kicks varied.
+function positions(kick,previous,random) {
+  const intensity=Math.min(1,Math.max(0,(kick-.2)/.8))
+  const roll=random()
+  const count=roll<.82*(1-intensity)**2 ? 2 : roll>1-.82*intensity**2 ? 4 : 3
+  const step=tau/count
+  let best,clearance=-1
+  // Jitter each sector, favouring gaps between the last hit's peaks.
+  for(let attempt=0;attempt<16;attempt++) {
+    const start=random()*tau
+    const angles=Array.from({length:count},(_,i)=>
+      (start+step*(i+.3*random()))%tau)
+    if(!previous) return angles
+    let gap=Infinity
+    for(const angle of angles) for(const old of previous) gap=Math.min(gap,distance(angle,old))
+    if(gap>clearance) {
+      best=angles
+      clearance=gap
+    }
+    if(clearance>.48) break
+  }
+  return best
+}
+
+// Old peaks never change angle while fading.
 export function createPeaks(random=Math.random) {
   let bursts=[],old,previousTime=-Infinity,lastHit=-Infinity,previousKick=0
   return (time,kick)=>{
@@ -24,14 +48,7 @@ export function createPeaks(random=Math.random) {
     previousKick=kick
     bursts=bursts.filter(b=>time-b.start<.36)
     if(hit) {
-      const fresh=angle=>!old || (distance(angle,old.first)>.55 && distance(angle,old.second)>.55)
-      let first,second
-      for(let i=0;i<16;i++) {
-        first=random()*tau
-        second=(first+tau*(.34+.32*random()))%tau
-        if(fresh(first) && fresh(second)) break
-      }
-      old={first,second,start:time,strength:kick}
+      old={angles:positions(kick,old?.angles,random),start:time,strength:kick}
       bursts.push(old)
       lastHit=time
     }
@@ -73,8 +90,7 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
   const core=.94+.06*kick
   if(!motions.has(c)) motions.set(c,createPeaks())
   const bursts=motions.get(c)(t,kick)
-  const strengthA=.99+.19*amp(0)
-  const strengthB=.99+.19*amp(1)
+  const strengths=[amp(0),amp(1),amp(2),low].map(level=>.99+.19*level)
   for(let layer=0;layer<2;layer++){
     const width=.31+.065*mid+.015*layer
     const offset=.035*layer
@@ -84,9 +100,10 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
         const angle=(edge?384-i:i)*tau/384
         let peak=0
         for(const burst of bursts) {
-          const a=bell(angle-burst.first-offset,width)
-          const b=bell(angle-burst.second+offset,width)
-          peak=Math.max(peak,burst.power*(a*strengthA+b*strengthB))
+          for(let j=0;j<burst.angles.length;j++){
+            const delta=angle-burst.angles[j]+(j%2?offset:-offset)
+            peak=Math.max(peak,burst.power*bell(delta,width)*strengths[j])
+          }
         }
         const wave=.055+mid*(.06+.05*Math.cos(6*angle))
           +high*(.022+.016*Math.cos(17*angle))
