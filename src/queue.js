@@ -1,3 +1,5 @@
+import {slidingPanel} from './panel.js'
+
 export function setupQueue(load,notify) {
   const $=s=>document.querySelector(s)
   const audio=$('audio')
@@ -78,7 +80,18 @@ export function setupQueue(load,notify) {
     if(!append || !active) select(list[0])
     else render()
   }
-  $('#queueButton').onclick=()=>$('#queue').showModal()
+  const queue=$('#queue')
+  const panel=slidingPanel(queue)
+  $('#queueButton').onclick=()=>{
+    queue.showModal()
+    panel.enter()
+  }
+  queue.onclick=event=>{
+    if(event.target!==queue) return
+    const {left,right,top,bottom}=queue.getBoundingClientRect()
+    const {clientX:x,clientY:y}=event
+    if(x<left || x>right || y<top || y>bottom) panel.close()
+  }
   $('#add').onclick=()=>{appending=true;$('#file').click()}
   $('#open').onclick=()=>{appending=false;$('#file').click()}
   $('#file').onchange=e=>{

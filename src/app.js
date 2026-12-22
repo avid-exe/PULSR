@@ -399,13 +399,6 @@ document.onkeydown=e=>{
   }
 }
 const closeStudio=setupStudio(studio,updateMeter)
-document.querySelectorAll('dialog:not(#studio)').forEach(d=>{
-  d.querySelector('[data-close]').onclick=()=>d.close()
-  d.onclick=e=>{
-    const box=d.getBoundingClientRect()
-    if(e.target===d && (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom)) d.close()
-  }
-})
 let sleepEnd=0, sleepTick
 $('#sleep').onchange=()=>{
   clearInterval(sleepTick)

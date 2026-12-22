@@ -237,17 +237,21 @@ dialog li button:not(:first-child){padding-inline:6px}
   content:'';position:absolute;top:-7px;left:6px;right:6px;height:1px;background:#ffffff24
 }
 .recording #tools [data-tool=outputs] svg{color:var(--accent);fill:color-mix(in srgb,var(--accent) 22%,transparent)}
-#studio{
+dialog{
   --slide-offset:translateX(52px);
   background:rgb(12 12 12 / 48%);backdrop-filter:blur(20px) saturate(125%);
+}
+#queue::backdrop{background:transparent}
+@media(max-width:900px){#queue{--slide-offset:translateY(32px)}}
+#studio{
   --pad:16px;position:fixed;inset:0 84px 0 auto;z-index:3;margin:auto 0;
   width:332px;border-radius:17px;max-height:calc(100dvh - 170px);
   padding-bottom:6px;box-shadow:0 16px 48px #0004
 }
-#studio>.bar:first-child{background:rgb(12 12 12 / 12%);backdrop-filter:blur(18px)}
+dialog>.bar:first-child{background:rgb(12 12 12 / 12%);backdrop-filter:blur(18px)}
 #studio .choices div{background:#0003}
-#studio button:not(.dismiss){background:#ffffff0d}
-#studio button:not(.dismiss,:disabled):hover{background:#ffffff1c}
+:is(#studio,#queue) button:not(.dismiss,li button){background:#ffffff0d}
+:is(#studio,#queue) button:not(.dismiss,:disabled):hover{background:#ffffff1c}
 #studio h2{font-size:16px}
 #studio section{padding:12px 0 8px}
 #studio #more .bar{margin:12px 0 0}

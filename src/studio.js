@@ -1,3 +1,5 @@
+import {slidingPanel} from './panel.js'
+
 const tools=[
   ['options','Visualizer','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 12h2l2-4 3 8 2-4h3'],
   ['motion','Beat effects','M11 3c0 6-2 8-8 8 6 0 8 2 8 8 0-6 2-8 8-8-6 0-8-2-8-8ZM19 15v6m-3-3h6M5 3v4M3 5h4'],
@@ -10,34 +12,9 @@ const tools=[
 export function setupStudio(studio,updateMeter){
   const rail=document.querySelector('#tools')
   const toggle=document.querySelector('#studioButton')
-  let selected='options',slide,closing=false
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  function move(opening){
-    closing=!opening
-    if(reduced.matches){
-      slide?.cancel()
-      if(closing) studio.close()
-      return
-    }
-    const css=getComputedStyle(studio)
-    const out={opacity:0,transform:css.getPropertyValue('--slide-offset').trim()}
-    const inside={opacity:1,transform:'translate(0,0)'}
-    // Resume from the current position when a click interrupts the slide.
-    const from=slide?{opacity:css.opacity,transform:css.transform}:opening?out:inside
-    slide?.cancel()
-    const animation=studio.animate([from,opening?inside:out],{
-      duration:opening?240:175,easing:'cubic-bezier(.22,.75,.25,1)'
-    })
-    slide=animation
-    animation.onfinish=()=>{
-      if(slide!==animation) return
-      slide=null
-      if(closing) studio.close()
-    }
-  }
-  function close(){
-    if(studio.open && !closing) move(false)
-  }
+  let selected='options'
+  const panel=slidingPanel(studio)
+  const {close}=panel
   function sync(){
     toggle.setAttribute('aria-expanded',studio.open)
     for(const button of rail.children){
@@ -45,7 +22,7 @@ export function setupStudio(studio,updateMeter){
     }
   }
   function open(id){
-    const entering=!studio.open || closing
+    const entering=!studio.open || panel.closing
     if(!entering && id===selected) return close()
     selected=id
     studio.dataset.tool=id
@@ -54,7 +31,7 @@ export function setupStudio(studio,updateMeter){
       if(key===id) document.querySelector('#toolTitle').textContent=name
     }
     if(!studio.open) studio.show()
-    if(entering) move(true)
+    if(entering) panel.enter()
     studio.scrollTop=0
     sync()
     updateMeter()
@@ -69,19 +46,12 @@ export function setupStudio(studio,updateMeter){
     rail.append(button)
   }
   toggle.onclick=()=>open(selected)
-  studio.querySelector('[data-close]').onclick=close
   document.addEventListener('click',event=>{
     if(!studio.open) return
     const path=event.composedPath()
     if(!path.includes(studio) && !path.includes(rail) && !path.includes(toggle)) close()
   },true)
-  studio.addEventListener('close',()=>{
-    if(studio.open) return
-    slide?.cancel()
-    slide=null
-    closing=false
-    sync()
-  })
+  studio.addEventListener('close',sync)
   sync()
   return close
 }
