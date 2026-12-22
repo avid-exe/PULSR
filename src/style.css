@@ -98,15 +98,29 @@ body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:n
 .immersive main{height:100%;grid-template-rows:100%;place-items:center;touch-action:manipulation}
 .immersive main canvas{width:82%;height:70%}
 
-dialog{color:#edeef6;background:#11121b;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:20px;scrollbar-width:thin}
+dialog{--pad:20px;color:#edeef6;background:#11121b;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:#41424e transparent;scroll-padding-top:72px;overscroll-behavior:contain}
 dialog::backdrop{background:#02030ab0}
 dialog h2{font-size:22px;margin:0;letter-spacing:-.02em}
 dialog .bar,dialog label,dialog li{display:flex;align-items:center;justify-content:space-between;gap:4px}
 dialog .bar{margin-bottom:12px}
 dialog button,dialog select,dialog a{padding:0 8px;border-radius:8px;font:500 13px system-ui;color:inherit}
-dialog button:not([data-close],li button),dialog select{background:#242531;border:1px solid #ffffff12;min-height:36px}
-dialog button:hover,dialog button:focus-visible{color:var(--accent)}
-dialog [data-close]{font-size:24px}
+dialog button:not([data-close],li button),dialog select{background:#242531;border:1px solid #ffffff12;min-height:40px}
+dialog button:not(:disabled):hover{background:#30313e}
+dialog button:focus-visible{outline:2px solid #c6baff;outline-offset:2px}
+dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:#11121b;padding:12px 0;margin-bottom:0}
+dialog .dismiss{display:grid;place-items:center;min-width:40px;color:#dadee9;border-radius:50%}
+.dismiss::before,.dismiss::after{content:"";grid-area:1/1;width:16px;height:2px;background:currentColor;border-radius:2px;transform:rotate(45deg)}
+.dismiss::after{transform:rotate(-45deg)}
+dialog .bar:has(#record,#add,#share){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+dialog .bar:has(#share) label{justify-content:flex-end;flex-wrap:wrap}
+dialog .choices{margin-bottom:8px}
+dialog label + .choices{margin-top:8px}
+dialog small:empty{display:none}
+dialog section:last-of-type{padding-bottom:0}
+dialog #options .choices:first-child div{display:grid;grid-template-columns:repeat(6,1fr)}
+dialog #options .choices:first-child label{grid-column:span 2;min-width:0}
+dialog #options .choices:first-child label:nth-child(n+4){grid-column:span 3}
+dialog #options .choices:first-child span{padding-inline:0}
 dialog section{border-top:1px solid #ffffff14;padding:12px 0}
 dialog label{min-height:44px}
 dialog p,dialog small{display:block;font:13px/1.5 system-ui;letter-spacing:0;margin-top:8px}
@@ -125,17 +139,20 @@ dialog :disabled{opacity:.35;cursor:default}
   .transport:has(.skip:not([hidden])){gap:4px}
   .skip{min-width:24px}
   h1{font-size:14px;letter-spacing:2px;gap:4px}
-  dialog{padding:12px}
+  dialog{--pad:12px}
+  dialog .bar button{padding:0 4px;font-size:12px}
 }
 
 dialog input[type=file]{max-width:180px}
+dialog input::file-selector-button{background:#242531;color:inherit;border:1px solid #ffffff18;border-radius:8px;padding:8px;cursor:pointer}
 dialog input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 
 .recording #studioButton{color:#ff8686}
 .recording #studioButton::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 dialog a{display:inline-block;padding:8px 0;color:var(--accent)}
 
-#url{width:70%;padding:8px;background:#08090f;color:white;border:1px solid #ffffff25;border-radius:6px}
+#links{display:flex;gap:8px}
+#url{flex:1;min-width:0;padding:8px;background:#08090f;color:white;border:1px solid #ffffff25;border-radius:8px}
 
 h1 a{display:flex;align-items:center;gap:inherit;text-decoration:none;color:inherit}
 dialog li button:not(:first-child){padding-inline:6px}

@@ -29,11 +29,11 @@ export function setupQueue(load,notify) {
       button(file.name,file.name,()=>select(file)).setAttribute('aria-current',String(file===active))
       button('Move up','Up',()=>move(i,-1),!i)
       button('Move down','Down',()=>move(i,1),i===entries.length-1)
-      button('Remove','×',()=>{
+      button('Remove','',()=>{
         entries.splice(i,1)
         if(file===active) select(entries[i]||entries[0])
         else render()
-      })
+      }).className='dismiss'
       $('#songs').append(row)
     }
     if(!entries.length) $('#songs').textContent='Add local audio files or drop them into the player.'
