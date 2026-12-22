@@ -138,3 +138,4 @@ dialog a{display:inline-block;padding:8px 0;color:var(--accent)}
 #url{width:70%;padding:8px;background:#08090f;color:white;border:1px solid #ffffff25;border-radius:6px}
 
 h1 a{display:flex;align-items:center;gap:inherit;text-decoration:none;color:inherit}
+dialog li button:not(:first-child){padding-inline:6px}

@@ -1,12 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/src/controls.css">
 <title>Embed a visualizer · PULSR</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/src/pages.css"></head>
 <body><header><a class="brand" href="/about.html"><img src="/icon.svg" width="28" alt="">PULSR</a><a href="/developers.html">Developers</a><a href="/">Player ↗</a></header>
 <main><h1>Build a widget</h1>
 <p>Choose a style, preview it with the demo, then copy the code into your site.</p>
 <section class="builder">
 <article>
-<label>Format<select id="format"><option>HTML</option><option>React</option><option>Live badge</option></select></label>
+<fieldset class="choices" id="format">
+<legend>Format</legend>
+<div>
+<label><input type="radio" name="format" value="HTML" checked><span>HTML</span></label>
+<label><input type="radio" name="format" value="React"><span>React</span></label>
+<label><input type="radio" name="format" value="Live badge"><span>Live badge</span></label>
+</div>
+</fieldset>
 <label>Width <output>160 px</output><input type="range" min="48" max="320" step="8" value="160" id="width"></label>
 <label>Sensitivity<input id="level" type="range" min=".25" max="2" step=".05" value="1"></label>
 <button id="listen">Play demo</button>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/src/controls.css">
 <title>PULSR — Music visualizer</title>
 <meta name="description" content="Open a track and watch its cover colours pulse across a 12-band spectrum. Your music stays on your device.">
 <meta name="theme-color" content="#08090f">
@@ -16,7 +17,7 @@
   <h1><a href="/about.html" title="About PULSR"><img src="icon.svg" alt="">PULSR</a></h1>
   <button id="queueButton" aria-label="Queue" title="Queue"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h11M3 18h8m6-5 5 3.5-5 3.5Z"/></svg></button>
   <button id="studioButton" aria-label="Studio" title="Studio"><svg viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg></button>
-  <button id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Open audio</button>
+  <button id="open"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Open audio</button>
   <input type="file" id="file" multiple accept="audio/*" hidden>
   <button id="full" aria-label="Fullscreen visualizer. Tap or press Escape to exit" title="Fullscreen (F) · Tap or Esc to exit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </header>

@@ -30,7 +30,7 @@ function refresh(){
   ring=createPulsr(canvas,{analyser,variant,sensitivity})
   if(!$('#format')) return
   const options=JSON.stringify({variant,sensitivity})
-  const format=$('#format').value
+  const format=$('#format input:checked').value
   $('#guide').textContent=format+' example'
   const code=$('code')
   if(format==='React'){

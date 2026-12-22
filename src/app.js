@@ -317,7 +317,7 @@ $('#sleep').onchange=()=>{
     if(ms<=0) {
       audio.pause()
       $('#sleep').value='0'
-      $('#sleep').onchange()
+      $('#sleep').dispatchEvent(new Event('change'))
     }
   }
   sleepTick=setInterval(tick,250)
@@ -328,4 +328,36 @@ setupQueue(load,text=>message.textContent=text)
 
 if('serviceWorker' in navigator && location.protocol==='https:') {
   navigator.serviceWorker.register('/sw.js').catch(()=>{})
+}
+
+// Keep the original controls as the single source for saved settings and timer resets.
+for(const select of document.querySelectorAll('dialog select')) {
+  const row=select.parentElement
+  const group=document.createElement('fieldset')
+  group.className='choices'
+  const legend=document.createElement('legend')
+  legend.textContent=row.firstChild.textContent
+  const items=document.createElement('div')
+  group.append(legend,items)
+  for(const option of select.options) {
+    const label=document.createElement('label')
+    const input=document.createElement('input')
+    input.type='radio'
+    input.name=select.id
+    input.value=option.value
+    input.checked=option.selected
+    input.onchange=()=>{
+      select.value=input.value
+      select.dispatchEvent(new Event('input',{bubbles:true}))
+      select.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+    select.addEventListener('change',()=>input.checked=option.selected)
+    const caption=document.createElement('span')
+    caption.textContent=option.textContent.replace(' minutes',' min')
+    label.append(input,caption)
+    items.append(label)
+  }
+  row.before(group)
+  row.hidden=true
+  select.hidden=true
 }
