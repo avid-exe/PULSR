@@ -159,7 +159,7 @@ async function readCover(file,id) {
     let blob=data.blob
     if(!blob && $('#lookup').checked) {
       $('#match').textContent='Looking for cover...'
-      blob=await lookup(data,controller.signal)
+      blob=await lookup(data,AbortSignal.any ? AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]) : controller.signal)
       if(controller.signal.aborted) return
       $('#match').textContent=blob?'Cover found':'No matching cover'
     }

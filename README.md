@@ -6,15 +6,38 @@ Play a track and watch its frequencies move a ring of light. Bass sits at the bo
 
 Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape** to return.
 
+## Player and studio
+
+[Try the four visual styles](https://pulsr-visualizer.vercel.app/about.html) or [generate an embed](https://pulsr-visualizer.vercel.app/developers.html).
+
+- Open multiple tracks or drop them on the player. In Queue, append songs, use the arrows to reorder, shuffle or cycle through repeat modes. Files and the queue stay in the tab.
+- Open Studio using the sliders icon. Switch between Orbit, Waveform, Spectrum and Particles. Set size, bass response, a blurred cover or a custom image. Settings persist locally. Reopen local files and custom images after refreshing.
+- Use Space, F and M for play, fullscreen and mute. The arrow keys seek five seconds or change volume when outside a control. Sleep fades the monitor volume over the last five seconds.
+- Start playback before selecting **Record video**. Stop and download to save a 720p WebM or MP4, depending on browser support. Recording captures the track before volume and mute. Use permitted audio and artwork. Keep the tab visible and record short clips, as the browser holds the recording in memory. Picture-in-picture needs a compatible browser.
+- Start a live link while playing. Anyone with the link can see the visualizer. Choose OBS transparent and paste the link into an OBS Browser Source. The server relays 12 levels, palette, size, sensitivity and style, never the song, artwork or title. Remote Waveform approximates the shape from level data. Keep the sender tab visible. Links are temporary, tied to one server instance and limited to 60 viewers. A restart, network change, different server instance or deployment can interrupt viewing. Create a new link if disconnected.
+- Install from your browser on HTTPS. After the first online load the player, demo and local file reader work offline. Live sharing and missing-cover lookup require a network. The opt-in lookup sends artist and title tags to [MusicBrainz](https://musicbrainz.org/) and requests artwork from the [Cover Art Archive](https://coverartarchive.org/). Availability and matches vary.
+
 ## Add PULSR to your site
 
 The browser module has no runtime dependencies. Install the pinned package with npm.
 
 ```sh
-npm install https://github.com/avid-exe/PULSR/releases/download/v0.1.0/pulsr-visualizer-0.1.0.tgz
+npm install https://github.com/avid-exe/PULSR/releases/download/v0.2.0/pulsr-visualizer-0.2.0.tgz
 ```
 
 In a bundled app, import `createPulsr` from `pulsr-visualizer`. For plain HTML you can use the hosted ES module below. The hosted file follows the latest production build.
+
+### React
+
+```jsx
+import {Pulsr} from 'pulsr-visualizer/react'
+
+export function PlayerBadge({analyser, artwork}) {
+  return <Pulsr analyser={analyser} variant="Orbit" size={96} cover={artwork} />
+}
+```
+
+Use React 18 or newer. Pass a stable analyser from your player. Both the React component and vanilla module accept Orbit, Waveform, Spectrum and Particles as the variant.
 
 ### Visualize your own audio player
 
@@ -93,12 +116,19 @@ Press Play to hear **Night Signal**, an original loop generated in your browser.
 
 The Web Audio analyser produces 2,048-point FFT data. [The meter](src/spectrum.js) converts decibels to power, groups the bins into twelve frequency bands and smooths their release. [The renderer](src/ring.js) draws the spectrum and record label on a canvas. Volume and mute apply after analysis so you can watch silently.
 
-Audio stays in the browser. There are no accounts, uploads, streaming integrations, desktop agents or remote listeners. This project runs independently of the portfolio.
+The player runs independently of the portfolio. No account or desktop agent is required.
 
 ## Layout
 
 - `index.html` and `src/style.css` define the player.
 - `src/app.js` connects the audio graph and controls.
 - `src/demo.js` synthesizes the sample loop.
-- `server.js` serves the app on loopback only.
+- `server.js` serves the production build and local relay on loopback. Rebuild after edits.
+
 - `test/` contains the Node test suite.
+
+## Releases
+
+Run `npm ci`, `npm test`, `npm run build` and `npm pack ./package`. Distribute the generated package, which includes the standalone browser module and optional React entry. The root repository also contains the player and WebSocket server.
+
+Main pushes deploy to Vercel. GitHub records a Production deployment after checking the commit status and live assets. For [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/), first publish the generated package from a verified npm account with two-factor authentication. Connect the package to GitHub Actions for `avid-exe/PULSR` and workflow `npm.yml`, then set the repository variable `NPM_TRUSTED=true`. Publish a GitHub release with a tag matching the package version. The workflow verifies the version, tests and builds before publishing with provenance. No static npm token is needed.
