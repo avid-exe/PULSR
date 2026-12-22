@@ -1,6 +1,7 @@
 import {slidingPanel} from './panel.js'
 
 const tools=[
+  ['playlistPanel','Play queue','M3 6h18M3 12h11M3 18h8m6-5 5 3.5-5 3.5Z'],
   ['options','Visualizer','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 12h2l2-4 3 8 2-4h3'],
   ['motion','Beat effects','M11 3c0 6-2 8-8 8 6 0 8 2 8 8 0-6 2-8 8-8-6 0-8-2-8-8ZM19 15v6m-3-3h6M5 3v4M3 5h4'],
   ['art','Background','M6 3.5h12q3 0 3 3v11q0 3-3 3H6q-3 0-3-3v-11q0-3 3-3ZM3.5 17l5-5 4 4 4-5 4.5 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0'],
@@ -45,6 +46,24 @@ export function setupStudio(studio,updateMeter){
     button.onclick=()=>open(id)
     rail.append(button)
   }
+  const desktop=matchMedia('(min-width:901px) and (min-height:560px)')
+  const queue=document.querySelector('#queue')
+  const queueBody=document.querySelector('#queueBody')
+  function placeQueue(){
+    if(desktop.matches){
+      if(queue.open) queue.close()
+      document.querySelector('#playlistPanel').append(queueBody)
+    } else {
+      if(selected==='playlistPanel'){
+        studio.close()
+        selected='options'
+      }
+      queue.append(queueBody)
+    }
+    sync()
+  }
+  desktop.addEventListener('change',placeQueue)
+  placeQueue()
   toggle.onclick=()=>open(selected)
   document.addEventListener('click',event=>{
     if(!studio.open) return

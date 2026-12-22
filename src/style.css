@@ -98,7 +98,7 @@ body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:n
 .immersive main{height:100%;grid-template-rows:100%;place-items:center;touch-action:manipulation}
 .immersive main canvas{width:82%;height:70%}
 
-dialog{--pad:20px;color:#eeeeee;background:#121212;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:#434343 transparent;scroll-padding-top:72px;overscroll-behavior:contain}
+dialog{--pad:20px;color:#eeeeee;background:transparent;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:#434343 transparent;scroll-padding-top:72px;overscroll-behavior:contain}
 dialog::backdrop{background:#030303b0}
 dialog h2{font-size:22px;margin:0;letter-spacing:-.02em}
 dialog .bar,dialog label,dialog li{display:flex;align-items:center;justify-content:space-between;gap:4px}
@@ -107,7 +107,7 @@ dialog button,dialog select,dialog a{padding:0 8px;border-radius:8px;font:500 13
 dialog button:not([data-close],li button),dialog select{background:#262626;border:1px solid #ffffff12;min-height:var(--action-height)}
 dialog button:not(:disabled):hover{background:#323232}
 dialog button:focus-visible{outline:2px solid #c2c2c2;outline-offset:2px}
-dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:#121212;padding:6px 0;margin-bottom:0}
+dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:transparent;padding:6px 0;margin-bottom:0}
 dialog .dismiss{display:grid;place-items:center;min-width:40px;color:#dedede;border-radius:50%}
 .dismiss::before,.dismiss::after{content:"";grid-area:1/1;width:16px;height:2px;background:currentColor;border-radius:2px;transform:rotate(45deg)}
 .dismiss::after{transform:rotate(-45deg)}
@@ -239,7 +239,7 @@ dialog li button:not(:first-child){padding-inline:6px}
 .recording #tools [data-tool=outputs] svg{color:var(--accent);fill:color-mix(in srgb,var(--accent) 22%,transparent)}
 dialog{
   --slide-offset:translateX(52px);
-  background:rgb(12 12 12 / 48%);backdrop-filter:blur(20px) saturate(125%);
+  backdrop-filter:blur(6px);text-shadow:0 1px 4px #000;
 }
 #queue::backdrop{background:transparent}
 @media(max-width:900px){#queue{--slide-offset:translateY(32px)}}
@@ -248,8 +248,13 @@ dialog{
   width:332px;border-radius:17px;max-height:calc(100dvh - 170px);
   padding-bottom:6px;box-shadow:0 16px 48px #0004
 }
-dialog>.bar:first-child{background:rgb(12 12 12 / 12%);backdrop-filter:blur(18px)}
-#studio .choices div{background:#0003}
+dialog>.bar:first-child{backdrop-filter:blur(12px)}
+#studio .choices div{background:transparent}
+#playlistPanel #queueBody section{margin-top:10px;padding-bottom:0}
+#queueBody .bar{gap:6px}
+#queueBody #songs{font-size:13px}
+#queueBody li button:first-child{min-width:0}
+#tools [data-tool=playlistPanel]{display:none}
 :is(#studio,#queue) button:not(.dismiss,li button){background:#ffffff0d}
 :is(#studio,#queue) button:not(.dismiss,:disabled):hover{background:#ffffff1c}
 #studio h2{font-size:16px}
@@ -266,9 +271,10 @@ dialog>.bar:first-child{background:rgb(12 12 12 / 12%);backdrop-filter:blur(18px
 #studio .style-picker label:first-child::after{left:0;transform:none}
 .immersive #tools{display:none}
 @media(min-width:901px) and (min-height:560px){
-  #studioButton{display:none}
+  #studioButton,#queueButton{display:none}
+  #tools [data-tool=playlistPanel]{display:flex}
   #studio{
-    box-shadow:0 8px 28px #0003;
+    box-shadow:none;
     inset-block:80px 156px;max-height:calc(100dvh - 236px)
   }
   #tools{background:rgb(18 18 18 / 75%);backdrop-filter:blur(14px)}

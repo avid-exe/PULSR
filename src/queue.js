@@ -103,7 +103,7 @@ export function setupQueue(load,notify) {
   document.ondrop=e=>{
     e.preventDefault()
     document.body.classList.remove('drag')
-    accept(e.dataTransfer.files,$('#queue').open)
+    accept(e.dataTransfer.files,$('#queueBody').getClientRects().length>0)
   }
   $('#repeat').onclick=()=>{repeat=(repeat+1)%3;render()}
   $('#shuffle').onclick=()=>{
