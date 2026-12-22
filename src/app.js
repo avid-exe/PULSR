@@ -290,7 +290,7 @@ function load(file) {
   detectImpact=createImpact()
   impact=0
   drawSky=createSky()
-  choose(presets[manual],palettes[manual])
+  choose(presets[manual],palettes[manual],Boolean(file || fixedPalette))
   if(file) {
     start()
     readCover(file,revision)
@@ -300,6 +300,7 @@ function sync() {
   updateMeter()
   updateMedia()
   const paused=audio.paused
+  if(!paused) setTheme(toColors)
   play.setAttribute('aria-label',paused ? 'Play' : 'Pause')
   play.querySelector('path').setAttribute('d',paused ? 'M7 4v16l13-8Z' : 'M6 5h4v14H6zM14 5h4v14h-4z')
   message.textContent=paused ? 'Press play or drop an audio file' : 'Playing locally · 12 frequency bands'
@@ -333,13 +334,19 @@ $('#mute').onclick=()=>{
   applyVolume()
 }
 gain.oninput=()=>render()
-function choose(button,palette) {
+function setTheme(palette){
+  const root=document.documentElement
+  root.classList.toggle('has-palette',!!palette)
+  if(palette) root.style.setProperty('--accent',palette[0])
+  else root.style.removeProperty('--accent')
+}
+function choose(button,palette,active=true) {
   $('#colors [aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   fromColors=colors
   toColors=palette
   transition=audio.paused || reduced.matches ? -1000 : performance.now()
-  document.documentElement.style.setProperty('--accent',palette[0])
+  setTheme(active?palette:null)
   render()
 }
 let fixedPalette=false

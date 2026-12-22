@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{color-scheme:dark;--accent:#b9acff}
-body{background:#08090f;color:#f6f6ff;margin:0;font:14px system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+:root{color-scheme:dark;--accent:#ededed}
+body{background:#0a0a0a;color:#f7f7f7;margin:0;font:14px system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 header,footer,.settings,.transport,h1,button,label,#colors{display:flex;align-items:center}
 header{padding:24px 4vw;gap:16px}
 h1{margin:0 auto 0 0;gap:10px;font-size:19px;letter-spacing:3px;font-weight:850}
@@ -18,25 +18,25 @@ canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;contain:siz
 #info{padding:6px 16px 28px;min-width:0;max-width:100vw}
 small{font:11px monospace;letter-spacing:2.4px;color:var(--accent)}
 h2{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;font-weight:580;margin:6px auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:640px}
-p{color:#a8a8bf;margin:0;font-size:13px}
+p{color:#aaaaaa;margin:0;font-size:13px}
 footer{flex-direction:column;width:min(92%,760px);margin:auto;padding-bottom:clamp(20px,5vh,64px);gap:12px}
 .settings,.transport{width:100%;gap:16px}
 .settings{justify-content:space-between}
 .transport{padding:16px 0 0;border-top:1px solid #ffffff18}
-label{gap:12px;color:#bcbeca;font-size:13px;font-weight:500}
+label{gap:12px;color:#bebebe;font-size:13px;font-weight:500}
 #colors button{min-width:36px}
 #colors button:before{content:"";width:16px;height:16px;background:var(--swatch);border-radius:100%}
-#colors button[aria-pressed=true]:before{outline:1px solid #eeeff6;outline-offset:4px}
+#colors button[aria-pressed=true]:before{outline:1px solid #efefef;outline-offset:4px}
 #colors #auto:before{background:var(--cover) center/cover;width:20px;height:20px}
-#play{background:#f3f4f8;color:#101018;width:48px;height:48px;flex:none}
+#play{background:#f4f4f4;color:#111111;width:48px;height:48px;flex:none}
 #play:hover{background:white}
 #play svg{fill:currentColor}
-time{font:500 14px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#e5e7ee;white-space:nowrap}
-#end{color:#afb2c0}
-#mute{color:#d9dae2}
+time{font:500 14px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#e7e7e7;white-space:nowrap}
+#end{color:#b2b2b2}
+#mute{color:#dadada}
 #mute[aria-label=Mute] .cross,#mute[aria-label=Unmute] .waves{display:none}
 input[type=range]{
-  --fill:#d3d5df;
+  --fill:#d5d5d5;
   --rail:linear-gradient(to right,var(--fill) var(--progress),#ffffff30 var(--progress));
   appearance:none;cursor:pointer;width:104px;min-width:0;margin:0;height:40px;
   background:transparent;border:0;padding:0;border-radius:4px
@@ -98,17 +98,17 @@ body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:n
 .immersive main{height:100%;grid-template-rows:100%;place-items:center;touch-action:manipulation}
 .immersive main canvas{width:82%;height:70%}
 
-dialog{--pad:20px;color:#edeef6;background:#11121b;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:#41424e transparent;scroll-padding-top:72px;overscroll-behavior:contain}
-dialog::backdrop{background:#02030ab0}
+dialog{--pad:20px;color:#eeeeee;background:#121212;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:#434343 transparent;scroll-padding-top:72px;overscroll-behavior:contain}
+dialog::backdrop{background:#030303b0}
 dialog h2{font-size:22px;margin:0;letter-spacing:-.02em}
 dialog .bar,dialog label,dialog li{display:flex;align-items:center;justify-content:space-between;gap:4px}
 dialog .bar{margin-bottom:8px}
 dialog button,dialog select,dialog a{padding:0 8px;border-radius:8px;font:500 13px system-ui;color:inherit}
-dialog button:not([data-close],li button),dialog select{background:#242531;border:1px solid #ffffff12;min-height:var(--action-height)}
-dialog button:not(:disabled):hover{background:#30313e}
-dialog button:focus-visible{outline:2px solid #c6baff;outline-offset:2px}
-dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:#11121b;padding:6px 0;margin-bottom:0}
-dialog .dismiss{display:grid;place-items:center;min-width:40px;color:#dadee9;border-radius:50%}
+dialog button:not([data-close],li button),dialog select{background:#262626;border:1px solid #ffffff12;min-height:var(--action-height)}
+dialog button:not(:disabled):hover{background:#323232}
+dialog button:focus-visible{outline:2px solid #c2c2c2;outline-offset:2px}
+dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:#121212;padding:6px 0;margin-bottom:0}
+dialog .dismiss{display:grid;place-items:center;min-width:40px;color:#dedede;border-radius:50%}
 .dismiss::before,.dismiss::after{content:"";grid-area:1/1;width:16px;height:2px;background:currentColor;border-radius:2px;transform:rotate(45deg)}
 .dismiss::after{transform:rotate(-45deg)}
 dialog .bar:has(#record,#add,#share){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
@@ -144,14 +144,14 @@ dialog :disabled{opacity:.35;cursor:default}
 }
 
 dialog input[type=file]{max-width:180px}
-dialog input::file-selector-button{background:#242531;color:inherit;border:1px solid #ffffff18;border-radius:8px;padding:8px;cursor:pointer}
+dialog input::file-selector-button{background:#262626;color:inherit;border:1px solid #ffffff18;border-radius:8px;padding:8px;cursor:pointer}
 dialog input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 
 header{position:relative}
 #exportCard{
   display:flex;align-items:center;gap:0;flex-wrap:wrap;
-  background:#15161df7;border:1px solid #ffffff1a;border-radius:13px;
-  padding:5px;color:#f6f6ff;font:13px/1.35 system-ui
+  background:#161616f7;border:1px solid #ffffff1a;border-radius:13px;
+  padding:5px;color:#f7f7f7;font:13px/1.35 system-ui
 }
 #outputs #exportCard{margin-top:12px}
 header #exportCard{
@@ -161,31 +161,31 @@ header #exportCard{
 .exportText{min-width:0;flex:1;display:grid;gap:2px}
 #exportMessage{padding:5px 8px}
 .exportText strong{font:550 13px/17px system-ui}
-.exportText span{color:#aaaeba;font:11px/15px system-ui;font-variant-numeric:tabular-nums}
-#exportPercent{color:#dadce6;font-variant-numeric:tabular-nums;padding-right:6px}
+.exportText span{color:#aeaeae;font:11px/15px system-ui;font-variant-numeric:tabular-nums}
+#exportPercent{color:#dcdcdc;font-variant-numeric:tabular-nums;padding-right:6px}
 #exportPercent:empty{display:none}
-#exportProgress{appearance:none;border:0;border-radius:4px;overflow:hidden;width:100%;margin:3px 8px 7px;height:3px;background:#393a49;accent-color:var(--accent)}
-#exportProgress::-webkit-progress-bar{background:#393a49}
+#exportProgress{appearance:none;border:0;border-radius:4px;overflow:hidden;width:100%;margin:3px 8px 7px;height:3px;background:#3b3b3b;accent-color:var(--accent)}
+#exportProgress::-webkit-progress-bar{background:#3b3b3b}
 #exportProgress::-webkit-progress-value{background:var(--accent)}
 #exportProgress::-moz-progress-bar{background:var(--accent)}
 #save{display:flex;align-items:center;flex:1;gap:10px;padding:5px;
   color:inherit;text-decoration:none;border-radius:9px}
 .downloadIcon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff0e;border:1px solid #ffffff17}
 #save:hover,#save:focus-visible{background:#ffffff08}
-#save:is(:hover,:focus-visible) .downloadIcon{background:#eeeef4;color:#101019}
+#save:is(:hover,:focus-visible) .downloadIcon{background:#eeeeee;color:#111111}
 #save svg{width:17px}
-#hideExport{color:#a9abb8;min-width:40px}
+#hideExport{color:#acacac;min-width:40px}
 #hideExport svg{width:15px}
 #hideExport:hover{color:white}
 dialog #hideExport{display:none}
-dialog a.credits{color:#aaaabd;font-size:12px;text-decoration:none}
+dialog a.credits{color:#ababab;font-size:12px;text-decoration:none}
 dialog a.credits:hover{text-decoration:underline}
-.recording #studioButton{color:#ff8686}
+.recording #studioButton{color:#a0a0a0}
 .recording #studioButton::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 dialog a{display:inline-block;padding:8px 0;color:var(--accent)}
 
 #links{display:flex;gap:8px}
-#url{flex:1;min-width:0;padding:8px;background:#08090f;color:white;border:1px solid #ffffff25;border-radius:8px}
+#url{flex:1;min-width:0;padding:8px;background:#0a0a0a;color:white;border:1px solid #ffffff25;border-radius:8px}
 
 h1 a{display:flex;align-items:center;gap:inherit;text-decoration:none;color:inherit}
 dialog li button:not(:first-child){padding-inline:6px}
@@ -199,7 +199,7 @@ dialog li button:not(:first-child){padding-inline:6px}
   dialog[open] h2{animation:panel-enter .22s ease-out}
   dialog .dismiss,header button svg,.downloadIcon{transition:rotate .18s ease-out,scale .16s,background-color .16s}
   header button:active svg{scale:.88}
-  #colors button::before{transition:scale .16s ease-out}
+  #colors button::before{transition:scale .16s ease-out,filter .35s ease-out}
   #colors button[aria-pressed=true]::before{scale:1.1}
   dialog label:has(input[type=range]:active){color:var(--accent)}
   @media(hover:hover){

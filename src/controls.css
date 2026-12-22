@@ -2,25 +2,25 @@
 @media(any-pointer:coarse){:root{--choice-height:30px;--action-height:36px;--row-height:40px}}
 #effects>label{display:grid;grid-template-columns:minmax(104px,1fr) minmax(60px,1fr) 42px;gap:8px;align-items:center;font:13px system-ui;min-height:var(--row-height)}
 #effects>label input{width:100%;min-width:0;margin:0}
-#effects output{text-align:right;font:12px monospace;color:#c6bddf}
+#effects output{text-align:right;font:12px monospace;color:#c1c1c1}
 #effects fieldset.choices{margin:8px 0 12px}
 #effects .choices div{display:flex}
 #presetLink{width:100%}
 *{-webkit-tap-highlight-color:transparent}
-::selection{background:#544b77;color:#fff}
+::selection{background:#505050;color:#fff}
 :where(button,a,label,summary){touch-action:manipulation}
 :where(button,a,.choices){user-select:none;-webkit-user-select:none}
 :where(button,a):active{opacity:.78}
-:where(a,button,input):focus-visible{outline:2px solid #c6baff;outline-offset:3px}
+:where(a,button,input):focus-visible{outline:2px solid #c2c2c2;outline-offset:3px}
 
 fieldset.choices{border:0;min-width:0;padding:0;margin:0 0 16px}
-.choices legend{font:500 14px/20px system-ui;color:#d1d1db;margin:0 0 5px;padding:0}
-.choices div{display:flex;flex-wrap:wrap;gap:2px;background:#090a10;border:1px solid #ffffff17;padding:2px;border-radius:9px}
+.choices legend{font:500 14px/20px system-ui;color:#d2d2d2;margin:0 0 5px;padding:0}
+.choices div{display:flex;flex-wrap:wrap;gap:2px;background:#0a0a0a;border:1px solid #ffffff17;padding:2px;border-radius:9px}
 .choices div label{position:relative;display:block;flex:1;min-width:max-content;min-height:0;margin:0;cursor:pointer}
 .choices label input{position:absolute;inset:-3px 0;opacity:0;width:100%;height:calc(100% + 6px);margin:0;cursor:pointer}
-.choices label span{pointer-events:none;display:block;white-space:nowrap;padding:0 8px;font:500 13px/var(--choice-height) system-ui;text-align:center;color:#b8b8c7;border-radius:6px}
-.choices input:checked+span{background:#2c293c;color:#f4f1ff;box-shadow:inset 0 0 0 1px #b6a8fc55}
-.choices input:focus-visible+span{outline:2px solid #c6baff;outline-offset:1px}
+.choices label span{pointer-events:none;display:block;white-space:nowrap;padding:0 8px;font:500 13px/var(--choice-height) system-ui;text-align:center;color:#b9b9b9;border-radius:6px}
+.choices input:checked+span{background:#2b2b2b;color:#f3f3f3;box-shadow:inset 0 0 0 1px #b1b1b155}
+.choices input:focus-visible+span{outline:2px solid #c2c2c2;outline-offset:1px}
 @media(hover:hover){.choices label:hover input:not(:checked)+span{background:#ffffff0d;color:white}}
 @media(max-width:420px){
   .choices label span{padding-inline:4px;font-size:12px}
@@ -33,7 +33,7 @@ fieldset.choices{border:0;min-width:0;padding:0;margin:0 0 16px}
 .style-picker [data-name=Particles] svg{stroke-width:3}
 .style-picker legend{width:100%}
 .style-picker legend span{display:none;float:right;color:var(--accent);font-size:13px}
-.style-picker [data-name]::after{content:attr(data-name);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:5px 9px;background:#313142;border:1px solid #ffffff20;box-shadow:0 3px 10px #0005;border-radius:7px;font:500 12px/16px system-ui;color:#fff;white-space:nowrap;pointer-events:none;visibility:hidden;z-index:1}
+.style-picker [data-name]::after{content:attr(data-name);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:5px 9px;background:#323232;border:1px solid #ffffff20;box-shadow:0 3px 10px #0005;border-radius:7px;font:500 12px/16px system-ui;color:#fff;white-space:nowrap;pointer-events:none;visibility:hidden;z-index:1}
 .style-picker [data-name]:last-child::after{left:auto;right:0;transform:none}
 .style-picker [data-name]:is(:focus-visible,:has(:focus-visible))::after{visibility:visible}
 @media(hover:hover){
@@ -77,3 +77,14 @@ fieldset.choices{border:0;min-width:0;padding:0;margin:0 0 16px}
 }
 @keyframes icon-settle{from{scale:.82}70%{scale:1.06}to{scale:1}}
 @keyframes panel-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+
+:root{--accent:#ededed}
+html:not(.has-palette) :is(main canvas,#sky),html:not(.has-palette) #colors button::before{filter:grayscale(1)}
+.has-palette .choices input:checked+span,.has-palette .preview #variants [aria-pressed=true]{
+  background:color-mix(in srgb,var(--accent) 12%,#191919);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 42%,transparent)
+}
+.has-palette :is(input,summary){accent-color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  main canvas,#sky{transition:filter .35s ease-out}
+}

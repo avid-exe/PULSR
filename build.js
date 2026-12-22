@@ -14,7 +14,7 @@ for(const path of ['src/capture.js','src/controls.css','about.html','developers.
 }
 
 for(const px of [192,512]) {
-  await sharp('icon.svg',{density:1600}).resize(px,px,{fit:'contain',background:'#08090f'}).flatten({background:'#08090f'}).png().toFile('dist/'+px+'.png')
+  await sharp('icon.svg',{density:1600}).resize(px,px,{fit:'contain',background:'#0a0a0a'}).flatten({background:'#0a0a0a'}).png().toFile('dist/'+px+'.png')
 }
 await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__REV__',process.env.VERCEL_GIT_COMMIT_SHA || Date.now()))
 await copyFile('src/react.js','dist/react.js')

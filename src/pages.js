@@ -1,6 +1,6 @@
 import {styleIcons} from './icons.js'
 import {editor} from './editor.js'
-import {createPulsr} from '/pulsr.js'
+import {createPulsr,palettes} from '/pulsr.js'
 import {makeDemo} from './demo.js'
 import {styles} from './scenes.js'
 
@@ -109,6 +109,10 @@ button.onclick=async()=>{
   else audio.pause()
 }
 audio.onplay=audio.onpause=()=>{
+  if(!audio.paused){
+    document.documentElement.classList.add('has-palette')
+    document.documentElement.style.setProperty('--accent',palettes[0][0])
+  }
   const caption=audio.paused?'Play demo':'Pause demo'
   button.setAttribute('aria-label',caption)
   button.title=caption

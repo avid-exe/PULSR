@@ -48,7 +48,7 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
         for(let i=0,j=0;i<count;i++){
           const t=i/fps
           while(j+1<timeline.length && timeline[j+1].time<=t) j++
-          c.fillStyle='#08090f'
+          c.fillStyle='#0a0a0a'
           c.fillRect(0,0,width,height)
           const now=timeline[j],next=timeline[j+1]
           const mix=next && next.time>now.time?(t-now.time)/(next.time-now.time):0

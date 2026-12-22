@@ -1,38 +1,38 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;font:16px/1.55 system-ui;background:#08090f;color:#f8f8fd}
+:root{color-scheme:dark;font:16px/1.55 system-ui;background:#0a0a0a;color:#f8f8f8}
 body{width:min(1080px,90%);margin:auto}
 header,footer,.brand,section,label,#variants{display:flex;align-items:center;gap:24px}
 header,footer{padding:28px 0;font-size:14px}
 .brand{margin-right:auto;font-weight:800;letter-spacing:2px;gap:8px}
 footer{margin-top:72px;border-top:1px solid #ffffff20;justify-content:space-between}
-a{color:#dad8ff;text-decoration:none}
+a{color:#dbdbdb;text-decoration:none}
 a:hover{color:white;text-decoration:underline}
 h1{font-size:clamp(44px,6vw,82px);letter-spacing:-.06em;line-height:1;margin:16px 0 24px;font-weight:600}
 h2{font-weight:550;font-size:22px}
-small{color:#aaa0ff}
-p{color:#b3b6c9;max-width:60ch;margin:0 0 24px}
+small{color:#a9a9a9}
+p{color:#b7b7b7;max-width:60ch;margin:0 0 24px}
 button,select,.primary{display:inline-block;padding:12px 18px;border-radius:24px;font:500 14px system-ui;background:none;border:1px solid #ffffff30;cursor:pointer;color:white}
-select{background:#171823}
+select{background:#191919}
 button:hover,button[aria-pressed=true]{background:#ffffff12}
-.primary,.primary:hover{color:#090910;background:white;margin-right:8px}
+.primary,.primary:hover{color:#0a0a0a;background:white;margin-right:8px}
 section{padding:40px 0}
 section article{flex:4}
 .preview{flex:5;min-width:0;text-align:center}
 canvas{display:block;width:100%;aspect-ratio:1;height:auto;margin:auto;max-width:100%}
 #variants{justify-content:center;gap:2px;flex-wrap:wrap;margin-top:16px}
-#variants button{font-size:13px;padding:8px;border-color:transparent;color:#c5c6da}
+#variants button{font-size:13px;padding:8px;border-color:transparent;color:#c7c7c7}
 #variants [aria-pressed=true]{color:white}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;border-top:1px solid #ffffff20;padding-top:16px}
 details{margin-bottom:18px}
-summary{cursor:pointer;color:#d3ccff;font-size:14px;padding:8px 0}
+summary{cursor:pointer;color:#d1d1d1;font-size:14px;padding:8px 0}
 #effects label{margin-bottom:0}
 #format div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #format div label{min-width:0}
 #format span{padding-inline:0}
-.builder{background:#10111a;padding:24px;border-radius:16px;min-height:450px}
+.builder{background:#111111;padding:24px;border-radius:16px;min-height:450px}
 label{justify-content:space-between;margin-bottom:20px;gap:8px}
-input{accent-color:#ac98ff;min-width:0}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#14151f;padding:20px;border-radius:12px;color:#d7d3ff;font-size:14px}
+input{accent-color:#a4a4a4;min-width:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#161616;padding:20px;border-radius:12px;color:#d7d7d7;font-size:14px}
 .copy{float:right;position:relative;margin-top:20px;width:84px;padding:0;height:30px;font-size:13px}
 .copy::after{content:'';position:absolute;inset:-7px 0}.builder{margin-bottom:24px}.copy + h2{padding-top:20px}
 @media(max-width:760px){section{flex-direction:column;padding:20px 0}header,.brand{gap:10px}
@@ -41,9 +41,9 @@ canvas{max-width:340px}input{width:110px}header{font-size:13px}}
 
 #listen{display:grid;place-items:center;width:var(--action-height);height:var(--action-height);border-radius:50%;padding:0}
 #listen svg{width:17px;fill:currentColor}
-.preview #variants{display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;margin:28px auto 0;background:#090a10;padding:2px;border:1px solid #ffffff17;border-radius:9px;gap:2px}
+.preview #variants{display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;margin:28px auto 0;background:#0a0a0a;padding:2px;border:1px solid #ffffff17;border-radius:9px;gap:2px}
 .preview #variants button{position:relative;height:var(--choice-height);display:grid;place-items:center;border-radius:6px;padding:0}
-.preview #variants [aria-pressed=true]{background:#2c293c;border-color:#b6a8fc55}
+.preview #variants [aria-pressed=true]{background:#2b2b2b;border-color:#b1b1b155}
 .preview svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#styleName{display:none;margin-top:8px;font-size:13px;color:#c6bddf}
+#styleName{display:none;margin-top:8px;font-size:13px;color:#c1c1c1}
 @media(any-pointer:coarse),(hover:none){#styleName{display:block}}

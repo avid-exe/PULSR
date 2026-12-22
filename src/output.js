@@ -45,7 +45,7 @@ export function outputs(audio,graph,redraw) {
     const now=performance.now()
     if(!stream || now-lastDraw<1000/fps-2) return
     lastDraw=now
-    c.fillStyle='#08090f'
+    c.fillStyle='#0a0a0a'
     c.fillRect(0,0,surface.width,surface.height)
     draw(c)
   }
