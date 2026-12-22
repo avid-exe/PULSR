@@ -26,3 +26,15 @@ fieldset.choices{border:0;min-width:0;padding:0;margin:0 0 16px}
   dialog .choices label:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media(forced-colors:active){.choices input:checked+span{outline:2px solid Highlight}}
+.style-picker svg{width:23px;pointer-events:none}
+.style-picker [data-name=Particles] svg{stroke-width:3}
+.style-picker legend{width:100%}
+.style-picker legend span{display:none;float:right;color:var(--accent);font-size:13px}
+.style-picker [data-name]::after{content:attr(data-name);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:5px 9px;background:#313142;border:1px solid #ffffff20;box-shadow:0 3px 10px #0005;border-radius:7px;font:500 12px/16px system-ui;color:#fff;white-space:nowrap;pointer-events:none;visibility:hidden;z-index:1}
+.style-picker [data-name]:last-child::after{left:auto;right:0;transform:none}
+.style-picker [data-name]:is(:focus-visible,:has(:focus-visible))::after{visibility:visible}
+@media(hover:hover){
+  .style-picker:has([data-name]:hover) [data-name]:not(:hover)::after{visibility:hidden}
+  .style-picker [data-name]:hover::after{visibility:visible}
+}
+@media(any-pointer:coarse),(hover:none){.style-picker legend span{display:inline}}

@@ -1,3 +1,4 @@
+import {styleIcons} from './icons.js'
 import {editor} from './editor.js'
 import {createPulsr} from '/pulsr.js'
 import {makeDemo} from './demo.js'
@@ -80,12 +81,17 @@ for(const name of styles) {
     paths.push('M2 17Q6 0 10 10L14 16L18 10Q22 0 26 17')
     const index=styles.indexOf(name)
     b.innerHTML='<span>0'+(index+1)+'</span>'+name+'<svg aria-hidden="true" viewBox="0 0 28 24"><path d="'+paths[index]+'"/></svg>'
+  } else {
+    b.setAttribute('aria-label',name)
+    b.dataset.name=name
+    b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+styleIcons[name]+'"/></svg>'
   }
   b.setAttribute('aria-pressed',String(name===variant))
   b.onclick=()=>{
     $('#variants [aria-pressed=true]').setAttribute('aria-pressed','false')
     b.setAttribute('aria-pressed','true')
     variant=name
+    if(!timeline) $('#styleName').textContent=name
     refresh()
   }
   $('#variants').append(b)
