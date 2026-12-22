@@ -55,12 +55,18 @@
   <div class="bar"><h2 id="queueTitle">Play queue</h2><button data-close class="dismiss" aria-label="Close"></button></div>
   <div class="bar"><button id="add">Add songs</button><button id="shuffle">Shuffle</button><button id="repeat">Repeat all</button></div>
   <ol id="songs"></ol>
+  <section>
+    <div class="bar"><button id="saveList">Save playlist</button><button id="loadList">Load playlist</button></div>
+    <input type="file" hidden id="playlist" accept=".m3u,.m3u8">
+    <small id="listStatus" role="status">Save the order as M3U8. To restore it, add your songs first, then load the playlist.</small>
+  </section>
 </dialog>
 <dialog id="studio" aria-labelledby="studioTitle">
   <div class="bar"><h2 id="studioTitle">Studio</h2><button data-close class="dismiss" aria-label="Close"></button></div>
   <section id="outputs">
+    <label>Video format<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
     <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
-    <p>720p with track audio, even if muted. Keep this tab visible. Pause to finish.</p>
+    <p><span id="resolution"></span> with track audio, even if muted. Keep this tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small><a hidden id="save">Download video</a>
   </section>
   <section>

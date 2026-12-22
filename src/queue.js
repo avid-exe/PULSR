@@ -3,6 +3,33 @@ export function setupQueue(load,notify) {
   const audio=$('audio')
   const entries=[]
   let active,repeat=1,appending=false
+  const status=$('#listStatus')
+  $('#saveList').onclick=()=>{
+    const link=document.createElement('a')
+    const names=entries.map(file=>'./'+file.name.replace(/[\r\n]/g,''))
+    link.href=URL.createObjectURL(new Blob(['#EXTM3U\n'+names.join('\n')+'\n'],{type:'audio/x-mpegurl'}))
+    link.download='PULSR.m3u8'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }
+  $('#loadList').onclick=()=>$('#playlist').click()
+  $('#playlist').onchange=async e=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file) return
+    if(file.size>1048576) {status.textContent='Choose a playlist under 1 MB.';return}
+    try {
+      const names=(await file.text()).split(/\r?\n/).filter(s=>s && !s.startsWith('#')).map(s=>s.split(/[\\/]/).pop())
+      const byName=new Map(entries.map(song=>[song.name,song]))
+      const matched=names.map(n=>byName.get(n)).filter(Boolean)
+      if(!matched.length){status.textContent='No matches. Add the audio files first.';return}
+      const ordered=[...new Set(matched)]
+      const extras=entries.filter(song=>!ordered.includes(song))
+      entries.splice(0,entries.length,...ordered,...extras)
+      render()
+      status.textContent=ordered.length+' songs ordered. '+(names.length-matched.length)+' missing. Other tracks stay at the end.'
+    } catch {status.textContent='Could not read this playlist.'}
+  }
   function select(file) {
     active=file
     load(file)
@@ -38,6 +65,7 @@ export function setupQueue(load,notify) {
     }
     if(!entries.length) $('#songs').textContent='Add local audio files or drop them into the player.'
     $('#prev').hidden=$('#next').hidden=entries.length<2
+    $('#saveList').disabled=!entries.length
     $('#shuffle').disabled=entries.length<2
     audio.loop=!active || repeat===2 || (entries.length===1 && repeat===1)
     $('#repeat').textContent=['Repeat off','Repeat all','Repeat one'][repeat]

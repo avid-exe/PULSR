@@ -9,18 +9,34 @@ export function outputs(canvas,sky,audio,graph) {
   video.playsInline=true
   let stream,recorder,destination,download,starting=false
   const record=$('#record'),pip=$('#pip'),status=$('#outputStatus')
+  const aspect=$('#aspect')
+  const formats={wide:[1280,720],vertical:[720,1280],square:[1080,1080]}
+  function resize(){
+    const [width,height]=formats[aspect.value]
+    $('#resolution').textContent=width+' × '+height
+    if(stream) return
+    surface.width=width
+    surface.height=height
+  }
+  aspect.oninput=resize
+  resize()
   function composite() {
     if(!stream) return
     c.fillStyle='#08090f'
-    c.fillRect(0,0,1280,720)
-    c.drawImage(sky,0,0,1280,720)
-    if(!canvas.width || !canvas.height) return
-    const scale=Math.min(1280/canvas.width,720/canvas.height)
+    const {width,height}=surface
+    c.fillRect(0,0,width,height)
+    if(!canvas.width || !canvas.height || !sky.width || !sky.height) return
+    const fill=Math.max(width/sky.width,height/sky.height)
+    c.drawImage(sky,(width-sky.width*fill)/2,(height-sky.height*fill)/2,sky.width*fill,sky.height*fill)
+    const round=['Orbit','Twin Peaks','Particles'].includes($('#style').value)
+    const scale=round ? Math.min(width,height)/Math.min(canvas.width,canvas.height)
+      : Math.min(width/canvas.width,height/canvas.height)
     const w=canvas.width*scale,h=canvas.height*scale
-    c.drawImage(canvas,(1280-w)/2,(720-h)/2,w,h)
+    c.drawImage(canvas,(width-w)/2,(height-h)/2,w,h)
   }
   function begin(){
     stream ||= surface.captureStream(30)
+    for(const radio of document.querySelectorAll('[name=aspect]')) radio.disabled=true
     composite()
     return stream.getVideoTracks()[0]
   }
@@ -28,6 +44,7 @@ export function outputs(canvas,sky,audio,graph) {
     if(recorder || document.pictureInPictureElement===video || starting) return
     stream?.getTracks().forEach(track=>track.stop())
     stream=null
+    for(const radio of document.querySelectorAll('[name=aspect]')) radio.disabled=false
     video.srcObject=null
   }
   pip.disabled=!document.pictureInPictureEnabled || !surface.captureStream
@@ -56,7 +73,7 @@ export function outputs(canvas,sky,audio,graph) {
       status.textContent='Play a track first, then start recording'
       return
     }
-    const type=['video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+    const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
     if(!type) { status.textContent='This browser cannot record video';return }
     const chunks=[]
     try {
