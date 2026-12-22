@@ -195,10 +195,10 @@ dialog li button:not(:first-child){padding-inline:6px}
 
 #studioTitle{display:flex;align-items:center;gap:10px}
 #studioMeter{display:flex;align-items:center;gap:2px;height:16px}
-#studioMeter i{width:2px;height:100%;border-radius:2px;background:var(--accent);transform:scaleY(.16)}
+:is(#studioMeter,.trackWave) i{width:2px;height:100%;border-radius:2px;background:var(--accent);transform:scaleY(.16)}
 @media(prefers-reduced-motion:reduce){#studioMeter{display:none}}
 @media(prefers-reduced-motion:no-preference){
-  #studioMeter i{transition:transform 65ms linear}
+  :is(#studioMeter,.trackWave) i{transition:transform 65ms linear}
   dialog[open] h2{animation:panel-enter .22s ease-out}
   dialog .dismiss,header button svg,.downloadIcon{transition:rotate .18s ease-out,scale .16s,background-color .16s}
   header button:active svg{scale:.88}
@@ -334,3 +334,25 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
   #studio[open] section:not([hidden]){animation:tool-enter .18s ease-out}
   @keyframes tool-enter{from{opacity:.3;translate:12px 0}to{opacity:1;translate:0 0}}
 }
+
+#studio[data-tool=playlistPanel] #studioMeter{display:none}
+.trackWave{display:inline-flex;vertical-align:middle;align-items:center;height:16px;gap:2px;margin-right:9px}
+#speedButton{margin-left:auto;height:36px;min-width:46px;font:600 13px system-ui;font-variant-numeric:tabular-nums;border-radius:10px}
+#speedButton:hover{background:#ffffff10}
+#speedButton:disabled{opacity:.5}
+#speedPanel{--slide-offset:translateY(44px);margin:auto auto 5dvh;width:min(382px,94vw);background:#141414b8;backdrop-filter:blur(24px);--pad:16px}
+#speedPanel h2{font-size:16px}
+#speedPanel output{display:block;text-align:center;font:600 30px system-ui;letter-spacing:-1px;color:var(--accent)}
+.ruler{position:relative;overflow:hidden;margin:6px 0 14px;height:48px;mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
+.ruler div{position:absolute;top:12px;left:calc(50% - 101px);width:302px;height:24px;transform:translateX(var(--offset));background:repeating-linear-gradient(90deg,#aaa 0 2px,transparent 2px 50px),repeating-linear-gradient(90deg,#888 0 2px,transparent 2px 10px) center/100% 12px no-repeat}
+.ruler:after{content:'';position:absolute;inset:5px 0;margin:auto;width:3px;border-radius:2px;background:var(--accent);pointer-events:none}
+.ruler{cursor:grab;touch-action:none}
+.ruler:active{cursor:grabbing}
+#speed{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.ruler:has(:focus-visible){outline:1px solid #fff;outline-offset:-1px}
+.rates{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#speedPanel .rates button{padding:0;min-height:36px;font-size:12px}
+#speedPanel .rates [aria-pressed=true]{background:var(--accent);color:#101010}
+@media(prefers-reduced-motion:no-preference){.ruler:not(:active) div{transition:transform .2s ease-out}}
+@media(max-width:440px){.settings{flex-wrap:wrap}.settings label{font-size:12px}#colors button{min-width:28px}#gain{width:54px}}
+@media(max-width:385px){.settings label{font-size:0;gap:0}#gain{width:64px}}

@@ -8,6 +8,10 @@ Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape*
 
 ## Player and studio
 
+Select **1×** beside the colour controls to change playback speed. Drag the ruler in 0.05× steps or choose a preset. Recording uses the selected speed and keeps Start and End in track time. The active queue row shows five live audio bands.
+
+Interaction references from Open UI include the [speed picker](https://github.com/21ar/open-ui/blob/main/guides/shots/0606/DESIGN.md) and [sound wave](https://github.com/21ar/open-ui/blob/main/guides/shots/0768/DESIGN.md).
+
 [Try the five visual styles](https://pulsr-visualizer.vercel.app/about.html) or [generate an embed](https://pulsr-visualizer.vercel.app/developers.html).
 
 - Open multiple tracks or drop them on the player. In Queue, append songs, use the arrows to reorder, shuffle or cycle through repeat modes. Save playlist downloads an M3U8 file containing filenames in order. To restore it, add the same files and choose Load playlist. Matching uses unique filenames. Extra tracks stay at the end.

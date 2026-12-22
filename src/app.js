@@ -13,6 +13,7 @@ import {artwork} from './cover.js'
 
 import {share} from './share.js'
 import {outputs} from './output.js'
+import {slidingPanel} from './panel.js'
 import {setupQueue} from './queue.js'
 
 const $ = selector => document.querySelector(selector)
@@ -48,6 +49,50 @@ preference(volume)
 manual=Number(recall('palette',0))
 if(!palettes[manual]) manual=0
 const auto=$('#auto')
+
+const speedPanel=$('#speedPanel'),speedButton=$('#speedButton'),speed=$('#speed')
+const speedSlide=slidingPanel(speedPanel)
+speedButton.onclick=()=>{
+  speedPanel.showModal()
+  speedSlide.enter()
+  speed.focus({preventScroll:true})
+}
+speedPanel.onclick=e=>{
+  if(e.target!==speedPanel) return
+  const r=speedPanel.getBoundingClientRect()
+  if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) speedSlide.close()
+}
+const rates=speedPanel.querySelectorAll('.rates button')
+function setSpeed(rate){
+  audio.defaultPlaybackRate=audio.playbackRate=rate
+  speed.value=rate
+  speed.setAttribute('aria-valuetext',rate+' times')
+  speedButton.textContent=speedPanel.querySelector('output').textContent=rate+'×'
+  speedButton.setAttribute('aria-label','Playback speed, '+rate+' times')
+  speedPanel.style.setProperty('--offset',(1-rate)*200+'px')
+  for(const button of rates) button.setAttribute('aria-pressed',parseFloat(button.textContent)===rate)
+}
+speed.oninput=()=>setSpeed(speed.valueAsNumber)
+// Drag the scale under the fixed needle. Each 10px tick represents 0.05×.
+const ruler=speed.parentElement
+ruler.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0) return
+  speed.focus({preventScroll:true})
+  ruler.setPointerCapture(e.pointerId)
+  const initial=speed.valueAsNumber
+  const change=px=>setSpeed(Math.max(.5,Math.min(2,Math.round(initial*20+px/10)/20)))
+  ruler.onpointermove=move=>{
+    if(move.pointerId===e.pointerId) change(e.clientX-move.clientX)
+  }
+  ruler.onpointerup=up=>{
+    if(up.pointerId!==e.pointerId || Math.abs(e.clientX-up.clientX)>4) return
+    const box=ruler.getBoundingClientRect()
+    change(up.clientX-box.left-box.width/2)
+  }
+  ruler.onlostpointercapture=()=>{ruler.onpointermove=ruler.onpointerup=null}
+}
+for(const button of rates) button.onclick=()=>setSpeed(parseFloat(button.textContent))
+setSpeed(1)
 
 const broadcast=share()
 const exportSky=createSky()
@@ -122,10 +167,14 @@ $('#lookup').onchange=()=>{
 const studio=$('#studio')
 const meterBars=$('#studioMeter').children
 function updateMeter(){
-  if(!studio.open) return
+  if(!studio.open && !$('#queue').open) return
+  const queueActive=$('#queue').open || studio.dataset.tool==='playlistPanel'
+  const bars=queueActive?$('#songs .trackWave')?.children:null
   for(let i=0;i<meterBars.length;i++){
     const level=audio.paused || reduced.matches?0:levels[i*2]
-    meterBars[i].style.transform='scaleY('+(.16+.84*level).toFixed(2)+')'
+    const scale='scaleY('+(.16+.84*level).toFixed(2)+')'
+    if(bars) bars[i].style.transform=scale
+    else meterBars[i].style.transform=scale
   }
 }
 function render(dt=0) {
@@ -382,7 +431,7 @@ $('#full').onclick=expand
 $('main').onclick=()=>{if(immersive()) leave()}
 document.onkeydown=e=>{
   if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
-  if($('#queue').open) return
+  if($('#queue').open || speedPanel.open) return
   if(studio.open && e.code==='Escape') return closeStudio()
   if(e.target.closest('#studio') && e.code!=='KeyF') return
   if(e.code==='KeyM') $('#mute').click()

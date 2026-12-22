@@ -96,6 +96,7 @@ export function outputs(audio,graph,redraw) {
   const from=$('#clipStart'),to=$('#clipEnd')
   audio.addEventListener('loadstart',()=>{from.value=to.value=''})
   function lockMedia(locked){
+    $('#speedButton').disabled=locked
     from.disabled=to.disabled=locked
     $('#seek').disabled=locked && Boolean(to.value.trim())
     for(const control of document.querySelectorAll('[name=backdrop],#image')) control.disabled=locked
@@ -187,7 +188,7 @@ export function outputs(audio,graph,redraw) {
             session.cancel()
             if(!busy) reset(failed)
           }
-        },end===null?null:end-start,()=>{
+        },end===null?null:(end-start)/audio.playbackRate,()=>{
           limitReached=true
           if(!busy && recorder && audio.src===src) audio.pause()
         })

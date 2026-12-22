@@ -55,7 +55,15 @@ export function setupQueue(load,notify) {
         row.append(b)
         return b
       }
-      button(file.name,file.name,()=>select(file)).setAttribute('aria-current',String(file===active))
+      const song=button(file.name,file.name,()=>select(file))
+      song.setAttribute('aria-current',String(file===active))
+      if(file===active){
+        const wave=document.createElement('span')
+        wave.className='trackWave'
+        wave.setAttribute('aria-hidden','true')
+        for(let j=0;j<5;j++) wave.append(document.createElement('i'))
+        song.prepend(wave)
+      }
       button('Move up','Up',()=>move(i,-1),!i)
       button('Move down','Down',()=>move(i,1),i===entries.length-1)
       button('Remove','',()=>{
