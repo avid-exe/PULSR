@@ -102,12 +102,12 @@ dialog{--pad:20px;color:#edeef6;background:#11121b;border:1px solid #ffffff20;bo
 dialog::backdrop{background:#02030ab0}
 dialog h2{font-size:22px;margin:0;letter-spacing:-.02em}
 dialog .bar,dialog label,dialog li{display:flex;align-items:center;justify-content:space-between;gap:4px}
-dialog .bar{margin-bottom:12px}
+dialog .bar{margin-bottom:8px}
 dialog button,dialog select,dialog a{padding:0 8px;border-radius:8px;font:500 13px system-ui;color:inherit}
-dialog button:not([data-close],li button),dialog select{background:#242531;border:1px solid #ffffff12;min-height:40px}
+dialog button:not([data-close],li button),dialog select{background:#242531;border:1px solid #ffffff12;min-height:var(--action-height)}
 dialog button:not(:disabled):hover{background:#30313e}
 dialog button:focus-visible{outline:2px solid #c6baff;outline-offset:2px}
-dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:#11121b;padding:12px 0;margin-bottom:0}
+dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:#11121b;padding:6px 0;margin-bottom:0}
 dialog .dismiss{display:grid;place-items:center;min-width:40px;color:#dadee9;border-radius:50%}
 .dismiss::before,.dismiss::after{content:"";grid-area:1/1;width:16px;height:2px;background:currentColor;border-radius:2px;transform:rotate(45deg)}
 .dismiss::after{transform:rotate(-45deg)}
@@ -118,10 +118,11 @@ dialog label + .choices{margin-top:8px}
 dialog small:empty{display:none}
 dialog section:last-of-type{padding-bottom:0}
 dialog .style-picker div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-dialog .choices.style-picker div label:nth-child(n){grid-column:auto;min-width:0}
-dialog .style-picker label span{display:grid;place-items:center;height:44px;padding:0}
-dialog section{border-top:1px solid #ffffff14;padding:12px 0}
-dialog label{min-height:44px}
+dialog .style-picker div label{min-width:0}
+dialog .style-picker label span{display:grid;place-items:center;height:var(--choice-height);padding:0}
+dialog section{border-top:1px solid #ffffff14;padding:10px 0}
+dialog label{min-height:var(--row-height)}
+dialog input[type=range]{height:var(--row-height)}
 dialog p,dialog small{display:block;font:13px/1.5 system-ui;letter-spacing:0;margin-top:8px}
 dialog ol{padding:0;margin:0}
 dialog li{border-top:1px solid #ffffff0f;padding:4px 0}
@@ -166,7 +167,7 @@ header #exportCard{
 #exportProgress::-webkit-progress-bar{background:#393a49}
 #exportProgress::-webkit-progress-value{background:var(--accent)}
 #exportProgress::-moz-progress-bar{background:var(--accent)}
-#save{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 12px;
+#save{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--action-height);padding:0 12px;
   background:color-mix(in srgb,var(--accent) 55%,white);color:#10111a;
   font:600 13px system-ui;text-decoration:none;border-radius:9px}
 #save:hover{background:#fff}
