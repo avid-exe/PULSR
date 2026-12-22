@@ -81,7 +81,7 @@ export function createPeaks(random=Math.random) {
 export function twinPeaks(c,amp,t,colors,cover,impact) {
   const {width,height}=c.canvas
   // Leave room for a fully extended peak in every direction.
-  const r=Math.min(width,height)*.206
+  const r=Math.min(width,height)*.2
   const low=.48*amp(0)+.36*amp(1)+.16*amp(2)
   const mid=(amp(3)+amp(4)+amp(5)+amp(6))*.25
   const high=(amp(8)+amp(9)+amp(10)+amp(11))*.25
@@ -103,9 +103,12 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
     c.fill()
   }
   c.globalAlpha=1
-  const core=.94+.06*kick
   if(!motions.has(c)) motions.set(c,createPeaks())
   const bursts=motions.get(c)(t,kick,amp)
+  // Follow the same attack and release as the peaks without stacking rapid kicks.
+  let pulse=0
+  for(const burst of bursts) pulse=Math.max(pulse,burst.power)
+  const core=.94+.17*pulse
   for(let layer=0;layer<2;layer++){
     const width=.31+.065*mid+.015*layer
     const offset=.035*layer
@@ -140,7 +143,7 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
   c.fill()
   label(c,core*.94,colors,cover)
   c.strokeStyle=ink
-  c.lineWidth=.022+.012*kick
+  c.lineWidth=.022+.018*pulse
   for(const d of [core,core-.045]){
     c.beginPath()
     c.arc(0,0,d,0,tau)

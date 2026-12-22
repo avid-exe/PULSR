@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createPeaks} from '../src/twin.js'
+import {createPeaks,twinPeaks} from '../src/twin.js'
 
 test('no idle peaks or repeated hits on sustained bass',()=>{
   const peaks=createPeaks()
@@ -77,4 +77,33 @@ test('even saturated kicks have a clear lead and distinct smaller peaks',()=>{
     assert.ok(Math.max(...h)-Math.min(...h)>.5)
     assert.ok(Math.max(...h)<=1.18+Number.EPSILON)
   }
+})
+
+test('the circle and cover pulse together, then settle on held bass',()=>{
+  let radius,coverSize
+  const noop=()=>{}
+  const canvas={
+    canvas:{width:500,height:500},
+    createLinearGradient:()=>({addColorStop:noop}),
+    save:noop,restore:noop,scale:noop,beginPath:noop,closePath:noop,
+    lineTo:noop,ellipse:noop,fill:noop,clip:noop,stroke:noop,
+    arc(x,y,r){radius??=r},
+    drawImage(image,x,y,width){coverSize=width}
+  }
+  function frame(t,impact){
+    radius=undefined
+    twinPeaks(canvas,()=>1,t,[],{},impact)
+    assert.equal(coverSize,radius*.94*2)
+    return radius
+  }
+  const rest=frame(0,0)
+  frame(.1,.4)
+  const soft=frame(.133,.4)
+  frame(.5,0)
+  const start=frame(.6,1)
+  const hard=frame(.633,1)
+  assert.ok(rest<soft && soft<hard && start<hard)
+  assert.ok(hard>rest*1.15)
+  assert.ok(frame(.75,1)<hard)
+  assert.equal(frame(1,1),rest)
 })
