@@ -56,8 +56,8 @@ function animate(now) {
 }
 
 function applyVolume() {
-  if(output) output.gain.setTargetAtTime(audio.muted ? 0 : Number(volume.value),ctx.currentTime,.01)
-  $('#mute').setAttribute('aria-label',audio.muted ? 'Unmute' : 'Mute')
+  const muted=$('#mute').getAttribute('aria-label')==='Unmute'
+  if(output) output.gain.setTargetAtTime(muted ? 0 : Number(volume.value),ctx.currentTime,.01)
 }
 async function start() {
   try {
@@ -94,6 +94,10 @@ async function readCover(file,id) {
   }
 }
 function load(file) {
+  if(file && !file.type.startsWith('audio/') && !/\.(mp3|m4a|flac|wav|aac|ogg|opus|weba|aiff)$/i.test(file.name)) {
+    message.textContent='Choose an audio file. MP3, WAV or FLAC work well.'
+    return
+  }
   revision++
   cover=coverColors=null
   auto.hidden=true
@@ -102,6 +106,8 @@ function load(file) {
   if(url) URL.revokeObjectURL(url)
   url=URL.createObjectURL(file || makeDemo())
   audio.src=url
+  seek.value=0
+  $('#now').textContent=$('#end').textContent='0:00'
   $('#name').textContent=file ? file.name.replace(/\.[^.]+$/,'') : 'Night Signal'
   $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
   levels.fill(0)
@@ -135,8 +141,12 @@ audio.ontimeupdate=()=>{
 }
 seek.oninput=()=>{if(Number.isFinite(audio.duration)) audio.currentTime=Number(seek.value)}
 play.onclick=()=>audio.paused ? start() : audio.pause()
-volume.oninput=()=>{audio.muted=false; applyVolume()}
-$('#mute').onclick=()=>{audio.muted=!audio.muted; applyVolume()}
+volume.oninput=()=>{$('#mute').setAttribute('aria-label','Mute'); applyVolume()}
+$('#mute').onclick=()=>{
+  const button=$('#mute')
+  button.setAttribute('aria-label',button.getAttribute('aria-label')==='Mute'?'Unmute':'Mute')
+  applyVolume()
+}
 gain.oninput=()=>render()
 $('#open').onclick=()=>$('#file').click()
 $('#file').onchange=e=>{
@@ -167,9 +177,23 @@ presets.forEach((button,i)=>{
     choose(button,palettes[i])
   }
 })
-$('#full').hidden=!document.fullscreenEnabled
-$('#full').onclick=()=>document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+const immersive=()=>document.body.classList.contains('immersive')
+function leave() {
+  document.body.classList.remove('immersive')
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{})
+}
+function expand() {
+  document.body.classList.add('immersive')
+  // Keep the edge-to-edge layout if the browser disallows native fullscreen.
+  if(document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(()=>{})
+}
+document.onfullscreenchange=()=>document.body.classList.toggle('immersive',!!document.fullscreenElement)
+$('#full').onclick=expand
+canvas.onclick=()=>{if(immersive()) leave()}
 document.onkeydown=e=>{
+  if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
+  if(e.code==='Escape' && immersive()) leave()
+  if(e.code==='KeyF') immersive() ? leave() : expand()
   if(e.code==='Space' && !e.repeat && !e.target.matches('button,input')) {
     e.preventDefault()
     play.click()

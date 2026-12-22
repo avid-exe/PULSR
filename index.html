@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PULSR — Music visualizer</title>
+<meta name="description" content="Open a track and watch its cover colours pulse across a 12-band spectrum. Your music stays on your device.">
+<meta name="theme-color" content="#08090f">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="src/style.css">
 </head>
@@ -13,7 +15,7 @@
   <h1><img src="icon.svg" alt="">PULSR</h1>
   <button id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Open audio</button>
   <input type="file" id="file" accept="audio/*" hidden>
-  <button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+  <button id="full" aria-label="Fullscreen visualizer. Tap or press Escape to exit" title="Fullscreen (F) · Tap or Esc to exit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </header>
 <main>
   <canvas aria-label="12-band circular spectrum"></canvas>
