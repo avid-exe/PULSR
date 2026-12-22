@@ -79,7 +79,7 @@ export function setupClip(audio,graph,parse){
     const tick=()=>{
       if(!playing) return
       if(audio.src!==src || audio.currentTime>=end || audio.currentTime<start-.05) return stop()
-      refresh()
+      rail.style.setProperty('--head',100*audio.currentTime/audio.duration+'%')
       frame=requestAnimationFrame(tick)
     }
     try{

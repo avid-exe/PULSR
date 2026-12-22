@@ -56,7 +56,26 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   c.restore()
 }
 
+// Cache only the static blur, separately for the preview and export sizes.
+// A different cover or a resize invalidates it. Video frames always draw live.
+const blurred=new WeakMap()
+export function releaseBackdrop(c){blurred.delete(c)}
 export function backdrop(c,image,blur=true) {
+  if(!blur) return drawBackdrop(c,image,false)
+  const {width,height}=c.canvas
+  if(!width || !height) return
+  let cached=blurred.get(c)
+  if(!cached || cached.image!==image || cached.layer.width!==width || cached.layer.height!==height){
+    const layer=document.createElement('canvas')
+    layer.width=width
+    layer.height=height
+    drawBackdrop(layer.getContext('2d'),image,true)
+    cached={layer,image}
+    blurred.set(c,cached)
+  }
+  c.drawImage(cached.layer,0,0)
+}
+function drawBackdrop(c,image,blur) {
   const {width:w,height:h}=c.canvas
   const width=image.videoWidth||image.width,height=image.videoHeight||image.height
   const s=Math.max(w/width,h/height)*(blur?1.2:1)

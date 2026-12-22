@@ -5,7 +5,7 @@ import {setupStudio} from './studio.js'
 import {snapshot} from './twin.js'
 import {editor} from './editor.js'
 import {createMeter,createImpact} from './spectrum.js'
-import {scene,backdrop} from './scenes.js'
+import {scene,backdrop,releaseBackdrop} from './scenes.js'
 import {lookup} from './lookup.js'
 import {palettes} from './ring.js'
 import {demoSource} from './demo-source.js'
@@ -165,6 +165,7 @@ for(const control of [mode,size,bass,bg]) {
   control.oninput=()=>{ updateMedia();render() }
 }
 function updateMedia(){
+  if(bg.value!=='Blurred cover') releaseBackdrop(background)
   $('#pickImage').hidden=!bg.value.startsWith('Custom')
   $('#image').accept=bg.value==='Custom video'?'video/*':'image/*'
   if(!video) return
@@ -259,11 +260,13 @@ reduced.onchange=()=>{
 }
 const resize=new ResizeObserver(()=>{
   const scale=Math.min(devicePixelRatio,2)
-  sky.width=sky.clientWidth
-  sky.height=sky.clientHeight
+  const w=sky.clientWidth,h=sky.clientHeight
+  const cw=Math.round(canvas.clientWidth*scale),ch=Math.round(canvas.clientHeight*scale)
+  if(sky.width!==w) sky.width=w
+  if(sky.height!==h) sky.height=h
   centerY=canvas.offsetTop+canvas.clientHeight/2
-  canvas.width=Math.round(canvas.clientWidth*scale)
-  canvas.height=Math.round(canvas.clientHeight*scale)
+  if(canvas.width!==cw) canvas.width=cw
+  if(canvas.height!==ch) canvas.height=ch
   render()
 })
 resize.observe(canvas)
@@ -369,6 +372,7 @@ function load(file) {
   if(revision && !reduced.matches) canvas.animate([{opacity:.25},{opacity:1}],{duration:480,easing:'ease-out'})
   if(revision && !reduced.matches) $('#name').animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280})
   revision++
+  releaseBackdrop(background)
   cover=coverColors=null
   auto.hidden=true
   auto.style.removeProperty('--cover')

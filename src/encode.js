@@ -51,7 +51,8 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
         for(let i=0,j=0;i<count;i++){
           controller.signal.throwIfAborted()
           const t=i/fps
-          while(j+1<timeline.length && timeline[j+1].time<=t) j++
+          // Drop each snapshot as soon as interpolation no longer needs it.
+          while(j+1<timeline.length && timeline[j+1].time<=t) timeline[j++]=null
           c.fillStyle='#0a0a0a'
           c.fillRect(0,0,width,height)
           const now=timeline[j],next=timeline[j+1]
@@ -63,6 +64,7 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
         }
       }
       controller.signal.throwIfAborted()
+      timeline.length=0
       await output.finalize()
       controller.signal.throwIfAborted()
       if(!frames || !packets) throw Error('Incomplete recording')

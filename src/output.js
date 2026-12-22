@@ -1,3 +1,4 @@
+import {releaseBackdrop} from './scenes.js'
 import {setupClip,clockText} from './clip.js'
 
 export function clipTime(value,fallback){
@@ -46,12 +47,13 @@ export function outputs(audio,graph,redraw) {
     placeCard()
   }
   const aspect=$('#aspect'),quality=$('#quality'),container=$('#container')
+  let width,height
   function resize(){
     const short=Number(quality.value),long=short*16/9
     fps=short===2160?30:60
-    surface.width=aspect.value==='wide'?long:short
-    surface.height=aspect.value==='vertical'?long:short
-    $('#resolution').textContent=surface.width+' × '+surface.height+' · up to '+fps+' fps'
+    width=aspect.value==='wide'?long:short
+    height=aspect.value==='vertical'?long:short
+    $('#resolution').textContent=width+' × '+height+' · up to '+fps+' fps'
   }
   aspect.oninput=quality.oninput=resize
   resize()
@@ -68,14 +70,18 @@ export function outputs(audio,graph,redraw) {
     c.fillRect(0,0,surface.width,surface.height)
     draw(c)
   }
-  function begin(){
-    stream ||= surface.captureStream(fps)
+  function begin(live=true){
+    if(surface.width!==width) surface.width=width
+    if(surface.height!==height) surface.height=height
+    if(live) stream ||= surface.captureStream(fps)
     for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container]')) radio.disabled=true
   }
   function release(){
     if(recorder || document.pictureInPictureElement===video || starting || busy) return
     stream?.getTracks().forEach(track=>track.stop())
     stream=null
+    releaseBackdrop(c)
+    surface.width=surface.height=0
     for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container]')) radio.disabled=false
     video.srcObject=null
   }
@@ -190,7 +196,7 @@ export function outputs(audio,graph,redraw) {
         for(const event of ['seeked','emptied','error']) audio.addEventListener(event,done)
       })
       if(src!==audio.src || audio.error) return reset('Track changed or unavailable.')
-      begin()
+      begin(!deferred)
       const {encode}=await import('./encode.js')
       let error=false,limitReached=false
       recorder=await encode(deferred?surface:stream,{ctx,analyser},container.value,

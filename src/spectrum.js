@@ -18,11 +18,18 @@ export function createMeter(sampleRate, fftSize) {
 }
 
 // Smooth interpolation, mirrored about the vertical axis.
-export function contour(bands, angle) {
+export function bandPosition(angle) {
   const index = Math.abs(Math.atan2(Math.cos(angle),Math.sin(angle))) * 11 / Math.PI
   const lo = Math.floor(index)
   const blend = .5 - .5 * Math.cos(Math.PI * (index-lo))
+  return lo+blend
+}
+export function sampleBand(bands,position){
+  const lo=Math.floor(position),blend=position-lo
   return bands[lo]*(1-blend) + bands[Math.min(11,lo+1)]*blend
+}
+export function contour(bands,angle){
+  return sampleBand(bands,bandPosition(angle))
 }
 // Track rising low-frequency energy independently so a held bass note
 // doesn't mask the next kick in a neighbouring band.

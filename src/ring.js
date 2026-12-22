@@ -1,4 +1,4 @@
-import {contour} from './spectrum.js'
+import {contour,bandPosition,sampleBand} from './spectrum.js'
 
 export const palettes = [
   ['#78e7ff','#8772ff','#ff86d8'],
@@ -7,6 +7,18 @@ export const palettes = [
   ['#ffffff','#96adc6','#edf0ff']
 ]
 const tau = Math.PI*2
+
+// Orbit samples the same 15 paths every frame. Only time and audio change.
+let orbit
+function buildOrbit(){
+  const points=Array.from({length:257},(_,i)=>{
+    const a=i*tau/256
+    return {x:Math.cos(a),y:Math.sin(a),s5:Math.sin(5*a),c5:Math.cos(5*a),s7:Math.sin(7*a),c7:Math.cos(7*a)}
+  })
+  const bands=Array.from({length:15},(_,j)=>
+    Float64Array.from(points,(_,i)=>bandPosition(i*tau/256+.22*(j/14))))
+  return {points,bands}
+}
 
 // Draw the label as an original miniature landscape.
 export function label(c,r,colors,cover) {
@@ -89,19 +101,22 @@ export function paint(c,levels,colors,sensitivity,seconds,cover,impact=0) {
   c.globalAlpha=1
   label(c,r*((cover ? .65 : .49)+.035*bass+.145*impact),colors,cover)
   c.globalCompositeOperation='lighter'
+  orbit ||= buildOrbit()
   for(let j=0;j<=14;j++) {
     const f=j/14
+    const a5=f*4+seconds,a7=f*3+seconds
+    const s5=Math.sin(a5),c5=Math.cos(a5),s7=Math.sin(a7),c7=Math.cos(a7)
     c.globalAlpha=j===0||j===14?.92:.19
     c.lineWidth=r*(j===0?.014+.009*impact:.006)
     c.shadowColor=colors[j?1:0]
     c.shadowBlur=j===0||j===14?r*.06:0
     c.beginPath()
     for(let i=0;i<=256;i++) {
-      const a=i*tau/256
-      const amp=Math.min(1,contour(levels,a+.22*f)*sensitivity)
-      const ripple=.5+.28*Math.sin(a*5+f*4+seconds)+.22*Math.cos(a*7-f*3-seconds)
+      const p=orbit.points[i]
+      const amp=Math.min(1,sampleBand(levels,orbit.bands[j][i])*sensitivity)
+      const ripple=.5+.28*(p.s5*c5+p.c5*s5)+.22*(p.c7*c7+p.s7*s7)
       const d=r*(1+(.04+.13*f)*ripple+(.29-.15*f)*amp+impact*(.125-.055*f))
-      c.lineTo(Math.cos(a)*d,Math.sin(a)*d)
+      c.lineTo(p.x*d,p.y*d)
     }
     c.closePath()
     c.stroke()
