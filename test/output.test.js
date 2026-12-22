@@ -10,3 +10,12 @@ test('recording times accept a playhead fallback, seconds and fractional timesta
   assert.equal(clipTime('0:00'),0)
   for(const bad of ['1:60','-1','3:','abc']) assert.ok(Number.isNaN(clipTime(bad)))
 })
+
+import {clockText,videoRate} from '../src/clip.js'
+
+test('clip markers round-trip timestamps and share target rates with the encoder',()=>{
+  for(const seconds of [0,3.05,59.999,60,130.25,3600]){
+    assert.equal(clipTime(clockText(seconds,true)),seconds)
+  }
+  assert.deepEqual([720,1080,2160].map(videoRate),[10000000,28000000,65000000])
+})

@@ -396,3 +396,33 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 #songs .songActions button:last-child{color:#ffaaaa}
 #songs .dragging{z-index:2;background:#222;border-radius:10px;box-shadow:0 8px 16px #0005}
 @media(prefers-reduced-motion:no-preference){#songs li:not(.dragging){transition:translate .16s ease-out}}
+
+#clipRail{position:relative;margin:2px 18px;height:34px;--in:0%;--out:100%;--head:0%}
+#clipRail::before,#clipSpan{content:'';position:absolute;inset:14px 0;border-radius:4px;background:#ffffff25}
+#clipSpan{left:var(--in);right:calc(100% - var(--out));background:var(--accent);opacity:.6}
+#clipHead{position:absolute;left:var(--head);top:9px;width:2px;height:16px;background:white}
+#clipRail [role=slider]{position:absolute;cursor:ew-resize;touch-action:none;display:grid;place-items:center;width:24px;height:100%;border-radius:5px}
+#markIn{right:calc(100% - var(--in) - 4px)}
+#markOut{left:calc(var(--out) - 4px)}
+#clipRail [role=slider]::before{content:'';height:20px;width:8px;border-radius:3px;background:var(--accent)}
+#markIn::before{justify-self:end}
+#markOut::before{justify-self:start}
+#clipRail [role=slider]:focus-visible{outline:1px solid var(--accent)}
+.clipSummary{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#outputs #clipHint{font:11px system-ui;color:#ddd;font-variant-numeric:tabular-nums;text-align:center}
+#outputs .clipSummary button{font-size:12px}
+#recClock{gap:6px;border-radius:8px;font:600 13px system-ui;font-variant-numeric:tabular-nums}
+#recClock::before,#record::before{content:'';width:8px;height:8px;border-radius:50%;background:#ff625c}
+#record{gap:7px}
+.recording #record::before,#recClock:hover::before{border-radius:2px}
+@media(max-width:480px){.recording #open{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  #recClock::before{animation:recPulse 1.3s ease-in-out infinite alternate}
+  @keyframes recPulse{to{box-shadow:0 0 0 4px #ff625c33}}
+  .recording #record,#save:not([hidden]){animation:ready .25s ease-out}
+  @keyframes ready{from{opacity:.3;translate:0 3px}}
+}
+
+@media(max-width:900px) and (min-height:560px){
+  body #studio[open][data-tool=outputs]{height:min(48dvh,414px);max-height:48dvh}
+}

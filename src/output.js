@@ -1,3 +1,5 @@
+import {setupClip,clockText} from './clip.js'
+
 export function clipTime(value,fallback){
   const text=value.trim()
   if(!text) return fallback
@@ -94,15 +96,24 @@ export function outputs(audio,graph,redraw) {
   }
   video.onleavepictureinpicture=()=>{pip.textContent='Picture-in-picture';release()}
   const from=$('#clipStart'),to=$('#clipEnd')
-  audio.addEventListener('loadstart',()=>{from.value=to.value=''})
+  const lockClip=setupClip(audio,graph,clipTime)
+  const clock=$('#recClock')
+  clock.onclick=()=>record.click()
+  let timer
+  function hideClock(){
+    clearInterval(timer)
+    clock.hidden=true
+  }
   function lockMedia(locked){
     $('#speedButton').disabled=locked
+    lockClip(locked)
     from.disabled=to.disabled=locked
     $('#seek').disabled=locked && Boolean(to.value.trim())
     for(const control of document.querySelectorAll('[name=backdrop],#image')) control.disabled=locked
     pip.disabled=locked || !document.pictureInPictureEnabled || !surface.captureStream
   }
   function reset(text){
+    hideClock()
     if(text===failed && $('#save').hidden) showExport('Export failed','Try 720p in Studio')
     lockMedia(false)
     status.textContent=text
@@ -122,6 +133,7 @@ export function outputs(audio,graph,redraw) {
     busy=record.disabled=true
     try {
       if(recorder) {
+        hideClock()
         document.body.classList.remove('recording')
         status.textContent=''
         const info=recorder.ext.toUpperCase()+' · '+surface.width+' × '+surface.height
@@ -204,6 +216,10 @@ export function outputs(audio,graph,redraw) {
       status.textContent=recorder.ext==='mkv' && container.value==='MP4'
         ? 'MP4 unavailable here. Recording MKV with track audio.'
         : 'Recording '+container.value+' with track audio, even when muted'
+      clock.hidden=false
+      clock.textContent='0:00'
+      const began=ctx.currentTime
+      timer=setInterval(()=>clock.textContent=clockText(ctx.currentTime-began),200)
       record.textContent='Stop recording'
       busy=record.disabled=false
       redraw()

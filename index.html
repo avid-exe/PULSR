@@ -17,6 +17,7 @@
   <h1><a href="/about.html" title="About PULSR"><img src="icon.svg" alt="">PULSR</a></h1>
   <button id="queueButton" aria-label="Queue" title="Queue"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h11M3 18h8m6-5 5 3.5-5 3.5Z"/></svg></button>
   <button id="studioButton" aria-controls="studio" aria-expanded="false" aria-label="Studio" title="Studio"><svg viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg></button>
+  <button id="recClock" hidden aria-label="Stop recording">0:00</button>
   <button id="open"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Open audio</button>
   <input type="file" id="file" multiple accept="audio/*" hidden>
   <button id="full" aria-label="Fullscreen visualizer. Tap or press Escape to exit" title="Fullscreen (F) · Tap or Esc to exit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
@@ -88,7 +89,12 @@
       <label>Start<input id="clipStart" type="text" placeholder="Current" aria-describedby="clipHint" autocomplete="off"></label>
       <label>End<input id="clipEnd" type="text" placeholder="Manual" aria-describedby="clipHint" autocomplete="off"></label>
     </div>
-    <p id="clipHint">Enter minutes and seconds, e.g. 0:45 to 1:10.</p>
+    <div id="clipRail">
+      <span id="clipSpan"></span><span id="clipHead"></span>
+      <span role="slider" tabindex="0" aria-label="Clip start" id="markIn"></span>
+      <span role="slider" tabindex="0" aria-label="Clip end" id="markOut"></span>
+    </div>
+    <div class="clipSummary"><button id="previewClip">Preview</button><span id="clipHint">0:45 to 1:10</span><button id="clearClip">Reset</button></div>
     <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
     <p><span id="resolution"></span> · Audio included even when muted. Keep the tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small>
