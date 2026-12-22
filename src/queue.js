@@ -1,9 +1,35 @@
 import {slidingPanel} from './panel.js'
 
+// Decode one local thumbnail at a time and let removed files be collected.
+const metadata=new WeakMap()
+let pending=Promise.resolve()
+function trackInfo(file){
+  if(!metadata.has(file)){
+    pending=pending.then(async()=>{
+      const {embeddedCover}=await import('./metadata.js')
+      const {blob,duration}=await embeddedCover(file)
+      let thumbnail
+      if(blob){
+        const bitmap=await createImageBitmap(blob)
+        const canvas=document.createElement('canvas')
+        canvas.width=canvas.height=80
+        const side=Math.min(bitmap.width,bitmap.height)
+        canvas.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,80,80)
+        bitmap.close()
+        thumbnail=canvas.toDataURL()
+      }
+      return {duration,thumbnail}
+    }).catch(()=>({}))
+    metadata.set(file,pending)
+  }
+  return metadata.get(file)
+}
+
 export function setupQueue(load,notify) {
   const $=s=>document.querySelector(s)
   const audio=$('audio')
   const entries=[]
+  let originalOrder=null
   let active,repeat=1,appending=false
   const status=$('#listStatus')
   $('#saveList').onclick=()=>{
@@ -27,6 +53,7 @@ export function setupQueue(load,notify) {
       if(!matched.length){status.textContent='No matches. Add the audio files first.';return}
       const ordered=[...new Set(matched)]
       const extras=entries.filter(song=>!ordered.includes(song))
+      originalOrder=null
       entries.splice(0,entries.length,...ordered,...extras)
       render()
       status.textContent=ordered.length+' songs ordered. '+(names.length-matched.length)+' missing. Other tracks stay at the end.'
@@ -38,6 +65,7 @@ export function setupQueue(load,notify) {
     render()
   }
   function move(index,delta) {
+    originalOrder=null
     entries.splice(index+delta,0,entries.splice(index,1)[0])
     render()
   }
@@ -55,38 +83,122 @@ export function setupQueue(load,notify) {
         row.append(b)
         return b
       }
-      const song=button(file.name,file.name,()=>select(file))
+      const name=file.name.replace(/\.[^.]+$/,'')
+      const drag=button('Reorder '+name,'',null,entries.length<2)
+      drag.className='grip'
+      drag.innerHTML='<svg viewBox="0 0 24 24"><path stroke-width="3" stroke-dasharray=".1 5" d="M9 7v11M15 7v11"/></svg>'
+      drag.onpointerdown=e=>{
+        if(!e.isPrimary || e.button!==0) return
+        drag.setPointerCapture(e.pointerId)
+        const y=e.clientY,box=row.getBoundingClientRect()
+        const scroller=row.closest('dialog'),top=scroller.scrollTop
+        row.classList.add('dragging')
+        let target=i
+        drag.onpointermove=event=>{
+          const bounds=scroller.getBoundingClientRect()
+          if(event.clientY>bounds.bottom-35) scroller.scrollTop+=12
+          if(event.clientY<bounds.top+60) scroller.scrollTop-=12
+          const dy=event.clientY-y+scroller.scrollTop-top
+          row.style.translate='0 '+dy+'px'
+          target=Math.max(0,Math.min(entries.length-1,i+Math.round(dy/box.height)))
+          Array.from(row.parentElement.children).forEach((el,j)=>{
+            if(j!==i) el.style.translate='0 '+(i<j && j<=target?-box.height:j<i && j>=target?box.height:0)+'px'
+          })
+        }
+        drag.onpointerup=()=>{if(entries[i]===file) move(i,target-i)}
+        drag.onpointercancel=()=>render()
+      }
+      drag.onkeydown=e=>{
+        if(!['ArrowUp','ArrowDown'].includes(e.key)) return
+        e.preventDefault()
+        const delta=e.key==='ArrowUp'?-1:1
+        if(!entries[i+delta]) return
+        move(i,delta)
+        $('#songs').children[i+delta].querySelector('.grip').focus()
+      }
+      const song=button(name,'',()=>select(file))
+      song.className='song'
+      const art=document.createElement('span'),caption=document.createElement('span')
+      art.className='album'
+      art.textContent='♪'
+      caption.textContent=name
+      song.append(art,caption)
+      const duration=document.createElement('time')
+      row.append(duration)
+      trackInfo(file).then(info=>{
+        if(!row.isConnected) return
+        if(info.thumbnail){
+          art.textContent=''
+          art.style.backgroundImage='url('+info.thumbnail+')'
+        }
+        if(Number.isFinite(info.duration)) duration.textContent=Math.floor(info.duration/60)+':'+String(Math.floor(info.duration%60)).padStart(2,'0')
+      })
       song.setAttribute('aria-current',String(file===active))
       if(file===active){
         const wave=document.createElement('span')
         wave.className='trackWave'
         wave.setAttribute('aria-hidden','true')
         for(let j=0;j<5;j++) wave.append(document.createElement('i'))
-        song.prepend(wave)
+        art.append(wave)
       }
-      button('Move up','Up',()=>move(i,-1),!i)
-      button('Move down','Down',()=>move(i,1),i===entries.length-1)
-      button('Remove','',()=>{
-        entries.splice(i,1)
-        if(file===active) select(entries[i]||entries[0])
-        else render()
-      }).className='dismiss'
+      const menu=document.createElement('div')
+      menu.className='songActions'
+      menu.hidden=true
+      const more=button('Track options','•••',()=>{
+        const open=menu.hidden
+        closeMenus()
+        menu.hidden=!open
+        more.setAttribute('aria-expanded',open)
+      })
+      more.className='moreSong'
+      more.setAttribute('aria-expanded','false')
+      menu.append(button('Move up','Move up',()=>move(i,-1),!i),
+        button('Move down','Move down',()=>move(i,1),i===entries.length-1),
+        button('Remove','Remove',()=>{
+          entries.splice(i,1)
+          if(originalOrder) originalOrder=originalOrder.filter(song=>song!==file)
+          if(file===active) select(entries[i]||entries[0])
+          else render()
+        }))
+      row.append(menu)
       $('#songs').append(row)
     }
     if(!entries.length) $('#songs').textContent='Add local audio files or drop them into the player.'
     $('#prev').hidden=$('#next').hidden=entries.length<2
     $('#saveList').disabled=!entries.length
+    if(entries.length<2) originalOrder=null
     $('#shuffle').disabled=entries.length<2
     audio.loop=!active || repeat===2 || (entries.length===1 && repeat===1)
-    $('#repeat').textContent=['Repeat off','Repeat all','Repeat one'][repeat]
+    $('#repeat').setAttribute('aria-label',['Repeat off','Repeat all','Repeat one'][repeat])
+    $('#repeat').setAttribute('aria-pressed',repeat!==0)
+    $('#repeat').classList.toggle('single',repeat===2)
+    $('#shuffle').setAttribute('aria-pressed',Boolean(originalOrder))
   }
   function accept(files,append) {
     const list=Array.from(files).filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|flac|wav|aac|ogg|opus|weba|aiff)$/i.test(f.name))
     if(!list.length) return notify('Choose an audio file')
-    if(!append) entries.length=0
+    if(!append){entries.length=0;originalOrder=null}
+    else originalOrder?.push(...list)
     entries.push(...list)
     if(!append || !active) select(list[0])
     else render()
+  }
+  function closeMenus(){
+    for(const menu of document.querySelectorAll('.songActions:not([hidden])')){
+      menu.hidden=true
+      menu.previousElementSibling.setAttribute('aria-expanded','false')
+    }
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('.moreSong,.songActions')) closeMenus()
+  })
+  $('#songs').onkeydown=e=>{
+    if(e.key==='Escape' && $('.songActions:not([hidden])')){
+      e.preventDefault()
+      e.stopPropagation()
+      $('.moreSong[aria-expanded=true]').focus()
+      closeMenus()
+    }
   }
   const queue=$('#queue')
   const panel=slidingPanel(queue)
@@ -115,10 +227,17 @@ export function setupQueue(load,notify) {
   }
   $('#repeat').onclick=()=>{repeat=(repeat+1)%3;render()}
   $('#shuffle').onclick=()=>{
+    if(originalOrder){
+      entries.splice(0,entries.length,...originalOrder)
+      originalOrder=null
+      return render()
+    }
+    originalOrder=entries.slice()
     for(let i=entries.length-1;i>0;i--) {
       const j=Math.floor(Math.random()*(i+1))
       ;[entries[i],entries[j]]=[entries[j],entries[i]]
     }
+    if(entries.every((file,i)=>file===originalOrder[i])) entries.push(entries.shift())
     render()
   }
   const advance=delta=>select(entries[(entries.indexOf(active)+delta+entries.length)%entries.length])

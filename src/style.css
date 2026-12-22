@@ -378,3 +378,21 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 }
 @media(max-width:410px){.settings label{font-size:0;gap:0}}
 @media(max-width:345px){.settings #colors button{min-width:29px}#gain{width:48px}}
+
+#queueBody .bar:has(#add){grid-auto-columns:auto;grid-template-columns:1fr 40px 40px}
+#queueBody .bar button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
+#repeat.single::after{content:'1';position:absolute;font-size:9px}
+#songs li{position:relative;gap:3px}
+#songs li .grip{touch-action:none;cursor:grab;width:28px;flex:none;display:grid;place-items:center;color:#bbb}
+#songs .song{flex:1;min-width:0;gap:9px;justify-content:start}
+#songs .song span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#songs .album{position:relative;flex:none;width:34px;height:34px;border-radius:6px;display:grid;place-items:center;background:#ffffff13 center/cover}
+#songs .trackWave{position:absolute;inset:0;height:auto;justify-content:center;margin:0;background:#0009;border-radius:inherit}
+#songs .trackWave i{height:18px}
+#songs time{font-size:12px;color:#ccc}
+#songs .moreSong{width:36px;font-size:11px}
+#songs .songActions{position:absolute;inset:2px 40px 2px 0;display:flex;align-items:center;gap:3px;background:#1a1a1a;border-radius:8px}
+#songs .songActions button{flex:1;display:flex;justify-content:center;min-width:0;font-size:12px}
+#songs .songActions button:last-child{color:#ffaaaa}
+#songs .dragging{z-index:2;background:#222;border-radius:10px;box-shadow:0 8px 16px #0005}
+@media(prefers-reduced-motion:no-preference){#songs li:not(.dragging){transition:translate .16s ease-out}}

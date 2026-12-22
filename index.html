@@ -67,7 +67,7 @@
 <dialog id="queue" aria-labelledby="queueTitle">
   <div class="bar"><h2 id="queueTitle">Play queue</h2><button data-close class="dismiss" aria-label="Close"></button></div>
   <div id="queueBody">
-  <div class="bar"><button id="add">Add songs</button><button id="shuffle">Shuffle</button><button id="repeat">Repeat all</button></div>
+  <div class="bar"><button id="add">Add songs</button><button id="shuffle" aria-label="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3m-3-3 3 3-3 3"/></svg></button><button id="repeat"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3m3 3-3 3m4 4v2a3 3 0 0 1-3 3H4l3-3m-3 3 3 3"/></svg></button></div>
   <ol id="songs"></ol>
   <section>
     <div class="bar"><button id="saveList">Save playlist</button><button id="loadList">Load playlist</button></div>
