@@ -48,7 +48,6 @@ export function paint(c,levels,colors,sensitivity,seconds,cover,impact=0) {
   const {width:w,height:h}=c.canvas
   const r=Math.min(w*.316,h*.325)
   const bass=Math.max(...levels.subarray(0,3))
-  c.clearRect(0,0,w,h)
   c.save()
   c.translate(w/2,h/2)
   const aura=c.createRadialGradient(0,0,r*.45,0,0,r*1.53)

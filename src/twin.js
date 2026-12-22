@@ -1,3 +1,4 @@
+import {defaults} from './effects.js'
 import {label} from './ring.js'
 
 const tau=Math.PI*2
@@ -9,10 +10,10 @@ const motions=new WeakMap()
 const distance=(a,b)=>Math.acos(Math.cos(a-b))
 
 // Roll once per hit, keeping even equally strong kicks varied.
-function positions(kick,previous,random) {
+function positions(kick,previous,random,fixed) {
   const intensity=Math.min(1,Math.max(0,(kick-.2)/.8))
   const roll=random()
-  const count=roll<.82*(1-intensity)**2 ? 2 : roll>1-.82*intensity**2 ? 4 : 3
+  const count=fixed || (roll<.82*(1-intensity)**2 ? 2 : roll>1-.82*intensity**2 ? 4 : 3)
   const step=tau/count
   let best,clearance=-1
   // Jitter each sector, favouring gaps between the last hit's peaks.
@@ -50,7 +51,7 @@ function heights(count,amp,random) {
 // Old peaks keep their angles and relative heights while fading.
 export function createPeaks(random=Math.random) {
   let bursts=[],old,previousTime=-Infinity,lastHit=-Infinity,previousKick=0
-  return (time,kick,amp=()=>kick)=>{
+  return (time,kick,amp=()=>kick,fixed=0)=>{
     if(time<previousTime || time-previousTime>.5) {
       bursts=[]
       old=undefined
@@ -63,7 +64,7 @@ export function createPeaks(random=Math.random) {
     previousKick=kick
     bursts=bursts.filter(b=>time-b.start<.36)
     if(hit) {
-      const angles=positions(kick,old?.angles,random)
+      const angles=positions(kick,old?.angles,random,fixed)
       old={angles,heights:heights(angles.length,amp,random),start:time,strength:kick}
       bursts.push(old)
       lastHit=time
@@ -78,10 +79,10 @@ export function createPeaks(random=Math.random) {
   }
 }
 
-export function twinPeaks(c,amp,t,colors,cover,impact) {
+export function twinPeaks(c,amp,t,colors,cover,impact,fx=defaults) {
   const {width,height}=c.canvas
   // Leave room for a fully extended peak in every direction.
-  const r=Math.min(width,height)*.2
+  const r=Math.min(width,height)*.192
   const low=.48*amp(0)+.36*amp(1)+.16*amp(2)
   const mid=(amp(3)+amp(4)+amp(5)+amp(6))*.25
   const high=(amp(8)+amp(9)+amp(10)+amp(11))*.25
@@ -104,11 +105,31 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
   }
   c.globalAlpha=1
   if(!motions.has(c)) motions.set(c,createPeaks())
-  const bursts=motions.get(c)(t,kick,amp)
+  const bursts=motions.get(c)(t,kick,amp,fx.peaks)
   // Follow the same attack and release as the peaks without stacking rapid kicks.
   let pulse=0
   for(const burst of bursts) pulse=Math.max(pulse,burst.power)
   const core=.94+.17*pulse
+  // Trace delayed outlines at the original angles, even after the next kick.
+  if(fx.trails) for(const burst of bursts) {
+    for(let n=1;n<=2;n++) {
+      const age=t-burst.start-.045*n
+      if(age<0) continue
+      c.strokeStyle=colors[n]
+      c.lineWidth=.012
+      c.globalAlpha=fx.trails*(.62-.14*n)*(1-age/.36)
+      const power=Math.min(1,age/.033)*(1-age/.36)**2*(.28+.72*burst.strength)
+      burst.angles.forEach((center,j)=>{
+        c.beginPath()
+        for(let i=-32;i<=32;i++){
+          const a=center+i*.022
+          const radius=core+.06+power*burst.heights[j]*bell(a-center,.36+.035*n)
+          c.lineTo(radius*Math.sin(a),-radius*Math.cos(a))
+        }
+        c.stroke()
+      })
+    }
+  }
   for(let layer=0;layer<2;layer++){
     const width=.31+.065*mid+.015*layer
     const offset=.035*layer

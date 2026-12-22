@@ -1,20 +1,23 @@
+import {accents,defaults} from './effects.js'
 import {paint} from './ring.js'
 import {twinPeaks} from './twin.js'
 
 export const styles=['Orbit','Waveform','Spectrum','Particles','Twin Peaks']
-export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0) {
+export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0,fx=defaults) {
   const {width:w,height:h}=c.canvas
   c.clearRect(0,0,w,h)
   c.save()
   c.translate(w/2,h/2)
-  c.scale(size,size)
+  const zoom=size*(1+.04*fx.punch*impact**3)
+  c.scale(zoom,zoom)
+  accents(c,t,impact,colors,fx)
   const width=Math.min(w*.89,h*2.4)
   const amp=i=>Math.min(1,gain*bands[i])
   const gradient=c.createLinearGradient(-width/2,0,width/2,0)
   colors.forEach((color,i)=>gradient.addColorStop(i/2,color))
   c.fillStyle=c.strokeStyle=gradient
   if(style==='Twin Peaks') {
-    twinPeaks(c,amp,t,colors,cover,impact)
+    twinPeaks(c,amp,t,colors,cover,impact,fx)
   } else if(style==='Spectrum') {
     for(let i=0;i<48;i++) {
       const bin=i*11/47
