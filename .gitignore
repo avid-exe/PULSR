@@ -10,3 +10,4 @@ src/metadata.js
 dist/
 
 *.tgz
+package/

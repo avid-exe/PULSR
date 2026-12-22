@@ -135,3 +135,5 @@ dialog input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 dialog a{display:inline-block;padding:8px 0;color:var(--accent)}
 
 #url{width:70%;padding:8px;background:#08090f;color:white;border:1px solid #ffffff25;border-radius:6px}
+
+h1 a{display:flex;align-items:center;gap:inherit;text-decoration:none;color:inherit}

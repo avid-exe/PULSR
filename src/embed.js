@@ -1,14 +1,16 @@
 import {createMeter} from './spectrum.js'
-import {paint,palettes} from './ring.js'
+import {scene} from './scenes.js'
+import {palettes} from './ring.js'
 import {artwork} from './cover.js'
 
 export {createMeter, palettes}
 
 // The caller owns the audio graph. This widget only reads FFT data or levels.
-export function createPulsr(canvas,{analyser, sensitivity=1, palette=palettes[0]}={}) {
+export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, palette=palettes[0]}={}) {
   const c=canvas.getContext('2d')
   if(!c) throw new Error('PULSR needs a 2D canvas')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  const samples=analyser && variant==='Waveform' ? new Float32Array(512) : null
   const levels=new Float32Array(12)
   const bins=analyser && new Float32Array(analyser.frequencyBinCount)
   const meter=analyser && createMeter(analyser.context.sampleRate,analyser.fftSize)
@@ -16,7 +18,7 @@ export function createPulsr(canvas,{analyser, sensitivity=1, palette=palettes[0]
   let frame=0, last=0, received=-Infinity, clock=0, pending=false
 
   function draw() {
-    if(canvas.width && canvas.height) paint(c,levels,colors,sensitivity,clock,cover)
+    if(canvas.width && canvas.height) scene(c,levels,colors,sensitivity,clock,cover,variant,1,samples)
   }
   function schedule() {
     if(!disposed && visible && !document.hidden && !frame)
@@ -29,6 +31,7 @@ export function createPulsr(canvas,{analyser, sensitivity=1, palette=palettes[0]
       last=now
       if(analyser) {
         analyser.getFloatFrequencyData(bins)
+        if(samples) analyser.getFloatTimeDomainData(samples)
         levels.set(meter(bins,dt))
       } else if(!pending && now-received>90) {
         for(let i=0;i<12;i++) levels[i]*=Math.exp(-dt/.12)

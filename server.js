@@ -3,13 +3,13 @@ import http from 'node:http'
 import {readFile} from 'node:fs/promises'
 
 const port = Number(process.env.PORT || 4180)
-const types = {html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml'}
+const types = {html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml',png:'image/png',webmanifest:'application/manifest+json'}
 attach(http.createServer(async (req, res) => {
   const path = req.url.split('?')[0]
   const file = path === '/' ? '/index.html' : path
-  if (/^\/(watch\.html|index\.html|icon\.svg|src\/[a-z-]+\.(js|css))$/.test(file)) {
+  if (/^\/((watch|about|developers)\.html|pulsr\.js|app\.webmanifest|sw\.js|(192|512)\.png|index\.html|icon\.svg|src\/[a-z-]+\.(js|css))$/.test(file)) {
     try {
-      const data = await readFile(new URL('.' + file, import.meta.url))
+      const data = await readFile(new URL('./dist' + file, import.meta.url))
       res.writeHead(200, {'Content-Type': types[file.split('.').pop()] + '; charset=utf-8'})
       return res.end(data)
     } catch {}

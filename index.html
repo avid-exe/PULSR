@@ -6,13 +6,14 @@
 <title>PULSR — Music visualizer</title>
 <meta name="description" content="Open a track and watch its cover colours pulse across a 12-band spectrum. Your music stays on your device.">
 <meta name="theme-color" content="#08090f">
+<link rel="manifest" href="/app.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
-  <h1><img src="icon.svg" alt="">PULSR</h1>
+  <h1><a href="/about.html" title="About PULSR"><img src="icon.svg" alt="">PULSR</a></h1>
   <button id="queueButton" aria-label="Queue" title="Queue"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h11M3 18h8m6-5 5 3.5-5 3.5Z"/></svg></button>
   <button id="studioButton" aria-label="Studio" title="Studio"><svg viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg></button>
   <button id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Open audio</button>
@@ -82,6 +83,7 @@
     <small id="timer"></small>
   </section>
   <p>Space for playback, M to mute, F for fullscreen. Left and right seek, up and down adjust volume.</p>
+  <div class="bar"><a href="/about.html" target="_blank" rel="noopener">About PULSR</a><a href="/developers.html" target="_blank" rel="noopener">Embed on your site</a></div>
 </dialog>
 <audio loop></audio>
 <script type="module" src="src/app.js"></script>
