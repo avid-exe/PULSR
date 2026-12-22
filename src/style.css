@@ -215,3 +215,9 @@ dialog li button:not(:first-child){padding-inline:6px}
     @keyframes scroll-position{to{transform:scaleX(1)}}
   }
 }
+#outputs .choices legend{float:left;line-height:calc(var(--choice-height) + 6px);margin:0;font-size:13px}
+#outputs .choices div{width:min(216px,73%);margin-left:auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#outputs .choices div label{min-width:0}
+#outputs .choices span{padding:0;font-size:12px}
+#outputs .bar{margin:12px 0 0}
+#outputs p{font-size:12px}

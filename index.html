@@ -64,11 +64,11 @@
 <dialog id="studio" aria-labelledby="studioTitle">
   <div class="bar"><h2 id="studioTitle">Studio<span id="studioMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2><button data-close class="dismiss" aria-label="Close"></button></div>
   <section id="outputs">
-    <label>Video format<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
+    <label>Frame<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
     <label>File type<select id="container"><option>MP4</option><option>MKV</option></select></label>
-    <label>Quality<select id="quality"><option value="1080">Full HD</option><option value="2160">4K</option></select></label>
+    <label>Quality<select id="quality"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">4K</option></select></label>
     <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
-    <p><span id="resolution"></span> with track audio, even if muted. Keep this tab visible. Pause to finish. Use short clips for 4K. Video backgrounds and picture-in-picture record in real time.</p>
+    <p><span id="resolution"></span> · Audio included even when muted. Keep the tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small>
     <div id="exportCard" aria-live="polite" hidden>
       <div class="exportText" id="exportMessage">

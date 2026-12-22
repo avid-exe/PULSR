@@ -470,6 +470,11 @@ for(const select of document.querySelectorAll('dialog select')) {
     select.addEventListener('change',()=>input.checked=option.selected)
     const caption=document.createElement('span')
     caption.textContent=option.textContent.replace(' minutes','m')
+    if(select.id==='aspect'){
+      input.setAttribute('aria-label',option.textContent)
+      label.title=option.textContent
+      caption.textContent=option.textContent.split(' ')[0]
+    }
     if(select.id==='sleep') input.setAttribute('aria-label',option.textContent)
     if(select===mode){
       input.setAttribute('aria-label',option.textContent)

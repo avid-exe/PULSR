@@ -81,7 +81,7 @@ export function outputs(audio,graph,redraw) {
     pip.disabled=locked || !document.pictureInPictureEnabled || !surface.captureStream
   }
   function reset(text){
-    if(text===failed && $('#save').hidden) showExport('Export failed','Try Full HD in Studio')
+    if(text===failed && $('#save').hidden) showExport('Export failed','Try 720p in Studio')
     lockMedia(false)
     status.textContent=text
     record.textContent='Record video'
@@ -90,7 +90,7 @@ export function outputs(audio,graph,redraw) {
     document.body.classList.remove('recording')
     release()
   }
-  const failed='Could not encode both tracks. Try Full HD in a current desktop browser.'
+  const failed='Could not encode both tracks. Try 720p in a current desktop browser.'
   if(!surface.captureStream || !window.VideoEncoder || !window.AudioEncoder){
     record.disabled=true
     status.textContent='Recording needs a browser with WebCodecs audio and video support.'

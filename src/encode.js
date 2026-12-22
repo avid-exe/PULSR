@@ -5,7 +5,7 @@ import {CanvasSource,Output,BufferTarget,Mp4OutputFormat,MkvOutputFormat,MediaSt
 
 export async function encode(stream,{ctx,analyser},format,width,height,fps,onError) {
   await prepareCapture(ctx)
-  const videoConfig={width,height,bitrate:fps===30?65000000:28000000}
+  const videoConfig={width,height,bitrate:Math.min(width,height)===720?10000000:fps===30?65000000:28000000}
   const audioConfig={sampleRate:ctx.sampleRate,numberOfChannels:2,bitrate:256000}
   const avc=await canEncodeVideo('avc',videoConfig)
   if(format==='MP4' && avc && !await canEncodeAudio('aac',audioConfig)) registerAacEncoder()
