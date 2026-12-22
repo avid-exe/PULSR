@@ -4,7 +4,9 @@ Play a track and watch its frequencies move a ring of light. Bass sits at the bo
 
 ## Run locally
 
-With Node.js 20 or newer, run `npm start` and open [PULSR](http://127.0.0.1:4180). No dependencies or account required. Run `npm test` to check the meter.
+With Node.js 20 or newer, run `npm ci` once, then `npm start` and open [PULSR](http://127.0.0.1:4180). Startup bundles the metadata reader locally. Run `npm test` to check the meter and palette.
+
+Tracks with embedded artwork automatically set the record label, wave colours and background. Pick a preset to override the colours or tap the cover thumbnail to restore them. Tracks without readable artwork use the landscape and last manual preset. Artwork is read locally with music-metadata.
 
 Press Play to hear **Night Signal**, an original loop generated in your browser. Choose Open audio or drop a file you have permission to play. Supported formats depend on your browser. Change the palette, adjust sensitivity or switch to fullscreen. Space toggles playback when focus is outside the controls.
 

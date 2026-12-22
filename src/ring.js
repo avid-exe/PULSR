@@ -9,11 +9,16 @@ export const palettes = [
 const tau = Math.PI*2
 
 // Draw the label as an original miniature landscape.
-function label(c,r,colors) {
+function label(c,r,colors,cover) {
   c.save()
   c.beginPath()
   c.arc(0,0,r,0,tau)
   c.clip()
+  if(cover) {
+    c.drawImage(cover,-r,-r,2*r,2*r)
+    c.restore()
+    return
+  }
   const sky=c.createLinearGradient(0,-r,0,r*.5)
   sky.addColorStop(0,'#11102a')
   sky.addColorStop(.55,colors[1])
@@ -39,7 +44,7 @@ function label(c,r,colors) {
   c.restore()
 }
 
-export function paint(c,levels,colors,sensitivity,seconds) {
+export function paint(c,levels,colors,sensitivity,seconds,cover) {
   const {width:w,height:h}=c.canvas
   const r=Math.min(w*.316,h*.325)
   const bass=Math.max(...levels.subarray(0,3))
@@ -83,7 +88,7 @@ export function paint(c,levels,colors,sensitivity,seconds) {
     c.stroke()
   }
   c.globalAlpha=1
-  label(c,r*(.49+.035*bass),colors)
+  label(c,r*((cover ? .65 : .49)+.035*bass),colors,cover)
   c.globalCompositeOperation='lighter'
   for(let j=0;j<=14;j++) {
     const f=j/14

@@ -27,6 +27,9 @@ label{gap:14px;color:#c1bfd2;font-size:13px}
 #colors button{min-width:34px}
 #colors button:before{content:"";width:18px;height:18px;background:var(--swatch);border-radius:100%}
 #colors button[aria-pressed=true]:before{outline:1px solid white;outline-offset:4px}
+#colors #auto:before{background:var(--cover) center/cover;width:21px;height:21px}
+@media(max-width:390px){#colors button{min-width:29px}}
+@media(max-width:340px){.settings{flex-wrap:wrap;justify-content:center}}
 #play{background:white;color:#101018;width:48px;height:48px;flex:none}
 #play:hover{background:var(--accent)}
 #play svg{fill:currentColor}

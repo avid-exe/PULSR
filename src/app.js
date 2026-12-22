@@ -2,6 +2,7 @@ import {createMeter} from './spectrum.js'
 import {paint,palettes} from './ring.js'
 import {makeDemo} from './demo.js'
 import {createSky} from './sky.js'
+import {artwork} from './cover.js'
 
 const $ = selector => document.querySelector(selector)
 const audio = $('audio')
@@ -19,10 +20,12 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let ctx, analyser, meter, bins, output, url, frame, last=0
 let levels=new Float32Array(12)
 let colors=palettes[0]
+let cover, coverColors, revision=0, manual=0
+const auto=$('#auto')
 
 function render(dt=0) {
   if(!reduced.matches) drawSky(background,levels,colors,Number(gain.value),dt,centerY)
-  paint(c,levels,colors,Number(gain.value),reduced.matches ? 0 : audio.currentTime)
+  paint(c,levels,colors,Number(gain.value),reduced.matches ? 0 : audio.currentTime,cover)
 }
 reduced.onchange=()=>{
   background.clearRect(0,0,sky.width,sky.height)
@@ -74,7 +77,27 @@ async function start() {
     if(e.name!=='AbortError') message.textContent='Could not play this track. Try another audio file.'
   }
 }
+async function readCover(file,id) {
+  try {
+    const {embeddedCover}=await import('./metadata.js')
+    const blob=await embeddedCover(file)
+    if(!blob || id!==revision) return
+    const result=await artwork(blob)
+    if(!result || id!==revision) return
+    cover=result.cover
+    coverColors=result.palette
+    auto.style.setProperty('--cover','url('+result.thumbnail+')')
+    auto.hidden=false
+    choose(auto,coverColors)
+  } catch {
+    // Unsupported or damaged tags must never interrupt audio playback.
+  }
+}
 function load(file) {
+  revision++
+  cover=coverColors=null
+  auto.hidden=true
+  auto.style.removeProperty('--cover')
   audio.pause()
   if(url) URL.revokeObjectURL(url)
   url=URL.createObjectURL(file || makeDemo())
@@ -83,8 +106,11 @@ function load(file) {
   $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
   levels.fill(0)
   drawSky=createSky()
-  render()
-  if(file) start()
+  choose(presets[manual],palettes[manual])
+  if(file) {
+    start()
+    readCover(file,revision)
+  }
 }
 function sync() {
   const paused=audio.paused
@@ -111,7 +137,7 @@ seek.oninput=()=>{if(Number.isFinite(audio.duration)) audio.currentTime=Number(s
 play.onclick=()=>audio.paused ? start() : audio.pause()
 volume.oninput=()=>{audio.muted=false; applyVolume()}
 $('#mute').onclick=()=>{audio.muted=!audio.muted; applyVolume()}
-gain.oninput=render
+gain.oninput=()=>render()
 $('#open').onclick=()=>$('#file').click()
 $('#file').onchange=e=>{
   if(e.target.files.length) load(e.target.files[0])
@@ -125,14 +151,20 @@ document.ondrop=e=>{
   const file=e.dataTransfer.files[0]
   if(file) load(file)
 }
-document.querySelectorAll('#colors button').forEach((button,i)=>{
+function choose(button,palette) {
+  $('#colors [aria-pressed=true]').setAttribute('aria-pressed','false')
+  button.setAttribute('aria-pressed','true')
+  colors=palette
+  document.documentElement.style.setProperty('--accent',colors[0])
+  render()
+}
+auto.onclick=()=>choose(auto,coverColors)
+const presets=document.querySelectorAll('#colors button:not(#auto)')
+presets.forEach((button,i)=>{
   button.style.setProperty('--swatch','linear-gradient(135deg,'+palettes[i].join(',')+')')
   button.onclick=()=>{
-    $('#colors [aria-pressed=true]').setAttribute('aria-pressed','false')
-    button.setAttribute('aria-pressed','true')
-    colors=palettes[i]
-    document.documentElement.style.setProperty('--accent',colors[0])
-    render()
+    manual=i
+    choose(button,palettes[i])
   }
 })
 $('#full').hidden=!document.fullscreenEnabled
