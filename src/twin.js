@@ -1,7 +1,8 @@
 import {label} from './ring.js'
 
 const tau=Math.PI*2
-const bell=x=>Math.exp(-x*x)
+// Chord distance keeps each lobe continuous as it crosses zero.
+const bell=(angle,width)=>Math.exp((Math.cos(angle)-1)*2/(width*width))
 
 const motions=new WeakMap()
 
@@ -31,8 +32,19 @@ export function createDrift(random=Math.random) {
   }
 }
 
-// A pair of continuous ribbons mirrored across a travelling axis.
-// Low attacks stretch the tips, mids bend them and highs ripple the rim.
+export function createPeaks(random=Math.random) {
+  const first=createDrift(random), second=createDrift(random)
+  return (time,kick)=>{
+    const left=first(time,kick), right=second(time,kick)
+    // Independent wandering within opposing sectors prevents bunching.
+    const a=left.angle+.29*Math.sin(right.angle)+left.spread
+    const b=left.angle+Math.PI+.29*Math.sin(left.angle*1.3)-right.spread+.2
+    return [a,b]
+  }
+}
+
+// The two bass peaks share the kick but respond to different low bands.
+// Midrange lobes occupy the gaps on either side, even on sustained bass.
 export function twinPeaks(c,amp,t,colors,cover,impact) {
   const {width,height}=c.canvas
   // Leave room for a fully extended peak in every direction.
@@ -59,23 +71,27 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
   }
   c.globalAlpha=1
   const core=.94+.06*kick
-  if(!motions.has(c)) motions.set(c,createDrift())
-  const drift=motions.get(c)(t,kick)
-  c.save()
-  c.rotate(drift.angle)
+  if(!motions.has(c)) motions.set(c,createPeaks())
+  const [first,second]=motions.get(c)(t,kick)
+  const gap=(first+second)/2
+  const base=.3+.22*low+.5*kick
+  const strengthA=base+.19*amp(0)
+  const strengthB=base+.19*amp(1)
   for(let layer=0;layer<2;layer++){
-    const tip=.57+.12*mid-.075*kick+.034*layer+drift.spread
-    const height=.42+.32*low+.55*kick
+    const width=.31+.065*mid+.015*layer
+    const offset=.035*layer
     c.beginPath()
     for(let edge=0;edge<2;edge++){
       for(let i=0;i<=384;i++){
         const angle=(edge?384-i:i)*tau/384
-        const a=Math.min(angle,tau-angle)
-        const peak=bell((a-tip)/(.29+.045*mid))
-        const side=bell((a-1.87-.17*mid)/.28)
-        const wave=high*(.022+.016*Math.cos(17*a-5*t))
-        const spread=.023+.065*peak+.045*mid
-        const radius=core+peak*height+side*(.38*mid+.16*kick)+wave
+        const a=bell(angle-first-offset,width)
+        const b=bell(angle-second+offset,width)
+        const sideA=bell(angle-gap-.14*amp(4),.39)
+        const sideB=bell(angle-gap-Math.PI+.14*amp(6),.39)
+        const sides=sideA*(.13+.35*amp(3)+.19*kick)+sideB*(.13+.35*amp(5)+.19*kick)
+        const wave=.055+.035*mid+high*(.022+.016*Math.cos(17*angle-5*t))
+        const spread=.023+.065*(a+b)+.032*mid
+        const radius=core+a*strengthA+b*strengthB+sides+wave
           -(layer*1.32+edge)*spread
         c.lineTo(radius*Math.sin(angle),-radius*Math.cos(angle))
       }
@@ -85,7 +101,7 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
     c.globalAlpha=layer?.78:1
     c.fill('evenodd')
   }
-  c.restore()
+  c.globalAlpha=1
   c.fillStyle='#08090e'
   c.beginPath()
   c.arc(0,0,core,0,tau)

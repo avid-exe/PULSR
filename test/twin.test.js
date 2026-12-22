@@ -1,6 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createDrift} from '../src/twin.js'
+import {createDrift,createPeaks} from '../src/twin.js'
+
+test('both bass peaks stay across the ring while their separation changes',()=>{
+  let seed=91
+  const peaks=createPeaks(()=> (seed=seed*16807%2147483647)/2147483647)
+  const gaps=[]
+  for(let frame=0;frame<3600;frame++){
+    const [a,b]=peaks(frame/60,frame%26===0?1:0)
+    const gap=Math.acos(Math.cos(a-b))
+    assert.ok(gap>2*Math.PI/3)
+    gaps.push(gap)
+  }
+  assert.ok(Math.max(...gaps)-Math.min(...gaps)>.4)
+})
 
 test('ribbons travel around the full circle without jumping on kicks or seeks',()=>{
   const move=createDrift(()=>.7)
