@@ -1,0 +1,130 @@
+import {createMeter} from './spectrum.js'
+import {paint,palettes} from './ring.js'
+import {makeDemo} from './demo.js'
+
+const $ = selector => document.querySelector(selector)
+const audio = $('audio')
+const canvas = $('canvas')
+const c = canvas.getContext('2d')
+const message = $('#message')
+const seek = $('#seek')
+const play = $('#play')
+const volume = $('#volume')
+const gain = $('#gain')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let ctx, analyser, meter, bins, output, url, frame, last=0
+let levels=new Float32Array(12)
+let colors=palettes[0]
+
+function render() {
+  paint(c,levels,colors,Number(gain.value),reduced.matches ? 0 : audio.currentTime)
+}
+new ResizeObserver(()=>{
+  const scale=Math.min(devicePixelRatio,2)
+  canvas.width=Math.round(canvas.clientWidth*scale)
+  canvas.height=Math.round(canvas.clientHeight*scale)
+  render()
+}).observe(canvas)
+
+function animate(now) {
+  if(audio.paused) return
+  if(now-last>=(reduced.matches ? 200 : 1000/60-1)) {
+    analyser.getFloatFrequencyData(bins)
+    levels=meter(bins,(now-last)/1000)
+    last=now
+    render()
+  }
+  frame=requestAnimationFrame(animate)
+}
+
+function applyVolume() {
+  if(output) output.gain.setTargetAtTime(audio.muted ? 0 : Number(volume.value),ctx.currentTime,.01)
+  $('#mute').setAttribute('aria-label',audio.muted ? 'Unmute' : 'Mute')
+}
+async function start() {
+  try {
+    if(!ctx) {
+      ctx=new AudioContext()
+      analyser=ctx.createAnalyser()
+      analyser.fftSize=2048
+      analyser.smoothingTimeConstant=0
+      bins=new Float32Array(analyser.frequencyBinCount)
+      output=ctx.createGain()
+      ctx.createMediaElementSource(audio).connect(analyser).connect(output).connect(ctx.destination)
+      applyVolume()
+    }
+    meter=createMeter(ctx.sampleRate,analyser.fftSize)
+    await Promise.all([ctx.resume(),audio.play()])
+  } catch(e) {
+    if(e.name!=='AbortError') message.textContent='Could not play this track. Try another audio file.'
+  }
+}
+function load(file) {
+  audio.pause()
+  if(url) URL.revokeObjectURL(url)
+  url=URL.createObjectURL(file || makeDemo())
+  audio.src=url
+  $('#name').textContent=file ? file.name.replace(/\.[^.]+$/,'') : 'Night Signal'
+  $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
+  levels.fill(0)
+  render()
+  if(file) start()
+}
+function sync() {
+  const paused=audio.paused
+  play.setAttribute('aria-label',paused ? 'Play' : 'Pause')
+  play.querySelector('path').setAttribute('d',paused ? 'M7 4v16l13-8Z' : 'M6 5h4v14H6zM14 5h4v14h-4z')
+  message.textContent=paused ? 'Press play or drop an audio file' : 'Playing locally · 12 frequency bands'
+  cancelAnimationFrame(frame)
+  if(!paused) frame=requestAnimationFrame(animate)
+}
+function time(seconds) {
+  return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
+}
+audio.onplay=audio.onpause=sync
+audio.ondurationchange=()=>{
+  if(!Number.isFinite(audio.duration)) return
+  seek.max=audio.duration
+  $('#end').textContent=time(audio.duration)
+}
+audio.ontimeupdate=()=>{
+  seek.value=audio.currentTime
+  $('#now').textContent=time(audio.currentTime)
+}
+seek.oninput=()=>{if(Number.isFinite(audio.duration)) audio.currentTime=Number(seek.value)}
+play.onclick=()=>audio.paused ? start() : audio.pause()
+volume.oninput=()=>{audio.muted=false; applyVolume()}
+$('#mute').onclick=()=>{audio.muted=!audio.muted; applyVolume()}
+gain.oninput=render
+$('#open').onclick=()=>$('#file').click()
+$('#file').onchange=e=>{
+  if(e.target.files.length) load(e.target.files[0])
+  e.target.value=''
+}
+document.ondragover=e=>{e.preventDefault(); document.body.classList.add('drag')}
+document.ondragleave=()=>document.body.classList.remove('drag')
+document.ondrop=e=>{
+  e.preventDefault()
+  document.body.classList.remove('drag')
+  const file=e.dataTransfer.files[0]
+  if(file) load(file)
+}
+document.querySelectorAll('#colors button').forEach((button,i)=>{
+  button.style.setProperty('--swatch','linear-gradient(135deg,'+palettes[i].join(',')+')')
+  button.onclick=()=>{
+    $('#colors [aria-pressed=true]').setAttribute('aria-pressed','false')
+    button.setAttribute('aria-pressed','true')
+    colors=palettes[i]
+    document.documentElement.style.setProperty('--accent',colors[0])
+    render()
+  }
+})
+$('#full').hidden=!document.fullscreenEnabled
+$('#full').onclick=()=>document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+document.onkeydown=e=>{
+  if(e.code==='Space' && !e.repeat && !e.target.matches('button,input')) {
+    e.preventDefault()
+    play.click()
+  }
+}
+load()

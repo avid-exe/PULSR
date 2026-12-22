@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PULSR — Music visualizer</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <h1><img src="icon.svg" alt="">PULSR</h1>
+  <button id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Open audio</button>
+  <input type="file" id="file" accept="audio/*" hidden>
+  <button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</header>
+<main>
+  <canvas aria-label="12-band circular spectrum"></canvas>
+  <div id="info">
+    <small id="source">DEMO TRACK</small>
+    <h2 id="name">Night Signal</h2>
+    <p id="message" role="status">Press play or drop an audio file</p>
+  </div>
+</main>
+<footer>
+  <div class="settings">
+    <div id="colors" role="group" aria-label="Wave colours">
+      <button title="Aurora" aria-label="Aurora" aria-pressed="true"></button>
+      <button title="Solar" aria-label="Solar" aria-pressed="false"></button>
+      <button title="Tidal" aria-label="Tidal" aria-pressed="false"></button>
+      <button title="Silver" aria-label="Silver" aria-pressed="false"></button>
+    </div>
+    <label>Sensitivity <input type="range" id="gain" min=".25" max="2" value="1" step=".05"></label>
+  </div>
+  <div class="transport">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg></button>
+    <time id="now">0:00</time>
+    <input id="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Seek">
+    <time id="end">0:38</time>
+    <button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9Zm14-1q4 4 0 8m3-11q6 7 0 14"/></svg></button>
+    <input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45">
+  </div>
+</footer>
+<audio loop></audio>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
