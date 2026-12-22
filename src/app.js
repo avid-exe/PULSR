@@ -65,6 +65,7 @@ speedPanel.onclick=e=>{
 const rates=speedPanel.querySelectorAll('.rates button')
 function setSpeed(rate){
   audio.defaultPlaybackRate=audio.playbackRate=rate
+  speedButton.classList.toggle("adjusted",rate!==1)
   speed.value=rate
   speed.setAttribute('aria-valuetext',rate+' times')
   speedButton.textContent=speedPanel.querySelector('output').textContent=rate+'×'
@@ -325,6 +326,7 @@ function load(file) {
   search?.abort()
   $('#match').textContent=''
   if(revision && !reduced.matches) canvas.animate([{opacity:.25},{opacity:1}],{duration:480,easing:'ease-out'})
+  if(revision && !reduced.matches) $('#name').animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280})
   revision++
   cover=coverColors=null
   auto.hidden=true
@@ -356,7 +358,7 @@ function sync() {
   const paused=audio.paused
   if(!paused) setTheme(toColors)
   play.setAttribute('aria-label',paused ? 'Play' : 'Pause')
-  play.querySelector('path').setAttribute('d',paused ? 'M7 4v16l13-8Z' : 'M6 5h4v14H6zM14 5h4v14h-4z')
+  play.classList.toggle('playing',!paused)
   message.textContent=paused ? 'Press play or drop an audio file' : 'Playing locally · 12 frequency bands'
   cancelAnimationFrame(frame)
   if(!paused) frame=requestAnimationFrame(animate)
@@ -429,9 +431,17 @@ function expand() {
 document.onfullscreenchange=()=>document.body.classList.toggle('immersive',!!document.fullscreenElement)
 $('#full').onclick=expand
 $('main').onclick=()=>{if(immersive()) leave()}
+const help=$('#shortcuts'),helpPanel=slidingPanel(help)
+function showHelp(){help.showModal();helpPanel.enter()}
+$('#help').onclick=showHelp
+help.onclick=e=>{
+  const r=help.getBoundingClientRect()
+  if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) helpPanel.close()
+}
 document.onkeydown=e=>{
   if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
-  if($('#queue').open || speedPanel.open) return
+  if($('#queue').open || speedPanel.open || help.open) return
+  if(e.key==='?' && !e.target.matches('input[type=text],textarea') && !immersive()) return showHelp()
   if(studio.open && e.code==='Escape') return closeStudio()
   if(e.target.closest('#studio') && e.code!=='KeyF') return
   if(e.code==='KeyM') $('#mute').click()
@@ -545,3 +555,16 @@ for(const select of document.querySelectorAll('dialog select')) {
   row.hidden=true
   select.hidden=true
 }
+
+// Keep the timestamp inside the screen even at the very ends of the rail.
+const seekTip=$('#seekTip')
+function previewPosition(event){
+  const r=seek.getBoundingClientRect()
+  const x=Math.max(0,Math.min(r.width,event.clientX-r.left))
+  seekTip.hidden=false
+  seekTip.textContent=time(x/r.width*Number(seek.max))
+  seekTip.style.left=x+'px'
+}
+seek.onpointermove=seek.onpointerdown=previewPosition
+seek.onpointerleave=seek.onpointercancel=()=>seekTip.hidden=true
+seek.onpointerup=e=>{if(e.pointerType==='touch') seekTip.hidden=true}

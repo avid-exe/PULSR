@@ -356,3 +356,25 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 @media(prefers-reduced-motion:no-preference){.ruler:not(:active) div{transition:transform .2s ease-out}}
 @media(max-width:440px){.settings{flex-wrap:wrap}.settings label{font-size:12px}#colors button{min-width:28px}#gain{width:54px}}
 @media(max-width:385px){.settings label{font-size:0;gap:0}#gain{width:64px}}
+.scrubber{flex:1;min-width:0;position:relative;display:flex}
+#seek{width:100%}
+#seekTip,.buttonHint{position:absolute;bottom:100%;translate:-50% 0;white-space:nowrap;font:500 12px/1.3 system-ui;background:#292929;color:white;padding:5px 8px;border-radius:6px;pointer-events:none;z-index:10;font-variant-numeric:tabular-nums}
+#play svg{stroke:none;width:23px}
+#play.playing path{d:path("M6 5L10 5L10 19L6 19ZM14 5L18 5L18 19L14 19Z")}
+#speedButton.adjusted{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#shortcuts{--slide-offset:translateY(20px);background:#141414df;backdrop-filter:blur(20px)}
+#shortcuts h2{font-size:17px}
+#shortcuts dl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+#shortcuts dd{justify-self:end;background:#ffffff12;border-radius:6px;margin:0;padding:4px 8px;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+  #play path{transition:d .2s cubic-bezier(.25,.8,.3,1)}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.55)}
+  input[type=range]:active::-moz-range-thumb{transform:scale(1.55)}
+}
+@media(max-width:600px){
+  .transport .skip{min-width:36px}
+  .transport button,header button{min-height:44px}
+  .settings #colors button{min-width:32px}
+}
+@media(max-width:410px){.settings label{font-size:0;gap:0}}
+@media(max-width:345px){.settings #colors button{min-width:29px}#gain{width:48px}}
