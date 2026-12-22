@@ -10,10 +10,10 @@ Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape*
 
 [Try the five visual styles](https://pulsr-visualizer.vercel.app/about.html) or [generate an embed](https://pulsr-visualizer.vercel.app/developers.html).
 
-- Open multiple tracks or drop them on the player. In Queue, append songs, use the arrows to reorder, shuffle or cycle through repeat modes. Files and the queue stay in the tab.
-- Open Studio using the sliders icon. Switch between Orbit, Waveform, Spectrum, Particles and Twin Peaks. Set size, bass response, a blurred cover or a custom image. Settings persist locally. Reopen local files and custom images after refreshing.
+- Open multiple tracks or drop them on the player. In Queue, append songs, use the arrows to reorder, shuffle or cycle through repeat modes. Save playlist downloads an M3U8 file containing filenames in order. To restore it, add the same files and choose Load playlist. Matching uses unique filenames. Extra tracks stay at the end.
+- Open Studio using the sliders icon. Switch between Orbit, Waveform, Spectrum, Particles and Twin Peaks. Set size, bass response, a blurred cover, a custom image or a looping muted video. Tune shockwaves, glow, particle bursts and camera punch. Twin Peaks adds trails and automatic or fixed peak counts. Copy preset link shares the look in the URL. The preset excludes local media, track names and playback volume. Settings persist locally. Reopen local files and custom images after refreshing.
 - Use Space, F and M for play, fullscreen and mute. The arrow keys seek five seconds or change volume when outside a control. Sleep fades the monitor volume over the last five seconds.
-- Start playback before selecting **Record video**. Stop and download to save a 720p WebM or MP4, depending on browser support. Recording captures the track before volume and mute. Use permitted audio and artwork. Keep the tab visible and record short clips, as the browser holds the recording in memory. Picture-in-picture needs a compatible browser.
+- Start playback before selecting **Record video**. Stop and download to save a wide (1280 × 720), vertical (720 × 1280) or square (1080 × 1080) WebM or MP4, depending on browser support. Recording captures the track before volume and mute. Use permitted audio and artwork. Keep the tab visible and record short clips, as the browser holds the recording in memory. Picture-in-picture needs a compatible browser.
 - Start a live link while playing. Anyone with the link can see the visualizer. Choose OBS transparent and paste the link into an OBS Browser Source. The server relays 12 levels, palette, size, sensitivity and style, never the song, artwork or title. Remote Waveform approximates the shape from level data. Keep the sender tab visible. Links are temporary, tied to one server instance and limited to 60 viewers. A restart, network change, different server instance or deployment can interrupt viewing. Create a new link if disconnected.
 - Install from your browser on HTTPS. After the first online load the player, demo and local file reader work offline. Live sharing and missing-cover lookup require a network. The opt-in lookup sends artist and title tags to [MusicBrainz](https://musicbrainz.org/) and requests artwork from the [Cover Art Archive](https://coverartarchive.org/). Availability and matches vary.
 
@@ -22,10 +22,21 @@ Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape*
 The browser module has no runtime dependencies. Install the pinned package with npm.
 
 ```sh
-npm install https://github.com/avid-exe/PULSR/releases/download/v0.2.1/pulsr-visualizer-0.2.1.tgz
+npm install https://github.com/avid-exe/PULSR/releases/download/v0.3.0/pulsr-visualizer-0.3.0.tgz
 ```
 
 In a bundled app, import `createPulsr` from `pulsr-visualizer`. For plain HTML you can use the hosted ES module below. The hosted file follows the latest production build.
+
+### Beat controls
+
+Pass an optional `effects` object to either API. Set glow, shock, punch, particles and trails from 0 to 1. Twin Peaks accepts peaks of 0 (automatic), 2, 3 or 4. The preview in the [playground](https://pulsr-visualizer.vercel.app/developers.html) generates these options for HTML, React and live badges.
+
+```js
+const effects = { glow: 0.8, shock: 0.6, punch: 0.4, particles: 0.5, trails: 0.75, peaks: 0 }
+const widget = createPulsr(canvas, { analyser, variant: 'Twin Peaks', effects })
+// On cleanup
+widget.destroy()
+```
 
 ### React
 

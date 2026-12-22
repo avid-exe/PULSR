@@ -1,13 +1,17 @@
 {
   "name": "pulsr-visualizer",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Canvas music visualizer for audio players, portfolios and live 12-band feeds",
   "repository": "github:avid-exe/PULSR",
   "author": "avid-exe",
   "homepage": "https://pulsr-visualizer.vercel.app",
-  "exports": {".":"./dist/pulsr.js","./react":"./dist/react.js"},
+  "exports": {
+    ".": "./dist/pulsr.js",
+    "./react": "./dist/react.js"
+  },
   "files": [
-    "dist/pulsr.js","dist/react.js"
+    "dist/pulsr.js",
+    "dist/react.js"
   ],
   "sideEffects": false,
   "type": "module",

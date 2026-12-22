@@ -1,9 +1,11 @@
+import {editor} from './editor.js'
 import {createPulsr} from '/pulsr.js'
 import {makeDemo} from './demo.js'
 import {styles} from './scenes.js'
 
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'),button=$('#listen')
+const fx=$('#effects') && editor($('#effects'),refresh)
 const timeline=$('#timeline')
 if(timeline) {
   timeline.oninput=()=>audio.currentTime=timeline.valueAsNumber
@@ -23,13 +25,14 @@ function refresh(){
   const sensitivity=Number($('#level')?.value || 1)
   if($('#width')){
     canvas.style.width=size+'px'
-    canvas.style.height=size+'px'
+    canvas.style.height='auto'
     $('output').textContent=size+' px'
   }
   ring?.destroy()
-  ring=createPulsr(canvas,{analyser,variant,sensitivity})
+  const effects=fx?.read()
+  ring=createPulsr(canvas,{analyser,variant,sensitivity,effects})
   if(!$('#format')) return
-  const options=JSON.stringify({variant,sensitivity})
+  const options=JSON.stringify({variant,sensitivity,effects})
   const format=$('#format input:checked').value
   $('#guide').textContent=format+' example'
   const code=$('code')
@@ -37,8 +40,10 @@ function refresh(){
     $('#help').textContent='Install the package below and pass your existing analyser.'
     code.textContent=`import {Pulsr} from 'pulsr-visualizer/react'
 
+const effects = ${JSON.stringify(effects)}
+
 export function Music({analyser}) {
-  return <Pulsr analyser={analyser} variant="${variant}" size={${size}} sensitivity={${sensitivity}} />
+  return <Pulsr effects={effects} analyser={analyser} variant="${variant}" size={${size}} sensitivity={${sensitivity}} />
 }`
   } else if(format==='Live badge'){
     $('#help').textContent='Call updateSpectrum with twelve levels from your own meter or server.'
@@ -58,6 +63,7 @@ const audio = document.querySelector('#song')
 audio.addEventListener('play', () => {
   const ctx = new AudioContext()
   const analyser = ctx.createAnalyser()
+  analyser.smoothingTimeConstant = 0
   ctx.createMediaElementSource(audio).connect(analyser).connect(ctx.destination)
   ctx.resume()
   createPulsr(document.querySelector('#pulsr'), {analyser, ...${options}})
@@ -107,6 +113,6 @@ if($('#copy')){
     try {await navigator.clipboard.writeText($('code').textContent);$('#copy').textContent='Copied'}
     catch {getSelection().selectAllChildren($('code'))}
   }
-  document.querySelectorAll('input,select').forEach(el=>el.oninput=refresh)
+  document.querySelectorAll('input,select').forEach(el=>{if(!el.closest('#effects')) el.oninput=refresh})
 }
 refresh()
