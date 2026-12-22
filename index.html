@@ -40,7 +40,7 @@
       <button title="Silver" aria-label="Silver" aria-pressed="false"></button>
     </div>
     <button id="speedButton" aria-haspopup="dialog" aria-controls="speedPanel" title="Playback speed">1×</button>
-    <label>Sensitivity <input type="range" id="gain" min=".25" max="2" value="1" step=".05"></label>
+    <label>Sensitivity <input aria-label="Sensitivity" type="range" id="gain" min=".25" max="2" value="1" step=".05"></label>
   </div>
   <div class="transport">
     <button hidden class="skip" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7Z"/></svg></button>
@@ -118,8 +118,8 @@
   </section>
   <section id="options">
     <label>Visualizer<select id="style"><option>Orbit</option><option>Waveform</option><option>Spectrum</option><option>Particles</option><option>Twin Peaks</option></select></label>
-    <label>Size<input id="size" type="range" min=".45" max="1" step=".01" value="1"></label>
-    <label>Bass impact<input id="bass" type="range" min="0" max="2" step=".05" value="1"></label>
+    <label>Size<input id="size" type="range" min=".45" max="1" step=".01" value="1"><output for="size"></output></label>
+    <label>Bass impact<input id="bass" type="range" min="0" max="2" step=".05" value="1"><output for="bass"></output></label>
   </section>
   <section id="motion">
     <div id="effects"></div>

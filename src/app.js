@@ -1,3 +1,4 @@
+import {setupControls} from './controls.js'
 import {styleIcons} from './icons.js'
 import {interpolate} from './interpolate.js'
 import {setupStudio} from './studio.js'
@@ -255,6 +256,12 @@ function updateRail(input) {
   const min=Number(input.min)
   const fraction=(input.valueAsNumber-min)/(Number(input.max)-min)
   input.style.setProperty('--progress',(fraction*100).toFixed(3)+'%')
+  if(input===size || input===bass){
+    const value=input===size?Math.round(input.valueAsNumber*100)+'%':input.value+'×'
+    input.nextElementSibling.value=value
+    input.setAttribute('aria-valuetext',value)
+    return
+  }
   if(input===seek) input.setAttribute('aria-valuetext',time(input.valueAsNumber)+' of '+time(Number(input.max)))
   else input.setAttribute('aria-valuetext',input===gain ? input.value+' times' : Math.round(fraction*100)+' percent')
 }
@@ -359,6 +366,9 @@ function sync() {
   if(!paused) setTheme(toColors)
   play.setAttribute('aria-label',paused ? 'Play' : 'Pause')
   play.classList.toggle('playing',!paused)
+  if(!CSS.supports('d','path("M0 0Z")')){
+    play.querySelector('path').setAttribute('d',paused?'M6 4L19 12L6 20Z':'M6 5h4v14H6zM14 5h4v14h-4z')
+  }
   message.textContent=paused ? 'Press play or drop an audio file' : 'Playing locally · 12 frequency bands'
   cancelAnimationFrame(frame)
   if(!paused) frame=requestAnimationFrame(animate)
@@ -568,3 +578,5 @@ function previewPosition(event){
 seek.onpointermove=seek.onpointerdown=previewPosition
 seek.onpointerleave=seek.onpointercancel=()=>seekTip.hidden=true
 seek.onpointerup=e=>{if(e.pointerType==='touch') seekTip.hidden=true}
+
+setupControls()
