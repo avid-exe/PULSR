@@ -109,6 +109,7 @@ function load(file) {
   seek.value=0
   $('#now').textContent=$('#end').textContent='0:00'
   $('#name').textContent=file ? file.name.replace(/\.[^.]+$/,'') : 'Night Signal'
+  $('#name').title=$('#name').textContent
   $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
   levels.fill(0)
   drawSky=createSky()
