@@ -8,7 +8,7 @@ import {createMeter,createImpact} from './spectrum.js'
 import {scene,backdrop} from './scenes.js'
 import {lookup} from './lookup.js'
 import {palettes} from './ring.js'
-import {makeDemo} from './demo.js'
+import {demoSource} from './demo-source.js'
 import {createSky} from './sky.js'
 import {artwork} from './cover.js'
 
@@ -323,7 +323,10 @@ function prepareAudio() {
 async function start() {
   try {
     prepareAudio()
-    await Promise.all([ctx.resume(),audio.play()])
+    const id=revision
+    await Promise.all([ctx.resume(),url?audio.play():demoSource().then(()=>{
+      if(id===revision) return audio.play()
+    })])
   } catch(e) {
     if(e.name!=='AbortError') message.textContent='Could not play this track. Try another audio file.'
   }
@@ -371,8 +374,15 @@ function load(file) {
   auto.style.removeProperty('--cover')
   audio.pause()
   if(url) URL.revokeObjectURL(url)
-  url=URL.createObjectURL(file || makeDemo())
-  audio.src=url
+  if(file){
+    audio.src=url=URL.createObjectURL(file)
+  }else{
+    url=null
+    const id=revision
+    demoSource().then(blob=>{
+      if(id===revision) audio.src=url=URL.createObjectURL(blob)
+    })
+  }
   seek.value=0
   updateRail(seek)
   $('#now').textContent=$('#end').textContent='0:00'

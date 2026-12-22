@@ -1,7 +1,7 @@
 import {styleIcons} from './icons.js'
 import {editor} from './editor.js'
 import {createPulsr,palettes} from '/pulsr.js'
-import {makeDemo} from './demo.js'
+import {demoSource} from './demo-source.js'
 import {styles} from './scenes.js'
 
 const $=s=>document.querySelector(s)
@@ -11,7 +11,11 @@ const timeline=$('#timeline')
 if(timeline) {
   timeline.oninput=()=>audio.currentTime=timeline.valueAsNumber
 }
-const audio=new Audio(URL.createObjectURL(makeDemo()))
+const audio=new Audio()
+const ready=demoSource().then(blob=>{
+  audio.src=URL.createObjectURL(blob)
+  if(timeline?.valueAsNumber) audio.currentTime=timeline.valueAsNumber
+})
 audio.loop=true
 audio.volume=.38
 if(timeline) audio.ontimeupdate=()=>{
@@ -19,7 +23,7 @@ if(timeline) audio.ontimeupdate=()=>{
   timeline.style.setProperty('--played',100*audio.currentTime/38.4+'%')
   $('time').textContent='0:'+String(Math.floor(audio.currentTime)).padStart(2,'0')+' / 0:38'
 }
-let ctx,analyser,ring,variant='Orbit'
+let ctx,analyser,ring,ringSource,ringStyle,variant='Orbit'
 const base="import {createPulsr} from 'https://pulsr-visualizer.vercel.app/pulsr.js'"
 function refresh(){
   const size=Number($('#width')?.value || 160)
@@ -29,9 +33,14 @@ function refresh(){
     canvas.style.height='auto'
     $('output').textContent=size+' px'
   }
-  ring?.destroy()
   const effects=fx?.read()
-  ring=createPulsr(canvas,{analyser,variant,sensitivity,effects})
+  const source=audio.paused?undefined:analyser
+  if(!ring || ringSource!==source || ringStyle!==variant){
+    ring?.destroy()
+    ring=createPulsr(canvas,{analyser:source,variant,sensitivity,effects})
+    ringSource=source
+    ringStyle=variant
+  }else ring.tune(sensitivity,effects)
   if(!$('#format')) return
   const options=JSON.stringify({variant,sensitivity,effects})
   const format=$('#format input:checked').value
@@ -102,13 +111,13 @@ button.onclick=async()=>{
     analyser=ctx.createAnalyser()
     analyser.smoothingTimeConstant=0
     ctx.createMediaElementSource(audio).connect(analyser).connect(ctx.destination)
-    refresh()
   }
-  await ctx.resume()
+  await Promise.all([ctx.resume(),ready])
   if(audio.paused) await audio.play()
   else audio.pause()
 }
 audio.onplay=audio.onpause=()=>{
+  refresh()
   if(!audio.paused){
     document.documentElement.classList.add('has-palette')
     document.documentElement.style.setProperty('--accent',palettes[0][0])

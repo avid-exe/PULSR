@@ -65,6 +65,12 @@ export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, pa
   schedule()
 
   return {
+    tune(gain,effects){
+      if(disposed) return
+      sensitivity=gain
+      Object.assign(fx,settings(effects))
+      if(!analyser) schedule()
+    },
     push(values) {
       if(disposed) return
       if(analyser) throw new Error('Choose either an analyser or push()')

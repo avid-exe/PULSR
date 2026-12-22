@@ -5,6 +5,7 @@ await mkdir('dist/src',{recursive:true})
 const options={bundle:true,format:'esm',minify:true,legalComments:'inline'}
 await build({...options,entryPoints:['lib/metadata.js'],outfile:'src/metadata.js'})
 await build({...options,entryPoints:['src/embed.js'],outfile:'dist/pulsr.js'})
+await build({...options,entryPoints:['src/demo-worker.js'],outfile:'dist/src/demo-worker.js'})
 await build({...options,entryPoints:['src/app.js'],external:['./metadata.js','./encode.js'],outfile:'dist/src/app.js'})
 await build({...options,entryPoints:['src/encode.js'],outfile:'dist/src/encode.js'})
 await build({...options,entryPoints:['src/watch.js'],outfile:'dist/src/watch.js'})
