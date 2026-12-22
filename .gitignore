@@ -8,3 +8,5 @@ src/metadata.js
 .DS_Store
 .vercel/
 dist/
+
+*.tgz
