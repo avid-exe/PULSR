@@ -118,7 +118,17 @@ $('#lookup').onchange=()=>{
   remember('lookup',$('#lookup').checked)
   if(currentFile) readCover(currentFile,revision)
 }
+const studio=$('#studio')
+const meterBars=$('#studioMeter').children
+function updateMeter(){
+  if(!studio.open) return
+  for(let i=0;i<meterBars.length;i++){
+    const level=audio.paused || reduced.matches?0:levels[i*2]
+    meterBars[i].style.transform='scaleY('+(.16+.84*level).toFixed(2)+')'
+  }
+}
 function render(dt=0) {
+  updateMeter()
   const mix=Math.min(1,(performance.now()-transition)/540)
   colors=mix>=1 ? toColors : toColors.map((end,i)=>'#'+[1,3,5].map(j=>{
     const a=parseInt(fromColors[i].slice(j,j+2),16),b=parseInt(end.slice(j,j+2),16)
@@ -287,6 +297,7 @@ function load(file) {
   }
 }
 function sync() {
+  updateMeter()
   updateMedia()
   const paused=audio.paused
   play.setAttribute('aria-label',paused ? 'Play' : 'Pause')
@@ -376,7 +387,7 @@ document.onkeydown=e=>{
     play.click()
   }
 }
-$('#studioButton').onclick=()=>$('#studio').showModal()
+$('#studioButton').onclick=()=>{studio.showModal();updateMeter()}
 document.querySelectorAll('dialog').forEach(d=>{
   d.querySelector('[data-close]').onclick=()=>d.close()
   d.onclick=e=>{

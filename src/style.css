@@ -189,3 +189,29 @@ dialog a{display:inline-block;padding:8px 0;color:var(--accent)}
 
 h1 a{display:flex;align-items:center;gap:inherit;text-decoration:none;color:inherit}
 dialog li button:not(:first-child){padding-inline:6px}
+
+#studioTitle{display:flex;align-items:center;gap:10px}
+#studioMeter{display:flex;align-items:center;gap:2px;height:16px}
+#studioMeter i{width:2px;height:100%;border-radius:2px;background:var(--accent);transform:scaleY(.16)}
+@media(prefers-reduced-motion:reduce){#studioMeter{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  #studioMeter i{transition:transform 65ms linear}
+  dialog[open] h2{animation:panel-enter .22s ease-out}
+  dialog .dismiss,header button svg,.downloadIcon{transition:rotate .18s ease-out,scale .16s,background-color .16s}
+  header button:active svg{scale:.88}
+  #colors button::before{transition:scale .16s ease-out}
+  #colors button[aria-pressed=true]::before{scale:1.1}
+  dialog label:has(input[type=range]:active){color:var(--accent)}
+  @media(hover:hover){
+    dialog .dismiss:hover{rotate:12deg}
+    header button:hover svg,#colors button:hover::before{scale:1.1}
+  }
+  @supports(animation-timeline:scroll()){
+    dialog>.bar:first-child::after{
+      content:'';position:absolute;bottom:0;inset-inline:0;height:1px;pointer-events:none;
+      background:var(--accent);transform-origin:left;transform:scaleX(0);
+      animation:scroll-position linear both;animation-timeline:scroll(nearest block)
+    }
+    @keyframes scroll-position{to{transform:scaleX(1)}}
+  }
+}
