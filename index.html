@@ -73,8 +73,16 @@
     <label>Visualizer<select id="style"><option>Orbit</option><option>Waveform</option><option>Spectrum</option><option>Particles</option><option>Twin Peaks</option></select></label>
     <label>Size<input id="size" type="range" min=".45" max="1" step=".01" value="1"></label>
     <label>Bass impact<input id="bass" type="range" min="0" max="2" step=".05" value="1"></label>
-    <label>Background<select id="backdrop"><option>Stars</option><option>Blurred cover</option><option>Custom image</option></select></label>
-    <label id="pickImage" hidden>Image<input type="file" id="image" accept="image/*"></label>
+  </section>
+  <section>
+    <div id="effects"></div>
+    <div class="bar"><button id="resetFx">Reset effects</button><button id="preset">Copy preset link</button></div>
+    <small id="presetStatus" role="status"></small>
+    <input id="presetLink" readonly hidden aria-label="Preset link">
+  </section>
+  <section>
+    <label>Background<select id="backdrop"><option>Stars</option><option>Blurred cover</option><option>Custom image</option><option>Custom video</option></select></label>
+    <label id="pickImage" hidden>Local file<input type="file" id="image" accept="image/*"></label>
     <label>Find missing covers<input id="lookup" type="checkbox"></label>
     <p>When enabled, MusicBrainz receives the artist and track title. Cover Art Archive supplies available artwork.</p>
     <small id="match" role="status"></small>

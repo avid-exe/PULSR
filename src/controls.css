@@ -1,3 +1,9 @@
+#effects>label{display:grid;grid-template-columns:minmax(104px,1fr) minmax(60px,1fr) 42px;gap:8px;align-items:center;font:13px system-ui;min-height:40px}
+#effects>label input{width:100%;min-width:0;margin:0}
+#effects output{text-align:right;font:12px monospace;color:#c6bddf}
+#effects fieldset.choices{margin:10px 0 16px}
+#effects .choices div{display:flex}
+#presetLink{width:100%}
 *{-webkit-tap-highlight-color:transparent}
 ::selection{background:#544b77;color:#fff}
 :where(button,a,label,summary){touch-action:manipulation}

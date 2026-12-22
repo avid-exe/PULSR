@@ -1,3 +1,4 @@
+import {editor} from './editor.js'
 import {createMeter,createImpact} from './spectrum.js'
 import {scene,backdrop} from './scenes.js'
 import {lookup} from './lookup.js'
@@ -47,22 +48,65 @@ const auto=$('#auto')
 const broadcast=share()
 const composite=outputs(canvas,sky,audio,()=>({ctx,analyser}))
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
-let image, currentFile, search, transition=0, fromColors=colors, toColors=colors
+const fx=editor($('#effects'),values=>{
+  effects=values
+  remember('fx',JSON.stringify(values))
+  render()
+})
+try {fx.set(JSON.parse(recall('fx','{}')) || {})} catch {}
+let effects=fx.read()
+$('#resetFx').onclick=()=>{fx.set({});effects=fx.read();remember('fx','{}');render()}
+const presetControls=[mode,size,bass,gain,bg]
+$('#preset').onclick=async()=>{
+  const params=new URLSearchParams({preset:'1',...effects,palette:fixedPalette?manual:'auto',fallback:manual})
+  for(const input of presetControls) params.set(input.id,input.value)
+  const link=location.origin+location.pathname+'#'+params
+  const field=$('#presetLink')
+  field.hidden=true
+  const local=bg.value.startsWith('Custom')?' Select local backgrounds again on the other device.':''
+  try {
+    await navigator.clipboard.writeText(link)
+    $('#presetStatus').textContent='Preset link copied.'+local
+  } catch {
+    field.hidden=false
+    field.value=link
+    field.select()
+    $('#presetStatus').textContent='Copy the selected link.'+local
+  }
+}
+let image,video,mediaId=0, currentFile, search, transition=0, fromColors=colors, toColors=colors
 const samples=new Float32Array(512), shaped=new Float32Array(12)
 for(const control of [mode,size,bass,bg]) {
   preference(control)
-  control.oninput=()=>{ $('#pickImage').hidden=bg.value!=='Custom image';render() }
+  control.oninput=()=>{ updateMedia();render() }
 }
-$('#pickImage').hidden=bg.value!=='Custom image'
+function updateMedia(){
+  $('#pickImage').hidden=!bg.value.startsWith('Custom')
+  $('#image').accept=bg.value==='Custom video'?'video/*':'image/*'
+  if(!video) return
+  if(bg.value==='Custom video' && !audio.paused && !reduced.matches) video.play().catch(()=>message.textContent='Video playback unavailable')
+  else video.pause()
+}
+updateMedia()
 $('#image').onchange=async e=>{
   const file=e.target.files[0]
   if(!file) return
-  try {
+  const id=++mediaId
+  if(bg.value==='Custom video'){
+    if(video) {video.pause();URL.revokeObjectURL(video.src)}
+    video=document.createElement('video')
+    Object.assign(video,{loop:true,muted:true,playsInline:true,preload:'auto'})
+    video.onloadeddata=()=>{if(id===mediaId){updateMedia();render()}}
+    video.onerror=()=>{if(id===mediaId) message.textContent='Could not read this video'}
+    video.src=URL.createObjectURL(file)
+  } else try {
     const next=await createImageBitmap(file)
+    if(id!==mediaId) return next.close()
     image?.close()
     image=next
     render()
   } catch {message.textContent='Could not read this image'}
+  e.target.value=''
 }
 $('#lookup').checked=recall('lookup','false')==='true'
 $('#lookup').onchange=()=>{
@@ -75,17 +119,18 @@ function render(dt=0) {
     const a=parseInt(fromColors[i].slice(j,j+2),16),b=parseInt(end.slice(j,j+2),16)
     return Math.round(a+(b-a)*mix).toString(16).padStart(2,'0')
   }).join(''))
-  const photo=bg.value==='Blurred cover'?cover:bg.value==='Custom image'?image:null
+  const photo=bg.value==='Blurred cover'?cover:bg.value==='Custom image'?image:bg.value==='Custom video' && video?.readyState>=2?video:null
   shaped.set(levels)
   for(let i=0;i<3;i++) shaped[i]=Math.min(1,levels[i]*bass.valueAsNumber)
   background.clearRect(0,0,sky.width,sky.height)
-  if(photo) backdrop(background,photo)
+  if(photo) backdrop(background,photo,bg.value==='Blurred cover')
   if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,centerY,true)
-  scene(c,shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber))
+  scene(c,shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),effects)
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
   composite()
 }
 reduced.onchange=()=>{
+  updateMedia()
   background.clearRect(0,0,sky.width,sky.height)
   render()
 }
@@ -172,7 +217,7 @@ async function readCover(file,id) {
     coverColors=result.palette
     auto.style.setProperty('--cover','url('+result.thumbnail+')')
     auto.hidden=false
-    choose(auto,coverColors)
+    if(!fixedPalette) choose(auto,coverColors)
   } catch {
     if(!controller.signal.aborted) $('#match').textContent='Artwork unavailable'
   }
@@ -212,6 +257,7 @@ function load(file) {
   }
 }
 function sync() {
+  updateMedia()
   const paused=audio.paused
   play.setAttribute('aria-label',paused ? 'Play' : 'Pause')
   play.querySelector('path').setAttribute('d',paused ? 'M7 4v16l13-8Z' : 'M6 5h4v14H6zM14 5h4v14h-4z')
@@ -255,11 +301,13 @@ function choose(button,palette) {
   document.documentElement.style.setProperty('--accent',palette[0])
   render()
 }
-auto.onclick=()=>choose(auto,coverColors)
+let fixedPalette=false
+auto.onclick=()=>{fixedPalette=false;choose(auto,coverColors)}
 const presets=document.querySelectorAll('#colors button:not(#auto)')
 presets.forEach((button,i)=>{
   button.style.setProperty('--swatch','linear-gradient(135deg,'+palettes[i].join(',')+')')
   button.onclick=()=>{
+    fixedPalette=true
     manual=i
     remember('palette',i)
     choose(button,palettes[i])
@@ -326,6 +374,22 @@ $('#sleep').onchange=()=>{
   }
   sleepTick=setInterval(tick,250)
   tick()
+}
+const params=new URLSearchParams(location.hash.slice(1))
+if(params.get('preset')==='1'){
+  for(const input of presetControls){
+    const value=params.get(input.id)
+    if(value===null) continue
+    if(input.options && !Array.from(input.options).some(o=>o.value===value)) continue
+    input.value=value
+    if(!input.options) updateRail(input)
+  }
+  fx.set(Object.fromEntries(Object.keys(effects).filter(k=>params.has(k)).map(k=>[k,Number(params.get(k))])))
+  effects=fx.read()
+  fixedPalette=params.get('palette')!=='auto'
+  const index=Number(params.get(fixedPalette?'palette':'fallback'))
+  if(Number.isInteger(index) && palettes[index]) manual=index
+  updateMedia()
 }
 load()
 setupQueue(load,text=>message.textContent=text)

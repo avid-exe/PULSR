@@ -56,12 +56,13 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   c.restore()
 }
 
-export function backdrop(c,image) {
+export function backdrop(c,image,blur=true) {
   const {width:w,height:h}=c.canvas
-  const s=Math.max(w/image.width,h/image.height)*1.2
+  const width=image.videoWidth||image.width,height=image.videoHeight||image.height
+  const s=Math.max(w/width,h/height)*(blur?1.2:1)
   c.save()
-  c.globalAlpha=.36
-  c.filter='blur(24px)'
-  c.drawImage(image,(w-image.width*s)/2,(h-image.height*s)/2,image.width*s,image.height*s)
+  c.globalAlpha=blur?.36:.58
+  if(blur) c.filter='blur(24px)'
+  c.drawImage(image,(w-width*s)/2,(h-height*s)/2,width*s,height*s)
   c.restore()
 }
