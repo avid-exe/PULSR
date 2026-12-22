@@ -1,10 +1,14 @@
 import {createMeter} from './spectrum.js'
 import {paint,palettes} from './ring.js'
 import {makeDemo} from './demo.js'
+import {createSky} from './sky.js'
 
 const $ = selector => document.querySelector(selector)
 const audio = $('audio')
-const canvas = $('canvas')
+const canvas = $('main canvas')
+const sky = $('#sky')
+const background = sky.getContext('2d')
+let drawSky=createSky(), centerY=0
 const c = canvas.getContext('2d')
 const message = $('#message')
 const seek = $('#seek')
@@ -16,23 +20,34 @@ let ctx, analyser, meter, bins, output, url, frame, last=0
 let levels=new Float32Array(12)
 let colors=palettes[0]
 
-function render() {
+function render(dt=0) {
+  if(!reduced.matches) drawSky(background,levels,colors,Number(gain.value),dt,centerY)
   paint(c,levels,colors,Number(gain.value),reduced.matches ? 0 : audio.currentTime)
 }
-new ResizeObserver(()=>{
+reduced.onchange=()=>{
+  background.clearRect(0,0,sky.width,sky.height)
+  render()
+}
+const resize=new ResizeObserver(()=>{
   const scale=Math.min(devicePixelRatio,2)
+  sky.width=sky.clientWidth
+  sky.height=sky.clientHeight
+  centerY=canvas.offsetTop+canvas.clientHeight/2
   canvas.width=Math.round(canvas.clientWidth*scale)
   canvas.height=Math.round(canvas.clientHeight*scale)
   render()
-}).observe(canvas)
+})
+resize.observe(canvas)
+resize.observe(sky)
 
 function animate(now) {
   if(audio.paused) return
   if(now-last>=(reduced.matches ? 200 : 1000/60-1)) {
     analyser.getFloatFrequencyData(bins)
-    levels=meter(bins,(now-last)/1000)
+    const dt=(now-last)/1000
+    levels=meter(bins,dt)
     last=now
-    render()
+    render(Math.min(.1,dt))
   }
   frame=requestAnimationFrame(animate)
 }
@@ -67,6 +82,7 @@ function load(file) {
   $('#name').textContent=file ? file.name.replace(/\.[^.]+$/,'') : 'Night Signal'
   $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
   levels.fill(0)
+  drawSky=createSky()
   render()
   if(file) start()
 }
