@@ -1,3 +1,11 @@
+export function clipTime(value,fallback){
+  const text=value.trim()
+  if(!text) return fallback
+  const parts=/^(?:(\d+):([0-5]?\d)|(\d+))(?:\.(\d{1,3}))?$/.exec(text)
+  if(!parts) return NaN
+  return Number(parts[1]||0)*60+Number(parts[2]||parts[3])+Number('0.'+(parts[4]||0))
+}
+
 export function outputs(audio,graph,redraw) {
   const $=s=>document.querySelector(s)
   const surface=document.createElement('canvas')
@@ -77,7 +85,11 @@ export function outputs(audio,graph,redraw) {
     finally {starting=false;release()}
   }
   video.onleavepictureinpicture=()=>{pip.textContent='Picture-in-picture';release()}
+  const from=$('#clipStart'),to=$('#clipEnd')
+  audio.addEventListener('loadstart',()=>{from.value=to.value=''})
   function lockMedia(locked){
+    from.disabled=to.disabled=locked
+    $('#seek').disabled=locked && Boolean(to.value.trim())
     for(const control of document.querySelectorAll('[name=backdrop],#image')) control.disabled=locked
     pip.disabled=locked || !document.pictureInPictureEnabled || !surface.captureStream
   }
@@ -98,11 +110,6 @@ export function outputs(audio,graph,redraw) {
   }
   record.onclick=async()=>{
     if(busy) return
-    const {ctx,analyser}=graph()
-    if(!recorder && (!ctx || audio.paused)) {
-      status.textContent='Play a track first, then start recording'
-      return
-    }
     busy=record.disabled=true
     try {
       if(recorder) {
@@ -129,12 +136,33 @@ export function outputs(audio,graph,redraw) {
         reset('')
         return
       }
+      const start=clipTime(from.value,audio.ended?0:audio.currentTime)
+      const end=clipTime(to.value,null)
+      if(!Number.isFinite(audio.duration)) return reset('Wait for the track to load.')
+      if(!(start>=0 && start<audio.duration)) return reset('Choose a start time within this track.')
+      if(end!==null && !(end>start && end<=audio.duration))
+        return reset('End must be after Start and within this track.')
+      const src=audio.src
+      const {ctx,analyser}=graph()
       const deferred=$('#backdrop').value!=='Custom video' && document.pictureInPictureElement!==video
       lockMedia(true)
       status.textContent='Preparing encoder…'
+      audio.pause()
+      await ctx.resume()
+      audio.currentTime=start
+      if(audio.seeking) await new Promise(resolve=>{
+        function done(){
+          audio.removeEventListener('seeked',done)
+          audio.removeEventListener('emptied',done)
+          audio.removeEventListener('error',done)
+          resolve()
+        }
+        for(const event of ['seeked','emptied','error']) audio.addEventListener(event,done)
+      })
+      if(src!==audio.src || audio.error) return reset('Track changed or unavailable.')
       begin()
       const {encode}=await import('./encode.js')
-      let error=false
+      let error=false,limitReached=false
       recorder=await encode(deferred?surface:stream,{ctx,analyser},container.value,
         surface.width,surface.height,fps,session=>{
           error=true
@@ -142,8 +170,12 @@ export function outputs(audio,graph,redraw) {
             session.cancel()
             if(!busy) reset(failed)
           }
+        },end===null?null:end-start,()=>{
+          limitReached=true
+          if(!busy && recorder && audio.src===src) audio.pause()
         })
-      if(error || audio.paused){
+      if(!error && src===audio.src) await audio.play()
+      if(error || audio.paused || audio.src!==src){
         recorder.cancel()
         reset(error?failed:'Playback paused before recording started')
         return
@@ -157,6 +189,7 @@ export function outputs(audio,graph,redraw) {
       record.textContent='Stop recording'
       busy=record.disabled=false
       redraw()
+      if(limitReached) audio.pause()
     } catch {
       recorder?.cancel()
       reset(failed)

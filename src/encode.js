@@ -3,7 +3,7 @@ import {registerAacEncoder} from '@mediabunny/aac-encoder'
 import {CanvasSource,Output,BufferTarget,Mp4OutputFormat,MkvOutputFormat,MediaStreamVideoTrackSource,
   AudioBufferSource,canEncodeVideo,canEncodeAudio} from 'mediabunny'
 
-export async function encode(stream,{ctx,analyser},format,width,height,fps,onError) {
+export async function encode(stream,{ctx,analyser},format,width,height,fps,onError,duration,onLimit) {
   await prepareCapture(ctx)
   const videoConfig={width,height,bitrate:Math.min(width,height)===720?10000000:fps===30?65000000:28000000}
   const audioConfig={sampleRate:ctx.sampleRate,numberOfChannels:2,bitrate:256000}
@@ -72,7 +72,7 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
       failed=true
       session.cancel()
       onError(session)
-    })
+    },duration,onLimit)
   } catch(e){session.cancel();throw e}
   return session
 }

@@ -52,7 +52,7 @@ const auto=$('#auto')
 const broadcast=share()
 const exportSky=createSky()
 const atmosphere=document.createElement('canvas').getContext('2d')
-const composite=outputs(audio,()=>({ctx,analyser}),()=>render())
+const composite=outputs(audio,prepareAudio,()=>render())
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
 const fx=editor($('#effects'),values=>{
   effects=values
@@ -218,19 +218,23 @@ function applyVolume() {
   const fade=sleepEnd ? Math.max(0,Math.min(1,(sleepEnd-Date.now())/5000)) : 1
   if(output) output.gain.setTargetAtTime(muted ? 0 : Number(volume.value)*fade,ctx.currentTime,.04)
 }
+function prepareAudio() {
+  if(!ctx) {
+    ctx=new AudioContext()
+    analyser=ctx.createAnalyser()
+    analyser.fftSize=2048
+    analyser.smoothingTimeConstant=0
+    bins=new Float32Array(analyser.frequencyBinCount)
+    output=ctx.createGain()
+    ctx.createMediaElementSource(audio).connect(analyser).connect(output).connect(ctx.destination)
+    applyVolume()
+  }
+  meter=createMeter(ctx.sampleRate,analyser.fftSize)
+  return {ctx,analyser}
+}
 async function start() {
   try {
-    if(!ctx) {
-      ctx=new AudioContext()
-      analyser=ctx.createAnalyser()
-      analyser.fftSize=2048
-      analyser.smoothingTimeConstant=0
-      bins=new Float32Array(analyser.frequencyBinCount)
-      output=ctx.createGain()
-      ctx.createMediaElementSource(audio).connect(analyser).connect(output).connect(ctx.destination)
-      applyVolume()
-    }
-    meter=createMeter(ctx.sampleRate,analyser.fftSize)
+    prepareAudio()
     await Promise.all([ctx.resume(),audio.play()])
   } catch(e) {
     if(e.name!=='AbortError') message.textContent='Could not play this track. Try another audio file.'
@@ -387,7 +391,7 @@ document.onkeydown=e=>{
     if(['ArrowUp','ArrowDown'].includes(e.code)){
       volume.value=volume.valueAsNumber+(e.code==='ArrowUp'?.05:-.05)
       volume.dispatchEvent(new Event('input'))
-    } else if(Number.isFinite(audio.duration)) {
+    } else if(!seek.disabled && Number.isFinite(audio.duration)) {
       audio.currentTime=Math.min(audio.duration,Math.max(0,audio.currentTime+(e.code==='ArrowRight'?5:-5)))
     }
   }

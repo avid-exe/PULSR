@@ -4,8 +4,9 @@ export async function prepareCapture(ctx){
   await modules.get(ctx)
 }
 
-export function captureAudio(ctx,analyser,source,onError){
+export function captureAudio(ctx,analyser,source,onError,duration,onLimit){
   const node=new AudioWorkletNode(ctx,'pulsr-stereo',{
+    processorOptions:{frames:duration ? Math.max(1,Math.round(duration*ctx.sampleRate)) : Infinity},
     numberOfOutputs:0,channelCount:2,channelCountMode:'explicit'
   })
   let pending,frames=0,writing=Promise.resolve(),resolveStop,cancelled=false
@@ -36,7 +37,10 @@ export function captureAudio(ctx,analyser,source,onError){
     if(cancelled) return
     if(pending) write(pending,!data)
     pending=data
-    if(!data) resolveStop()
+    if(!data){
+      resolveStop()
+      if(duration && frames>=Math.round(duration*ctx.sampleRate)) onLimit()
+    }
   }
   analyser.connect(node)
   return {

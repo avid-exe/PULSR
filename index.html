@@ -71,6 +71,11 @@
     <label>Frame<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
     <label>File type<select id="container"><option>MP4</option><option>MKV</option></select></label>
     <label>Quality<select id="quality"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">4K</option></select></label>
+    <div class="clipTimes">
+      <label>Start<input id="clipStart" type="text" placeholder="Current" aria-describedby="clipHint" autocomplete="off"></label>
+      <label>End<input id="clipEnd" type="text" placeholder="Manual" aria-describedby="clipHint" autocomplete="off"></label>
+    </div>
+    <p id="clipHint">Enter minutes and seconds, e.g. 0:45 to 1:10.</p>
     <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
     <p><span id="resolution"></span> · Audio included even when muted. Keep the tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small>

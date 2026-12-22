@@ -219,6 +219,12 @@ dialog li button:not(:first-child){padding-inline:6px}
 #outputs .choices div{width:min(216px,73%);margin-left:auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #outputs .choices div label{min-width:0}
 #outputs .choices span{padding:0;font-size:12px}
+.clipTimes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;font-size:13px}
+.clipTimes label{min-width:0}
+.clipTimes input{min-width:0;width:88px;border:1px solid #ffffff24;background:#ffffff08;border-radius:7px;color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 2px}
+.clipTimes input:focus{outline:1px solid var(--accent)}
+.clipTimes input::placeholder{color:#bbb}
+#outputs #clipHint{margin:6px 0}
 #outputs .bar{margin:12px 0 0}
 #outputs p{font-size:12px}
 
