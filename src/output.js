@@ -17,6 +17,13 @@ export function outputs(audio,graph,redraw) {
   const record=$('#record'),pip=$('#pip'),status=$('#outputStatus')
   const card=$('#exportCard'),studio=$('#studio'),bar=$('#exportProgress')
   const title=$('#exportTitle'),details=$('#exportDetails'),percent=$('#exportPercent')
+  const cancel=$('#cancelExport')
+  cancel.onclick=()=>{
+    if(cancel.hidden || !recorder) return
+    recorder.cancel()
+    showExport('')
+    reset('Render cancelled')
+  }
   let dismissed=false
   function placeCard(){
     const inside=studio.open && studio.dataset.tool==='outputs'
@@ -28,6 +35,7 @@ export function outputs(audio,graph,redraw) {
   $('#hideExport').onclick=()=>{dismissed=true;placeCard()}
   function showExport(label,info=''){
     dismissed=false
+    cancel.hidden=true
     $('#exportMessage').hidden=!$('#save').hidden
     title.textContent=label
     details.textContent=info
@@ -117,13 +125,22 @@ export function outputs(audio,graph,redraw) {
         status.textContent=''
         const info=recorder.ext.toUpperCase()+' · '+surface.width+' × '+surface.height
         showExport(recorder.capture?'Rendering video':'Finishing video',info)
+        cancel.hidden=false
         bar.hidden=false
         bar.removeAttribute('value')
-        const blob=await recorder.finish(value=>{
-          if(bar.hasAttribute('value') && bar.value===value) return
-          bar.value=value
-          percent.textContent=value+'%'
-        })
+        const session=recorder
+        let blob
+        try {
+          blob=await session.finish(value=>{
+            if(session!==recorder || (bar.hasAttribute('value') && bar.value===value)) return
+            bar.value=value
+            percent.textContent=value+'%'
+          })
+        } catch(error) {
+          if(session!==recorder) return
+          throw error
+        }
+        if(session!==recorder) return
         const link=$('#save')
         if(download) URL.revokeObjectURL(download)
         download=URL.createObjectURL(blob)

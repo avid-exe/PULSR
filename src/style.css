@@ -174,6 +174,9 @@ header #exportCard{
 #save:hover,#save:focus-visible{background:#ffffff08}
 #save:is(:hover,:focus-visible) .downloadIcon{background:#eeeeee;color:#111111}
 #save svg{width:17px}
+header #exportCard:has(#cancelExport:not([hidden])){width:min(328px,94vw)}
+#cancelExport{height:32px;padding:0 10px;font-size:12px;font-weight:500;border:1px solid #ffffff24;border-radius:8px;background:#ffffff0d}
+#cancelExport:hover{background:#ffffff1c}
 #hideExport{color:#acacac;min-width:40px}
 #hideExport svg{width:15px}
 #hideExport:hover{color:white}

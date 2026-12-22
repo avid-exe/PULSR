@@ -31,6 +31,7 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
   // Capture lightweight scene snapshots while audio plays. Render on a fixed
   // timeline after Stop so slow 4K encodes cannot stall the audio meter.
   const timeline=[]
+  const controller=new AbortController()
   let start,capture,failed=false
   const session={
     ext,
@@ -40,12 +41,14 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
     }:null,
     async finish(progress){
       const duration=await capture.finish()
+      controller.signal.throwIfAborted()
       if(failed) throw Error('Audio capture interrupted')
       if(deferred){
         if(!timeline.length) throw Error('No visual frames captured')
         const count=Math.max(1,Math.round(duration*fps))
         const c=stream.getContext('2d')
         for(let i=0,j=0;i<count;i++){
+          controller.signal.throwIfAborted()
           const t=i/fps
           while(j+1<timeline.length && timeline[j+1].time<=t) j++
           c.fillStyle='#0a0a0a'
@@ -58,11 +61,18 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
           if(i%4===3) await new Promise(resolve=>setTimeout(resolve,0))
         }
       }
+      controller.signal.throwIfAborted()
       await output.finalize()
+      controller.signal.throwIfAborted()
       if(!frames || !packets) throw Error('Incomplete recording')
       return new Blob([target.buffer],{type:mp4?'video/mp4':'video/x-matroska'})
     },
-    cancel:()=>{capture?.cancel();return output.cancel().catch(()=>{})}
+    cancel(){
+      controller.abort()
+      timeline.length=0
+      capture?.cancel()
+      return output.cancel().catch(()=>{})
+    }
   }
   if(!deferred) videoSource.errorPromise.catch(()=>onError(session))
   try {
