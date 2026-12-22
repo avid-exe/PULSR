@@ -198,6 +198,7 @@ function load(file) {
   $('#name').textContent=file ? file.name.replace(/\.[^.]+$/,'') : 'Night Signal'
   $('#name').title=$('#name').textContent
   $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
+  samples.fill(0)
   levels.fill(0)
   drawSky=createSky()
   choose(presets[manual],palettes[manual])
@@ -296,7 +297,10 @@ document.onkeydown=e=>{
 $('#studioButton').onclick=()=>$('#studio').showModal()
 document.querySelectorAll('dialog').forEach(d=>{
   d.querySelector('[data-close]').onclick=()=>d.close()
-  d.onclick=e=>{if(e.target===d && !d.matches(':hover')) d.close()}
+  d.onclick=e=>{
+    const box=d.getBoundingClientRect()
+    if(e.target===d && (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom)) d.close()
+  }
 })
 let sleepEnd=0, sleepTick
 $('#sleep').onchange=()=>{

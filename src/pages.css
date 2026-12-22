@@ -27,7 +27,7 @@ canvas{display:block;width:100%;aspect-ratio:1;height:auto;margin:auto;max-width
 label{justify-content:space-between;margin-bottom:20px;gap:8px}
 input{accent-color:#ac98ff;min-width:0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#14151f;padding:20px;border-radius:12px;color:#d7d3ff;font-size:14px}
-.copy{float:right}
+.copy{float:right;margin-top:16px}.builder{margin-bottom:24px}.copy + h2{padding-top:20px}
 @media(max-width:760px){section{flex-direction:column;padding:20px 0}header,.brand{gap:10px}
 .preview,.builder article{width:100%}.features{display:block}.builder{padding:16px}
 canvas{max-width:340px}input{width:110px}header{font-size:13px}}

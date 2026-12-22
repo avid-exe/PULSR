@@ -14,6 +14,7 @@ export function outputs(canvas,sky,audio,graph) {
     c.fillStyle='#08090f'
     c.fillRect(0,0,1280,720)
     c.drawImage(sky,0,0,1280,720)
+    if(!canvas.width || !canvas.height) return
     const scale=Math.min(1280/canvas.width,720/canvas.height)
     const w=canvas.width*scale,h=canvas.height*scale
     c.drawImage(canvas,(1280-w)/2,(720-h)/2,w,h)

@@ -3,9 +3,8 @@ import {styles} from './scenes.js'
 export function share() {
   const $=s=>document.querySelector(s)
   const button=$('#share'),status=$('#shareStatus'),links=$('#links')
-  let socket,last=0,timer
+  let socket,last=0
   const stop=()=>{
-    clearInterval(timer)
     socket?.close()
     socket=null
     button.textContent='Start live link'
@@ -18,6 +17,7 @@ export function share() {
     catch {link.select();status.textContent='Copy the selected link'}
   }
   function update(){
+    if(!socket?.room) return
     $('#url').value=location.origin+'/watch.html#'+socket.room+($('#obs').checked?'/obs':'')
   }
   $('#obs').onchange=update

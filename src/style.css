@@ -121,7 +121,8 @@ dialog :disabled{opacity:.35;cursor:default}
   header{gap:0;padding-inline:8px}
   #open{font-size:12px;padding:0 8px;margin-inline:4px}
   #open svg{display:none}
-  .transport{gap:4px}
+  .transport{gap:8px}
+  .transport:has(.skip:not([hidden])){gap:4px}
   .skip{min-width:24px}
   h1{font-size:14px;letter-spacing:2px;gap:4px}
   dialog{padding:12px}
