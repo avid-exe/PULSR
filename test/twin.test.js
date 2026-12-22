@@ -54,3 +54,27 @@ test('stronger kicks favour more peaks but the count varies at the same strength
     assert.ok(hits.every(n=>[2,3,4].includes(n)))
   }
 })
+
+test('peak heights follow individual bands and stay fixed through the fade',()=>{
+  const peaks=createPeaks(()=>.5)
+  const bands=[.4,1,.1,.7]
+  const [hit]=peaks(0,1,i=>bands[i])
+  const saved=[...hit.heights]
+  const [a,b,c,d]=saved
+  assert.ok(b>d && d>a && a>c)
+  assert.ok(b>2*c)
+  peaks(.1,.5,i=>1-bands[i])
+  assert.deepEqual(hit.heights,saved)
+  const [,next]=peaks(.2,1,i=>1-bands[i])
+  assert.ok(next.heights[2]>next.heights[1])
+})
+
+test('even saturated kicks have a clear lead and distinct smaller peaks',()=>{
+  for(const roll of [.05,.5,.95]){
+    const [hit]=createPeaks(()=>roll)(0,.6,()=>1)
+    const h=hit.heights
+    assert.equal(new Set(h).size,hit.angles.length)
+    assert.ok(Math.max(...h)-Math.min(...h)>.5)
+    assert.ok(Math.max(...h)<=1.18+Number.EPSILON)
+  }
+})

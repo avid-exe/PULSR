@@ -32,10 +32,25 @@ function positions(kick,previous,random) {
   return best
 }
 
-// Old peaks never change angle while fading.
+// Rank the bass bands once per hit. Break near ties so even saturated
+// bass has a distinct leading peak and smaller accents.
+function heights(count,amp,random) {
+  const scores=Array.from({length:count},(_,i)=>({
+    i,level:amp(i),bias:random()*.15
+  }))
+  scores.sort((a,b)=>(b.level+b.bias)-(a.level+a.bias))
+  const result=[]
+  scores.forEach(({i,level},rank)=>{
+    const weight=1-rank/(count-1)
+    result[i]=.34+.54*weight+.3*level
+  })
+  return result
+}
+
+// Old peaks keep their angles and relative heights while fading.
 export function createPeaks(random=Math.random) {
   let bursts=[],old,previousTime=-Infinity,lastHit=-Infinity,previousKick=0
-  return (time,kick)=>{
+  return (time,kick,amp=()=>kick)=>{
     if(time<previousTime || time-previousTime>.5) {
       bursts=[]
       old=undefined
@@ -48,7 +63,8 @@ export function createPeaks(random=Math.random) {
     previousKick=kick
     bursts=bursts.filter(b=>time-b.start<.36)
     if(hit) {
-      old={angles:positions(kick,old?.angles,random),start:time,strength:kick}
+      const angles=positions(kick,old?.angles,random)
+      old={angles,heights:heights(angles.length,amp,random),start:time,strength:kick}
       bursts.push(old)
       lastHit=time
     }
@@ -89,8 +105,7 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
   c.globalAlpha=1
   const core=.94+.06*kick
   if(!motions.has(c)) motions.set(c,createPeaks())
-  const bursts=motions.get(c)(t,kick)
-  const strengths=[amp(0),amp(1),amp(2),low].map(level=>.99+.19*level)
+  const bursts=motions.get(c)(t,kick,amp)
   for(let layer=0;layer<2;layer++){
     const width=.31+.065*mid+.015*layer
     const offset=.035*layer
@@ -102,7 +117,7 @@ export function twinPeaks(c,amp,t,colors,cover,impact) {
         for(const burst of bursts) {
           for(let j=0;j<burst.angles.length;j++){
             const delta=angle-burst.angles[j]+(j%2?offset:-offset)
-            peak=Math.max(peak,burst.power*bell(delta,width)*strengths[j])
+            peak=Math.max(peak,burst.power*bell(delta,width)*burst.heights[j])
           }
         }
         const wave=.055+mid*(.06+.05*Math.cos(6*angle))
