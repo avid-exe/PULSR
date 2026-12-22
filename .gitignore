@@ -1,0 +1,9 @@
+node_modules/
+.env*
+*.log
+*.wav
+*.mp3
+*.flac
+.DS_Store
+.vercel/
+dist/
