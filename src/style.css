@@ -129,3 +129,7 @@ dialog :disabled{opacity:.35;cursor:default}
 
 dialog input[type=file]{max-width:180px}
 dialog input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+
+.recording #studioButton{color:#ff8686}
+.recording #studioButton::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+dialog a{display:inline-block;padding:8px 0;color:var(--accent)}

@@ -56,6 +56,11 @@
 </dialog>
 <dialog id="studio" aria-labelledby="studioTitle">
   <div class="bar"><h2 id="studioTitle">Studio</h2><button data-close aria-label="Close">×</button></div>
+  <section id="outputs">
+    <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
+    <p>720p with track audio, even if muted. Keep this tab visible. Pause to finish.</p>
+    <small id="outputStatus" role="status"></small><a hidden id="save">Download video</a>
+  </section>
   <section id="options">
     <label>Visualizer<select id="style"><option>Orbit</option><option>Waveform</option><option>Spectrum</option><option>Particles</option></select></label>
     <label>Size<input id="size" type="range" min=".45" max="1" step=".01" value="1"></label>
