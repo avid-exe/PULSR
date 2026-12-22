@@ -8,6 +8,12 @@ Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape*
 
 ## Player and studio
 
+Press **?** to see shortcuts. Hover or drag on the seek bar to preview a time. Double-click a tuning slider to restore its default.
+
+Drag a queue row by its grip or focus the grip and use Up and Down. The three-dot menu also lets you move or remove tracks. Turn shuffle off to restore the order. Moving a track manually makes that order the new queue.
+
+In Record & export, drag the two clip handles or enter timestamps. Select **Preview** to hear the selection. The size estimate uses the target bitrate and playback speed. With no end selected it assumes the rest of the track. The actual output depends on the encoder and scene. Select the red timer in the header to stop recording from outside Studio.
+
 Select **1×** beside the colour controls to change playback speed. Drag the ruler in 0.05× steps or choose a preset. Recording uses the selected speed and keeps Start and End in track time. The active queue row shows five live audio bands.
 
 Interaction references from Open UI include the [speed picker](https://github.com/21ar/open-ui/blob/main/guides/shots/0606/DESIGN.md) and [sound wave](https://github.com/21ar/open-ui/blob/main/guides/shots/0768/DESIGN.md).
