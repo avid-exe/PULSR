@@ -73,7 +73,7 @@ export function outputs(canvas,sky,audio,graph) {
       status.textContent='Play a track first, then start recording'
       return
     }
-    const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+    const type=['video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
     if(!type) { status.textContent='This browser cannot record video';return }
     const chunks=[]
     try {
@@ -101,6 +101,8 @@ export function outputs(canvas,sky,audio,graph) {
         release()
       }
       recorder.start(1000)
+      composite()
+      tracks[0].requestFrame?.()
       $('#save').hidden=true
       document.body.classList.add('recording')
       status.textContent='Recording video with track audio, even when muted'
