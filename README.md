@@ -14,7 +14,7 @@ Drag a queue row by its grip or focus the grip and use Up and Down. The three-do
 
 In Record & export, drag the two clip handles or enter timestamps. Select **Preview** to hear the selection. The size estimate uses the target bitrate and playback speed. With no end selected it assumes the rest of the track. The actual output depends on the encoder and scene. Select the red timer in the header to stop recording from outside Studio.
 
-Select **1×** beside the colour controls to change playback speed. Drag the ruler in 0.05× steps or choose a preset. Recording uses the selected speed and keeps Start and End in track time. The active queue row shows five live audio bands.
+Select **1×** beside the colour controls to change playback speed. Drag the ruler in 0.05× steps and release to change speed, or choose a preset. On supported browsers pitch follows speed by default for smoother music playback. Enable **Keep original pitch** for vocals in the original key. This uses browser time stretching, which can introduce artifacts, particularly at extreme speeds. The preference is saved on this device and applies to previews and exports. Recording uses the selected speed and keeps Start and End in track time. The active queue row shows five live audio bands.
 
 Interaction references from Open UI include the [speed picker](https://github.com/21ar/open-ui/blob/main/guides/shots/0606/DESIGN.md) and [sound wave](https://github.com/21ar/open-ui/blob/main/guides/shots/0768/DESIGN.md).
 

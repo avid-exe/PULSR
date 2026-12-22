@@ -64,8 +64,30 @@ speedPanel.onclick=e=>{
   if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) speedSlide.close()
 }
 const rates=speedPanel.querySelectorAll('.rates button')
+const pitchKey=['preservesPitch','webkitPreservesPitch','mozPreservesPitch'].find(key=>key in audio)
+if(pitchKey){
+  const keep=$('#keepPitch')
+  $('#pitchMode').hidden=false
+  keep.checked=recall('keepPitch','false')==='true'
+  function applyPitch(){
+    audio[pitchKey]=keep.checked
+    $('#pitchHint').textContent=keep.checked
+      ? 'Keeps vocals in key. Extreme speeds can sound grainy.'
+      : 'Like vinyl, pitch falls at slower speeds and rises at faster speeds.'
+  }
+  keep.onchange=()=>{
+    remember('keepPitch',String(keep.checked))
+    applyPitch()
+  }
+  applyPitch()
+}
+
 function setSpeed(rate){
-  audio.defaultPlaybackRate=audio.playbackRate=rate
+  if(audio.playbackRate!==rate) audio.playbackRate=rate
+  if(audio.defaultPlaybackRate!==rate) audio.defaultPlaybackRate=rate
+  showSpeed(rate)
+}
+function showSpeed(rate){
   speedButton.classList.toggle("adjusted",rate!==1)
   speed.value=rate
   speed.setAttribute('aria-valuetext',rate+' times')
@@ -82,16 +104,25 @@ ruler.onpointerdown=e=>{
   speed.focus({preventScroll:true})
   ruler.setPointerCapture(e.pointerId)
   const initial=speed.valueAsNumber
-  const change=px=>setSpeed(Math.max(.5,Math.min(2,Math.round(initial*20+px/10)/20)))
+  // Keep the audio clock steady while the ruler moves. Commit once on release.
+  const rateAt=px=>Math.max(.5,Math.min(2,Math.round(initial*20+px/10)/20))
+  let dragged=false
   ruler.onpointermove=move=>{
-    if(move.pointerId===e.pointerId) change(e.clientX-move.clientX)
+    if(move.pointerId!==e.pointerId) return
+    const dx=e.clientX-move.clientX
+    if(Math.abs(dx)>4) dragged=true
+    if(dragged) showSpeed(rateAt(dx))
   }
   ruler.onpointerup=up=>{
-    if(up.pointerId!==e.pointerId || Math.abs(e.clientX-up.clientX)>4) return
+    if(up.pointerId!==e.pointerId || !speedPanel.open) return
     const box=ruler.getBoundingClientRect()
-    change(up.clientX-box.left-box.width/2)
+    const dx=e.clientX-up.clientX
+    setSpeed(rateAt(dragged || Math.abs(dx)>4?dx:up.clientX-box.left-box.width/2))
   }
-  ruler.onlostpointercapture=()=>{ruler.onpointermove=ruler.onpointerup=null}
+  ruler.onlostpointercapture=()=>{
+    ruler.onpointermove=ruler.onpointerup=null
+    showSpeed(audio.playbackRate)
+  }
 }
 for(const button of rates) button.onclick=()=>setSpeed(parseFloat(button.textContent))
 setSpeed(1)

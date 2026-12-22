@@ -449,3 +449,7 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){
   #play path,#tools svg,.choices span,button{transition:none}
 }
+
+#pitchMode{margin-top:16px;border-top:1px solid #ffffff18;padding-top:8px}
+#pitchMode label{font-weight:500;cursor:pointer}
+#pitchHint{margin:0;color:#bdbdbd;font-size:12px;line-height:1.45}
