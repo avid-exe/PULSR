@@ -69,5 +69,5 @@ body.drag{outline:3px dashed var(--accent);outline-offset:-8px}
 }
 body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:none}
 .immersive :is(header,footer,#info){display:none}
-.immersive main{display:block;height:100%}
-.immersive main canvas{min-height:0;touch-action:manipulation}
+.immersive main{height:100%;grid-template-rows:100%;place-items:center;touch-action:manipulation}
+.immersive main canvas{width:82%;height:70%}

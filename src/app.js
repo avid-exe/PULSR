@@ -190,7 +190,7 @@ function expand() {
 }
 document.onfullscreenchange=()=>document.body.classList.toggle('immersive',!!document.fullscreenElement)
 $('#full').onclick=expand
-canvas.onclick=()=>{if(immersive()) leave()}
+$('main').onclick=()=>{if(immersive()) leave()}
 document.onkeydown=e=>{
   if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
   if(e.code==='Escape' && immersive()) leave()
