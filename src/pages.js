@@ -107,12 +107,12 @@ button.onclick=async()=>{
   await ctx.resume()
   if(audio.paused) await audio.play()
   else audio.pause()
+}
+audio.onplay=audio.onpause=()=>{
   const caption=audio.paused?'Play demo':'Pause demo'
-  if(timeline) {
-    button.setAttribute('aria-label',caption)
-    button.title=caption
-    button.querySelector('path').setAttribute('d',audio.paused?'M7 4v16l13-8Z':'M6 5h4v14H6zM14 5h4v14h-4z')
-  } else button.textContent=caption
+  button.setAttribute('aria-label',caption)
+  button.title=caption
+  button.querySelector('path').setAttribute('d',audio.paused?'M7 4v16l13-8Z':'M6 5h4v14H6zM14 5h4v14h-4z')
 }
 if($('#copy')){
   $('#copy').onclick=async()=>{

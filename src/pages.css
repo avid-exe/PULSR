@@ -35,6 +35,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#14151f;padding:20px;
 .preview,.builder article{width:100%}.features{display:block}.builder{padding:16px}
 canvas{max-width:340px}input{width:110px}header{font-size:13px}}
 
+#listen{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;padding:0}
+#listen svg{width:20px;fill:currentColor}
 .preview #variants{display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;margin:28px auto 0;background:#090a10;padding:4px;border:1px solid #ffffff17;border-radius:12px;gap:4px}
 .preview #variants button{position:relative;height:44px;display:grid;place-items:center;border-radius:8px;padding:0}
 .preview #variants [aria-pressed=true]{background:#2c293c;border-color:#b6a8fc55}
