@@ -238,10 +238,16 @@ dialog li button:not(:first-child){padding-inline:6px}
 }
 .recording #tools [data-tool=outputs] svg{color:var(--accent);fill:color-mix(in srgb,var(--accent) 22%,transparent)}
 #studio{
+  --slide-offset:translateX(52px);
+  background:rgb(12 12 12 / 48%);backdrop-filter:blur(20px) saturate(125%);
   --pad:16px;position:fixed;inset:0 84px 0 auto;z-index:3;margin:auto 0;
   width:332px;border-radius:17px;max-height:calc(100dvh - 170px);
   padding-bottom:6px;box-shadow:0 16px 48px #0004
 }
+#studio>.bar:first-child{background:rgb(12 12 12 / 12%);backdrop-filter:blur(18px)}
+#studio .choices div{background:#0003}
+#studio button:not(.dismiss){background:#ffffff0d}
+#studio button:not(.dismiss,:disabled):hover{background:#ffffff1c}
 #studio h2{font-size:16px}
 #studio section{padding:12px 0 8px}
 #studio #more .bar{margin:12px 0 0}
@@ -258,11 +264,9 @@ dialog li button:not(:first-child){padding-inline:6px}
 @media(min-width:901px) and (min-height:560px){
   #studioButton{display:none}
   #studio{
-    background:rgb(18 18 18 / 84%);backdrop-filter:blur(18px);
     box-shadow:0 8px 28px #0003;
     inset-block:80px 156px;max-height:calc(100dvh - 236px)
   }
-  #studio>.bar:first-child{background:transparent;backdrop-filter:blur(16px)}
   #tools{background:rgb(18 18 18 / 75%);backdrop-filter:blur(14px)}
   #tools button::after{
     content:attr(aria-label);position:absolute;right:calc(100% + 14px);padding:6px 10px;
@@ -283,7 +287,7 @@ dialog li button:not(:first-child){padding-inline:6px}
   #tools [data-tool=outputs]{margin:0}
   #tools [data-tool=outputs]::before{display:none}
   #studio[open]{
-    position:relative;inset:auto;width:min(94vw,408px);margin:6px auto;
+    --slide-offset:translateY(32px);position:relative;inset:auto;width:min(94vw,408px);margin:6px auto;
     height:36dvh;max-height:36dvh;--pad:12px;box-shadow:none
   }
   #studio #effects>label{min-height:34px}
@@ -294,7 +298,7 @@ dialog li button:not(:first-child){padding-inline:6px}
   body:has(#studio[open]){grid-template-rows:auto minmax(0,1fr) auto;padding-right:334px}
   body:has(#studio[open]) main{grid-template-columns:100%}
   body:has(#studio[open]) #tools,#studio[open]{position:fixed;right:8px;left:auto;width:318px;top:6px}
-  #studio[open]{top:54px;height:calc(100dvh - 66px);max-height:calc(100dvh - 66px)}
+  #studio[open]{--slide-offset:translateX(32px);top:54px;height:calc(100dvh - 66px);max-height:calc(100dvh - 66px)}
   body:has(#studio[open]) header{gap:0;padding-inline:8px}
   body:has(#studio[open]) h1{font-size:14px;letter-spacing:1px;gap:4px}
   body:has(#studio[open]) #open{white-space:nowrap;font-size:12px;padding:0 8px}
@@ -308,5 +312,6 @@ dialog li button:not(:first-child){padding-inline:6px}
   #tools button::after{transition:opacity .12s}
   #tools button svg{transition:scale .15s}
   #tools button:hover svg{scale:1.09}
-  #studio[open] section:not([hidden]){animation:panel-enter .16s ease-out}
+  #studio[open] section:not([hidden]){animation:tool-enter .18s ease-out}
+  @keyframes tool-enter{from{opacity:.3;translate:12px 0}to{opacity:1;translate:0 0}}
 }

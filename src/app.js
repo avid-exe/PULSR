@@ -379,7 +379,7 @@ $('main').onclick=()=>{if(immersive()) leave()}
 document.onkeydown=e=>{
   if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
   if($('#queue').open) return
-  if(studio.open && e.code==='Escape') return studio.close()
+  if(studio.open && e.code==='Escape') return closeStudio()
   if(e.target.closest('#studio') && e.code!=='KeyF') return
   if(e.code==='KeyM') $('#mute').click()
   if(e.code.startsWith('Arrow') && !e.target.matches('input,select')) {
@@ -398,8 +398,8 @@ document.onkeydown=e=>{
     play.click()
   }
 }
-setupStudio(studio,updateMeter)
-document.querySelectorAll('dialog').forEach(d=>{
+const closeStudio=setupStudio(studio,updateMeter)
+document.querySelectorAll('dialog:not(#studio)').forEach(d=>{
   d.querySelector('[data-close]').onclick=()=>d.close()
   d.onclick=e=>{
     const box=d.getBoundingClientRect()
