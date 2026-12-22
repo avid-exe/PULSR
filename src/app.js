@@ -1,5 +1,7 @@
 import {createMeter} from './spectrum.js'
-import {paint,palettes} from './ring.js'
+import {scene,backdrop} from './scenes.js'
+import {lookup} from './lookup.js'
+import {palettes} from './ring.js'
 import {makeDemo} from './demo.js'
 import {createSky} from './sky.js'
 import {artwork} from './cover.js'
@@ -39,9 +41,42 @@ manual=Number(recall('palette',0))
 if(!palettes[manual]) manual=0
 const auto=$('#auto')
 
+const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
+let image, currentFile, search, transition=0, fromColors=colors, toColors=colors
+const samples=new Float32Array(512), shaped=new Float32Array(12)
+for(const control of [mode,size,bass,bg]) {
+  preference(control)
+  control.oninput=()=>{ $('#pickImage').hidden=bg.value!=='Custom image';render() }
+}
+$('#pickImage').hidden=bg.value!=='Custom image'
+$('#image').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file) return
+  try {
+    const next=await createImageBitmap(file)
+    image?.close()
+    image=next
+    render()
+  } catch {message.textContent='Could not read this image'}
+}
+$('#lookup').checked=recall('lookup','false')==='true'
+$('#lookup').onchange=()=>{
+  remember('lookup',$('#lookup').checked)
+  if(currentFile) readCover(currentFile,revision)
+}
 function render(dt=0) {
-  if(!reduced.matches) drawSky(background,levels,colors,Number(gain.value),dt,centerY)
-  paint(c,levels,colors,Number(gain.value),reduced.matches ? 0 : audio.currentTime,cover)
+  const mix=Math.min(1,(performance.now()-transition)/540)
+  colors=mix>=1 ? toColors : toColors.map((end,i)=>'#'+[1,3,5].map(j=>{
+    const a=parseInt(fromColors[i].slice(j,j+2),16),b=parseInt(end.slice(j,j+2),16)
+    return Math.round(a+(b-a)*mix).toString(16).padStart(2,'0')
+  }).join(''))
+  const photo=bg.value==='Blurred cover'?cover:bg.value==='Custom image'?image:null
+  shaped.set(levels)
+  for(let i=0;i<3;i++) shaped[i]=Math.min(1,levels[i]*bass.valueAsNumber)
+  background.clearRect(0,0,sky.width,sky.height)
+  if(photo) backdrop(background,photo)
+  if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,centerY,true)
+  scene(c,shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples)
 }
 reduced.onchange=()=>{
   background.clearRect(0,0,sky.width,sky.height)
@@ -63,6 +98,7 @@ function animate(now) {
   if(audio.paused) return
   if(now-last>=(reduced.matches ? 200 : 1000/60-1)) {
     analyser.getFloatFrequencyData(bins)
+    if(mode.value==='Waveform') analyser.getFloatTimeDomainData(samples)
     const dt=(now-last)/1000
     levels=meter(bins,dt)
     last=now
@@ -78,7 +114,7 @@ function updateRail(input) {
   if(input===seek) input.setAttribute('aria-valuetext',time(input.valueAsNumber)+' of '+time(Number(input.max)))
   else input.setAttribute('aria-valuetext',input===gain ? input.value+' times' : Math.round(fraction*100)+' percent')
 }
-for(const input of [gain,volume,seek]) {
+for(const input of [gain,volume,seek,size,bass]) {
   updateRail(input)
   input.addEventListener('input',()=>updateRail(input))
 }
@@ -107,19 +143,30 @@ async function start() {
   }
 }
 async function readCover(file,id) {
+  search?.abort()
+  const controller=search=new AbortController()
+  $('#match').textContent=''
   try {
     const {embeddedCover}=await import('./metadata.js')
-    const blob=await embeddedCover(file)
+    const data=await embeddedCover(file)
+    if(id!==revision || controller.signal.aborted) return
+    let blob=data.blob
+    if(!blob && $('#lookup').checked) {
+      $('#match').textContent='Looking for cover...'
+      blob=await lookup(data,controller.signal)
+      if(controller.signal.aborted) return
+      $('#match').textContent=blob?'Cover found':'No matching cover'
+    }
     if(!blob || id!==revision) return
     const result=await artwork(blob)
-    if(!result || id!==revision) return
+    if(!result || id!==revision || controller.signal.aborted) return
     cover=result.cover
     coverColors=result.palette
     auto.style.setProperty('--cover','url('+result.thumbnail+')')
     auto.hidden=false
     choose(auto,coverColors)
   } catch {
-    // Unsupported or damaged tags must never interrupt audio playback.
+    if(!controller.signal.aborted) $('#match').textContent='Artwork unavailable'
   }
 }
 function load(file) {
@@ -127,6 +174,10 @@ function load(file) {
     message.textContent='Choose an audio file. MP3, WAV or FLAC work well.'
     return
   }
+  currentFile=file
+  search?.abort()
+  $('#match').textContent=''
+  if(revision && !reduced.matches) canvas.animate([{opacity:.25},{opacity:1}],{duration:480,easing:'ease-out'})
   revision++
   cover=coverColors=null
   auto.hidden=true
@@ -187,8 +238,10 @@ gain.oninput=()=>render()
 function choose(button,palette) {
   $('#colors [aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
-  colors=palette
-  document.documentElement.style.setProperty('--accent',colors[0])
+  fromColors=colors
+  toColors=palette
+  transition=audio.paused || reduced.matches ? -1000 : performance.now()
+  document.documentElement.style.setProperty('--accent',palette[0])
   render()
 }
 auto.onclick=()=>choose(auto,coverColors)

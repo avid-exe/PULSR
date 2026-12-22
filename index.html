@@ -57,6 +57,16 @@
 <dialog id="studio" aria-labelledby="studioTitle">
   <div class="bar"><h2 id="studioTitle">Studio</h2><button data-close aria-label="Close">×</button></div>
   <section id="options">
+    <label>Visualizer<select id="style"><option>Orbit</option><option>Waveform</option><option>Spectrum</option><option>Particles</option></select></label>
+    <label>Size<input id="size" type="range" min=".45" max="1" step=".01" value="1"></label>
+    <label>Bass impact<input id="bass" type="range" min="0" max="2" step=".05" value="1"></label>
+    <label>Background<select id="backdrop"><option>Stars</option><option>Blurred cover</option><option>Custom image</option></select></label>
+    <label id="pickImage" hidden>Image<input type="file" id="image" accept="image/*"></label>
+    <label>Find missing covers<input id="lookup" type="checkbox"></label>
+    <p>When enabled, MusicBrainz receives the artist and track title. Cover Art Archive supplies available artwork.</p>
+    <small id="match" role="status"></small>
+  </section>
+  <section>
     <label>Sleep timer<select id="sleep"><option value="0">Off</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
     <small id="timer"></small>
   </section>

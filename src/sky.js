@@ -8,7 +8,7 @@ export function createSky() {
     band:7+i%5
   }))
 
-  return function sky(c,levels,colors,sensitivity,dt,centerY) {
+  return function sky(c,levels,colors,sensitivity,dt,centerY,keep=false) {
     const w=c.canvas.width, h=c.canvas.height
     const low=(levels[0]+levels[1]+levels[2])/3
     const attack=Math.max(0,low-previous-.055)
@@ -18,7 +18,7 @@ export function createSky() {
     const push=Math.min(1,(.6*bass+.7*kick)*sensitivity)
     const mid=Math.min(1,(levels[3]+levels[4]+levels[5]+levels[6])*.25*sensitivity)
     travel+=dt*mid*.25
-    c.clearRect(0,0,w,h)
+    if(!keep) c.clearRect(0,0,w,h)
     c.save()
     c.translate(w/2,centerY)
 
