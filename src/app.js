@@ -4,6 +4,8 @@ import {makeDemo} from './demo.js'
 import {createSky} from './sky.js'
 import {artwork} from './cover.js'
 
+import {setupQueue} from './queue.js'
+
 const $ = selector => document.querySelector(selector)
 const audio = $('audio')
 const canvas = $('main canvas')
@@ -21,6 +23,20 @@ let ctx, analyser, meter, bins, output, url, frame, last=0
 let levels=new Float32Array(12)
 let colors=palettes[0]
 let cover, coverColors, revision=0, manual=0
+function remember(key,value) {
+  try { localStorage.setItem('pulsr.'+key,value) } catch {}
+}
+function recall(key,fallback) {
+  try { return localStorage.getItem('pulsr.'+key) ?? fallback } catch {return fallback}
+}
+function preference(input) {
+  input.value=recall(input.id,input.value)
+  input.addEventListener('input',()=>remember(input.id,input.value))
+}
+preference(gain)
+preference(volume)
+manual=Number(recall('palette',0))
+if(!palettes[manual]) manual=0
 const auto=$('#auto')
 
 function render(dt=0) {
@@ -69,7 +85,8 @@ for(const input of [gain,volume,seek]) {
 let muted=false
 function applyVolume() {
   $('#mute').setAttribute('aria-label',muted || !volume.valueAsNumber ? 'Unmute' : 'Mute')
-  if(output) output.gain.setTargetAtTime(muted ? 0 : Number(volume.value),ctx.currentTime,.01)
+  const fade=sleepEnd ? Math.max(0,Math.min(1,(sleepEnd-Date.now())/5000)) : 1
+  if(output) output.gain.setTargetAtTime(muted ? 0 : Number(volume.value)*fade,ctx.currentTime,.04)
 }
 async function start() {
   try {
@@ -167,19 +184,6 @@ $('#mute').onclick=()=>{
   applyVolume()
 }
 gain.oninput=()=>render()
-$('#open').onclick=()=>$('#file').click()
-$('#file').onchange=e=>{
-  if(e.target.files.length) load(e.target.files[0])
-  e.target.value=''
-}
-document.ondragover=e=>{e.preventDefault(); document.body.classList.add('drag')}
-document.ondragleave=()=>document.body.classList.remove('drag')
-document.ondrop=e=>{
-  e.preventDefault()
-  document.body.classList.remove('drag')
-  const file=e.dataTransfer.files[0]
-  if(file) load(file)
-}
 function choose(button,palette) {
   $('#colors [aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
@@ -193,6 +197,7 @@ presets.forEach((button,i)=>{
   button.style.setProperty('--swatch','linear-gradient(135deg,'+palettes[i].join(',')+')')
   button.onclick=()=>{
     manual=i
+    remember('palette',i)
     choose(button,palettes[i])
   }
 })
@@ -211,6 +216,17 @@ $('#full').onclick=expand
 $('main').onclick=()=>{if(immersive()) leave()}
 document.onkeydown=e=>{
   if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
+  if($('dialog[open]')) return
+  if(e.code==='KeyM') $('#mute').click()
+  if(e.code.startsWith('Arrow') && !e.target.matches('input,select')) {
+    e.preventDefault()
+    if(['ArrowUp','ArrowDown'].includes(e.code)){
+      volume.value=volume.valueAsNumber+(e.code==='ArrowUp'?.05:-.05)
+      volume.dispatchEvent(new Event('input'))
+    } else if(Number.isFinite(audio.duration)) {
+      audio.currentTime=Math.min(audio.duration,Math.max(0,audio.currentTime+(e.code==='ArrowRight'?5:-5)))
+    }
+  }
   if(e.code==='Escape' && immersive()) leave()
   if(e.code==='KeyF') immersive() ? leave() : expand()
   if(e.code==='Space' && !e.repeat && !e.target.matches('button,input')) {
@@ -218,4 +234,31 @@ document.onkeydown=e=>{
     play.click()
   }
 }
+$('#studioButton').onclick=()=>$('#studio').showModal()
+document.querySelectorAll('dialog').forEach(d=>{
+  d.querySelector('[data-close]').onclick=()=>d.close()
+  d.onclick=e=>{if(e.target===d && !d.matches(':hover')) d.close()}
+})
+let sleepEnd=0, sleepTick
+$('#sleep').onchange=()=>{
+  clearInterval(sleepTick)
+  const duration=Number($('#sleep').value)*60000
+  sleepEnd=duration ? Date.now()+duration : 0
+  $('#timer').textContent=''
+  applyVolume()
+  if(!duration) return
+  function tick() {
+    const ms=sleepEnd-Date.now()
+    $('#timer').textContent='Pausing in '+time(Math.max(0,Math.ceil(ms/1000)))
+    if(ms<=5000) applyVolume()
+    if(ms<=0) {
+      audio.pause()
+      $('#sleep').value='0'
+      $('#sleep').onchange()
+    }
+  }
+  sleepTick=setInterval(tick,250)
+  tick()
+}
 load()
+setupQueue(load,text=>message.textContent=text)

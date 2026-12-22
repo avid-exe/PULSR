@@ -13,8 +13,10 @@
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
   <h1><img src="icon.svg" alt="">PULSR</h1>
+  <button id="queueButton" aria-label="Queue" title="Queue"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h11M3 18h8m6-5 5 3.5-5 3.5Z"/></svg></button>
+  <button id="studioButton" aria-label="Studio" title="Studio"><svg viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg></button>
   <button id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Open audio</button>
-  <input type="file" id="file" accept="audio/*" hidden>
+  <input type="file" id="file" multiple accept="audio/*" hidden>
   <button id="full" aria-label="Fullscreen visualizer. Tap or press Escape to exit" title="Fullscreen (F) · Tap or Esc to exit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </header>
 <main>
@@ -37,7 +39,9 @@
     <label>Sensitivity <input type="range" id="gain" min=".25" max="2" value="1" step=".05"></label>
   </div>
   <div class="transport">
+    <button hidden class="skip" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7Z"/></svg></button>
     <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg></button>
+    <button hidden class="skip" id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg></button>
     <time id="now">0:00</time>
     <input id="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Seek">
     <time id="end">0:38</time>
@@ -45,6 +49,19 @@
     <input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45">
   </div>
 </footer>
+<dialog id="queue" aria-labelledby="queueTitle">
+  <div class="bar"><h2 id="queueTitle">Play queue</h2><button data-close aria-label="Close">×</button></div>
+  <div class="bar"><button id="add">Add songs</button><button id="shuffle">Shuffle</button><button id="repeat">Repeat all</button></div>
+  <ol id="songs"></ol>
+</dialog>
+<dialog id="studio" aria-labelledby="studioTitle">
+  <div class="bar"><h2 id="studioTitle">Studio</h2><button data-close aria-label="Close">×</button></div>
+  <section id="options">
+    <label>Sleep timer<select id="sleep"><option value="0">Off</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
+    <small id="timer"></small>
+  </section>
+  <p>Space for playback, M to mute, F for fullscreen. Left and right seek, up and down adjust volume.</p>
+</dialog>
 <audio loop></audio>
 <script type="module" src="src/app.js"></script>
 </body>

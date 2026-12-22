@@ -97,3 +97,32 @@ body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:n
 .immersive :is(header,footer,#info){display:none}
 .immersive main{height:100%;grid-template-rows:100%;place-items:center;touch-action:manipulation}
 .immersive main canvas{width:82%;height:70%}
+
+dialog{color:#edeef6;background:#11121b;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:20px;scrollbar-width:thin}
+dialog::backdrop{background:#02030ab0}
+dialog h2{font-size:22px;margin:0;letter-spacing:-.02em}
+dialog .bar,dialog label,dialog li{display:flex;align-items:center;justify-content:space-between;gap:4px}
+dialog .bar{margin-bottom:12px}
+dialog button,dialog select,dialog a{padding:0 8px;border-radius:8px;font:500 13px system-ui;color:inherit}
+dialog button:not([data-close],li button),dialog select{background:#242531;border:1px solid #ffffff12;min-height:36px}
+dialog button:hover,dialog button:focus-visible{color:var(--accent)}
+dialog [data-close]{font-size:24px}
+dialog section{border-top:1px solid #ffffff14;padding:12px 0}
+dialog label{min-height:44px}
+dialog p,dialog small{display:block;font:13px/1.5 system-ui;letter-spacing:0;margin-top:8px}
+dialog ol{padding:0;margin:0}
+dialog li{border-top:1px solid #ffffff0f;padding:4px 0}
+dialog li button{padding:0;min-width:28px}
+dialog li button:first-child{flex:1;justify-content:start;text-align:left;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+dialog [aria-current=true]{color:var(--accent)}
+dialog :disabled{opacity:.35;cursor:default}
+.skip{min-width:28px}
+@media(max-width:600px){
+  header{gap:0;padding-inline:8px}
+  #open{font-size:12px;padding:0 8px;margin-inline:4px}
+  #open svg{display:none}
+  .transport{gap:4px}
+  .skip{min-width:24px}
+  h1{font-size:14px;letter-spacing:2px;gap:4px}
+  dialog{padding:12px}
+}
