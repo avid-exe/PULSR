@@ -6,9 +6,9 @@ button{background:none;border:0;font:inherit;padding:0}
 a:hover,button:hover{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 header,.brand,.deck,.stamp,.open{display:flex;align-items:center}
-header{gap:24px;border-bottom:1px solid var(--line);padding:20px 0;font-size:14px}
+header{gap:28px;border-bottom:1px solid var(--line);padding:24px 0;font-size:14px}
 .brand{margin-right:auto;gap:8px;font-size:18px;font-weight:600;letter-spacing:2px}
-main{display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(36px,6vw,88px);align-items:center;padding:32px 0}
+main{display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(36px,6vw,88px);align-items:center;padding:clamp(32px,6vh,72px) 0}
 .record{min-width:0;order:1}
 .print{padding:0 12px;position:relative;isolation:isolate}
 .print::before{
@@ -29,9 +29,9 @@ svg{width:18px;fill:currentColor}
 #timeline::-webkit-slider-thumb{appearance:none;width:9px;height:9px;background:var(--accent);border-radius:50%;margin-top:-3px}
 #timeline::-moz-range-progress{background:var(--accent)}
 h1{font-size:clamp(48px,6vw,84px);font-weight:500;letter-spacing:-.055em;line-height:.99;margin:0}
-p{color:#bababa;margin:16px 0 20px;max-width:43ch;font-size:16px}
-section{margin-top:24px}
-h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}
+p{color:#bababa;margin:20px 0 24px;max-width:43ch;font-size:16px}
+section{margin-top:36px}
+h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 12px}
 #variants button{display:grid;grid-template-columns:40px 1fr auto;align-items:center;text-align:left;width:100%;height:var(--row-height);border-top:1px solid var(--line);font-size:15px}
 #variants button:last-child{border-bottom:1px solid var(--line)}
 #variants [aria-pressed=true],#variants [aria-pressed=true] span{color:var(--accent)}
@@ -39,13 +39,13 @@ h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}
 @media(max-width:740px){
   header{gap:16px;font-size:13px;padding:16px 0}
   .brand{font-size:15px}
-  main{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:16px 0 24px}
+  main{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding:24px 0}
   .record{width:min(100%,400px);margin:auto;order:0}
   main article{display:contents}
   h1{order:-2;font-size:clamp(28px,7.8vw,48px);letter-spacing:-.04em}
   h1 br{display:none}
   .deck{gap:8px;padding-top:12px;font-size:13px}
-  .print{padding:0 12px 8px}
+  .print{padding:12px}
   section,p{margin:0}
   p{font-size:15px}
 }
