@@ -106,6 +106,25 @@ export function setupLyrics(audio,studio){
   }
   new ResizeObserver(center).observe(list)
   const highlight=el('highlightWords')
+  const glowControls=[el('lyricGlow'),el('captionGlow')]
+  function syncGlow(){
+    const visible=highlight.checked && lines.some(row=>row.words)
+    for(const input of glowControls) input.parentElement.hidden=!visible
+  }
+  function setGlow(value){
+    for(const input of glowControls){
+      input.value=value
+      input.style.setProperty('--progress',value+'%')
+      input.nextElementSibling.value=value+'%'
+      input.setAttribute('aria-valuetext',value+'%')
+    }
+    document.documentElement.style.setProperty('--word-glow',value/50)
+  }
+  for(const input of glowControls) input.oninput=()=>{
+    setGlow(input.value)
+    audio.dispatchEvent(new Event('lyricschange'))
+  }
+  setGlow(glowControls[0].defaultValue)
   let previous=-1,targets=[]
   function follow(seconds){
     const word=wordIndex(lines[active],seconds)
@@ -138,6 +157,7 @@ export function setupLyrics(audio,studio){
     follow(audio.currentTime-delay/10)
   }
   highlight.onchange=()=>{
+    syncGlow()
     display()
     audio.dispatchEvent(new Event('lyricschange'))
   }
@@ -247,6 +267,7 @@ export function setupLyrics(audio,studio){
     const estimated=lines.some(row=>row.estimated)
     el('wordQuality').textContent=estimated ? 'Includes estimated timing' : 'Source timing'
     el('wordOption').hidden=!lines.some(row=>row.words)
+    syncGlow()
     el('lyricVersions').hidden=!matches.childElementCount
     const source=entry.local?'Local file':Number.isInteger(item.id)?'LRCLIB #'+item.id:'LRCLIB'
     page('reader',source+' · '+(lines.length?'Synced':'Text only')+' · '+item.trackName+(item.artistName?' — '+item.artistName:''))
@@ -326,5 +347,5 @@ export function setupLyrics(audio,studio){
       open({local:true,item:{trackName:chosen.name,syncedLyrics}})
     }catch{if(id===version) status.textContent='Could not read this LRC file.'}
   }
-  return {load,tags,tick,snapshot:()=>({lines,delay:delay/10,highlight:highlight.checked})}
+  return {load,tags,tick,snapshot:()=>({lines,delay:delay/10,highlight:highlight.checked,glow:glowControls[0].valueAsNumber})}
 }

@@ -111,6 +111,7 @@
       <div id="lyricTiming">
         <label>Show on player<input type="checkbox" id="showLyric" checked></label>
         <label id="wordOption"><span>Highlight words<small id="wordQuality"></small></span><input type="checkbox" id="highlightWords" checked></label>
+        <label>Word glow<input id="lyricGlow" type="range" min="0" max="100" value="50"><output for="lyricGlow"></output></label>
         <div class="bar">
           <button id="lyricEarlier">Earlier</button>
           <button id="lyricOffset" aria-label="Reset lyric timing">0.0 s</button>
@@ -142,6 +143,8 @@
     <div id="captionControls" hidden>
       <canvas id="captionPreview" aria-label="Video preview. Drag to position the lyrics or use the sliders."></canvas>
       <div class="captionInfo"><small id="captionHint"></small><button id="resetCaption">Reset layout</button></div>
+      <label>Font<select id="captionFont"><option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option></select></label>
+      <label>Word glow<input id="captionGlow" type="range" min="0" max="100" value="50"><output for="captionGlow"></output></label>
       <label>Text size<input id="captionSize" type="range" min="50" max="200" step="5" value="100"><output for="captionSize"></output></label>
       <label>Horizontal<input id="captionX" type="range" min="0" max="100" value="50"><output for="captionX"></output></label>
       <label>Vertical<input id="captionY" type="range" min="0" max="100" value="89"><output for="captionY"></output></label>

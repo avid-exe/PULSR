@@ -21,6 +21,29 @@ test('caption clock interpolates media time but skips jumps and seeks',()=>{
   for(const next of [undefined,11,45]) assert.equal(captionTime(12,next,.5),12)
 })
 
+test('export fonts apply to measurement and drawing, and zero glow preserves the highlight',()=>{
+  const lines=parseLrc('[00:00]<00:00>East <00:01>West')
+  for(const [font,family] of [['sans','system-ui'],['serif','Georgia'],['mono','Consolas']]){
+    for(const glow of [0,25,50,100]){
+      const c=context(1280,720),passes=[]
+      const measure=c.measureText.bind(c)
+      c.measureText=text=>{
+        assert.ok(c.font.includes(family))
+        return measure(text)
+      }
+      c.beginPath=c.rect=c.clip=()=>{}
+      c.fillText=function(text){
+        assert.ok(this.font.includes(family))
+        if(this.shadowOffsetX) passes.push([text,this.globalAlpha])
+        else this.draws.push(this.fillStyle)
+      }
+      captionPainter({lines,delay:0,size:100,x:50,y:89,font,glow,highlight:true})(c,.4,false,'#ff434b')
+      assert.deepEqual(c.draws,['#bcbcc5','#ff434b'])
+      assert.deepEqual(passes,glow===0?[]:glow===100?[['East',1],['East',1]]:[['East',glow/50]])
+    }
+  }
+})
+
 test('export respects offsets, silence and sample-only preview text',()=>{
   const c=context(1280,720)
   const lines=parseLrc('[00:01]First\n[00:02]\n[00:03]Next')

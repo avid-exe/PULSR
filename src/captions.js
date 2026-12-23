@@ -28,14 +28,16 @@ function wrap(c,text,max){
   return rows
 }
 
-export function layoutCaption(c,text,{size,x,y}){
+const families={sans:'system-ui, sans-serif',serif:'Georgia, serif',mono:'Consolas, monospace'}
+
+export function layoutCaption(c,text,{size,x,y,font='sans'}){
   const {width:w,height:h}=c.canvas
   const side=Math.min(w,h),max=w*.88
   // Bound measurement work even for malformed files with a whole song in one cue.
   if(text.length>512) text=Array.from(text.slice(0,512)).slice(0,511).join('')+'…'
   let px=side*.054*size/100,rows
   for(let i=0;i<12;i++){
-    c.font='750 '+px+'px system-ui, sans-serif'
+    c.font='750 '+px+'px '+families[font]
     rows=wrap(c,text,max)
     if(rows.length<=3 && rows.length*px*1.22<=h*.36) break
     if(i<11) px*=.86
@@ -75,7 +77,7 @@ function wordClips(c,layout,cue){
 }
 
 // Measure only on cue changes. Each recording owns its immutable source and layout.
-export function captionPainter({lines,delay,size,x,y,motion,highlight}){
+export function captionPainter({lines,delay,size,x,y,motion,highlight,font,glow=50}){
   let last,layout,width,height
   return (c,seconds,sample=false,accent='#fff')=>{
     const time=seconds-delay
@@ -89,7 +91,7 @@ export function captionPainter({lines,delay,size,x,y,motion,highlight}){
       width=c.canvas.width
       height=c.canvas.height
       last=cue
-      layout=layoutCaption(c,cue.text,{size,x,y})
+      layout=layoutCaption(c,cue.text,{size,x,y,font})
       if(highlight && cue.words) layout.clips=wordClips(c,layout,cue)
     }
     const age=Math.max(0,time-cue.time)
@@ -116,11 +118,23 @@ export function captionPainter({lines,delay,size,x,y,motion,highlight}){
         c.save()
         // Draw only the shadow of the isolated word so the halo can extend
         // past the clip without colouring neighbouring glyphs.
-        c.shadowOffsetX=width*2
         c.shadowOffsetY=0
-        c.shadowColor=accent
-        c.shadowBlur=layout.px*.36
-        c.fillText(box.text,box.left+box.width/2-width*2,baseline,box.width)
+        if(glow>0){
+          c.shadowOffsetX=width*2
+          c.shadowColor=accent
+          const alpha=c.globalAlpha
+          const halo=strength=>{
+            c.globalAlpha=alpha*strength
+            c.fillText(box.text,box.left+box.width/2-width*2,baseline,box.width)
+          }
+          c.shadowBlur=layout.px*.36
+          halo(Math.min(1,glow/50))
+          if(glow>50){
+            c.shadowBlur=layout.px*.75
+            halo((glow-50)/50)
+          }
+          c.globalAlpha=alpha
+        }
         c.shadowBlur=c.shadowOffsetX=0
         c.beginPath()
         c.rect(box.left,baseline-layout.step/2,box.width,layout.step)
@@ -141,6 +155,7 @@ export function setupCaptions(audio,lyrics,redraw){
   const canvas=el('captionPreview'),preview=canvas.getContext('2d',{alpha:false})
   const sliders=['captionSize','captionX','captionY'].map(el)
   const [size,x,y]=sliders
+  const font=el('captionFont'),glow=el('captionGlow')
   const studio=el('studio'),hint=el('captionHint')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const rights=el('lyricRights')
@@ -148,7 +163,7 @@ export function setupCaptions(audio,lyrics,redraw){
   function painter(){
     if(!enabled.checked) return
     return captionPainter({...lyrics.snapshot(),size:size.valueAsNumber,x:x.valueAsNumber,
-      y:y.valueAsNumber,motion:!reduced.matches})
+      y:y.valueAsNumber,font:font.value,motion:!reduced.matches})
   }
   function update(){
     for(const input of sliders){
@@ -185,9 +200,13 @@ export function setupCaptions(audio,lyrics,redraw){
   }
   el('addLyrics').onclick=()=>document.querySelector('#tools [data-tool=lyrics]').click()
   for(const input of sliders) input.oninput=update
+  font.oninput=update
   el('resetCaption').onclick=()=>{
     for(const input of sliders) input.value=input.defaultValue
-    update()
+    font.selectedIndex=0
+    font.dispatchEvent(new Event('change'))
+    glow.value=glow.defaultValue
+    glow.dispatchEvent(new Event('input'))
   }
   function move(e){
     if(locked || !canvas.hasPointerCapture(e.pointerId)) return
