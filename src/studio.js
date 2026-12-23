@@ -47,6 +47,16 @@ export function setupStudio(studio,updateMeter){
     rail.append(button)
   }
   const desktop=matchMedia('(min-width:901px) and (min-height:560px)')
+  const compact=matchMedia('(max-width:600px), (max-height:559px)')
+  const volume=document.querySelector('#volume')
+  const volumeRow=document.querySelector('#volumeRow')
+  function placeVolume(){
+    volumeRow.hidden=!compact.matches
+    const host=compact.matches?volumeRow:document.querySelector('.transport')
+    host.append(volume)
+  }
+  compact.addEventListener('change',placeVolume)
+  placeVolume()
   const queue=document.querySelector('#queue')
   const queueBody=document.querySelector('#queueBody')
   function placeQueue(){
@@ -68,6 +78,7 @@ export function setupStudio(studio,updateMeter){
   document.addEventListener('click',event=>{
     if(!studio.open) return
     const path=event.composedPath()
+    if(path.some(node=>node instanceof HTMLDialogElement && node.matches(':modal'))) return
     if(!path.includes(studio) && !path.includes(rail) && !path.includes(toggle)) close()
   },true)
   studio.addEventListener('close',sync)

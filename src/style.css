@@ -313,19 +313,24 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
   #studio .bar:first-child{padding-block:2px}
   body:has(#studio[open]) header #exportCard{top:90%}
 }
-@media(max-height:559px) and (min-width:640px){
-  body:has(#studio[open]){grid-template-rows:auto minmax(0,1fr) auto;padding-right:334px}
+@media(max-height:559px) and (min-width:540px){
+  body:has(#studio[open]){--dock:clamp(268px,47vw,318px);grid-template-rows:auto minmax(0,1fr) auto;padding-right:calc(var(--dock) + 16px)}
   body:has(#studio[open]) main{grid-template-columns:100%}
-  body:has(#studio[open]) #tools,#studio[open]{position:fixed;right:8px;left:auto;width:318px;top:6px}
+  body:has(#studio[open]) #tools,#studio[open]{position:fixed;right:8px;left:auto;width:var(--dock);top:6px}
   #studio[open]{--slide-offset:translateX(32px);top:54px;height:calc(100dvh - 66px);max-height:calc(100dvh - 66px)}
   body:has(#studio[open]) header{gap:0;padding-inline:8px}
   body:has(#studio[open]) h1{font-size:14px;letter-spacing:1px;gap:4px}
   body:has(#studio[open]) #open{white-space:nowrap;font-size:12px;padding:0 8px}
-  body:has(#studio[open]) #open svg,body:has(#studio[open]) #volume{display:none}
+  body:has(#studio[open]) #open svg{display:none}
   body:has(#studio[open]) .transport{gap:6px}
   body:has(#studio[open]) #gain{width:58px}
   body:has(#studio[open]) #colors button{min-width:28px}
-  body:has(#studio[open]) .settings{flex-wrap:wrap}
+  body:has(#studio[open]) .settings{gap:6px}
+  body:has(#studio[open]) footer{width:96%}
+  body:has(#studio[open]) .transport{gap:3px}
+  body:has(#studio[open]) .settings label{font-size:0;gap:0}
+  body:has(#studio[open]) .skip{min-width:30px}
+  body:has(#studio[open]) time{font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference){
   #tools button::after{transition:opacity .12s}
@@ -453,3 +458,32 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 #pitchMode{margin-top:16px;border-top:1px solid #ffffff18;padding-top:8px}
 #pitchMode label{font-weight:500;cursor:pointer}
 #pitchHint{margin:0;color:#bdbdbd;font-size:12px;line-height:1.45}
+
+#more #volume{display:block;width:min(50%,140px)}
+@media(max-width:639px) and (max-height:559px) and (min-width:540px){
+  body:has(#studio[open]) #open{width:36px;padding:0;font-size:0;gap:0;margin:0}
+  body:has(#studio[open]) #open svg{display:block}
+  body:has(#studio[open]) #studio{--pad:9px}
+  body:has(#studio[open]) #tools button{min-width:34px}
+  body:has(#studio[open]) .clipTimes input{width:76px}
+  body:has(#studio[open]) .clipTimes{gap:6px}
+  body:has(#studio[open]) #outputs .choices legend{font-size:12px}
+}
+@media(max-height:480px) and (max-width:539px){
+  body:has(#studio[open]) .settings,body:has(#studio[open]) main{display:none}
+  body:has(#studio[open]){grid-template-rows:auto auto auto minmax(0,1fr)}
+  body:has(#studio[open]) #studio[open]{height:100%;max-height:100%;margin:0 auto}
+}
+@media(max-height:620px) and (min-height:560px) and (max-width:900px){
+  body #studio[open][data-tool=outputs]{height:43dvh}
+}
+
+@media(min-width:540px) and (max-width:639px) and (max-height:559px){
+  body:has(#studio[open]) #end{display:none}
+  body:has(#studio[open]) #record,body:has(#studio[open]) #pip{padding-inline:2px;font-size:11px}
+}
+@media(max-width:539px) and (max-height:480px){
+  body:not(.immersive):not(:has(#studio[open])) #info{display:none}
+  body:not(.immersive):not(:has(#studio[open])) main{grid-template-rows:100%}
+}
+#studio .dismiss:focus-visible,#queue .dismiss:focus-visible{outline-offset:-3px}
