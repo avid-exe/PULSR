@@ -45,14 +45,17 @@ test('LRCLIB native timestamps include silent gaps and repeated words',()=>{
 
 test('captions highlight only the active word after wrapping and timing adjustment',()=>{
   const lines=parseLrc('[00:00]<00:00>One   <00:01>Two <00:02>Three')
-  const boxes=[]
-  const c={canvas:{width:100,height:140},save(){},restore(){},beginPath(){},rect(){},clip(){},
-    strokeText(){},fillText(){},fillRect(...box){boxes.push(box)},measureText:s=>({width:s.length*10})}
+  const boxes=[],colors=[],stack=[]
+  const c={canvas:{width:100,height:140},save(){stack.push(this.fillStyle)},restore(){this.fillStyle=stack.pop()},
+    beginPath(){},rect(...box){boxes.push(box)},clip(){},
+    strokeText(){},fillText(){if(this.fillStyle!=='#bcbcc5') colors.push(this.fillStyle)},
+    measureText:s=>({width:s.length*10})}
   const opts={lines,delay:.2,x:50,y:50,size:100,motion:false,highlight:true}
   const paint=captionPainter(opts)
-  paint(c,1.19)
-  paint(c,1.2)
-  paint(c,2.2)
+  paint(c,1.19,false,'#fff296')
+  paint(c,1.2,false,'#ff7788')
+  paint(c,2.2,false,'#ffffff')
+  assert.deepEqual(colors,['#fff296','#ff7788','#ffffff'])
   assert.deepEqual(boxes.map(([x,,width])=>[x,width]),[[15,30],[55,30],[25,50]])
   assert.ok(boxes[2][1]>boxes[1][1])
   captionPainter({...opts,highlight:false})(c,1.3)

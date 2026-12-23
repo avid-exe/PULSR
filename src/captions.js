@@ -77,7 +77,7 @@ function wordClips(c,layout,cue){
 // Measure only on cue changes. Each recording owns its immutable source and layout.
 export function captionPainter({lines,delay,size,x,y,motion,highlight}){
   let last,layout,width,height
-  return (c,seconds,sample=false)=>{
+  return (c,seconds,sample=false,accent='#fff')=>{
     const time=seconds-delay
     const index=currentLine(lines,time)
     let cue=lines[index]
@@ -118,9 +118,8 @@ export function captionPainter({lines,delay,size,x,y,motion,highlight}){
         c.rect(box.left,baseline-layout.step/2,box.width,layout.step)
         c.clip()
         c.shadowBlur=c.shadowOffsetY=0
-        c.fillStyle='#78f5e1'
+        c.fillStyle=accent
         c.fillText(text,layout.x,baseline,layout.max)
-        c.fillRect(box.left,baseline+layout.px*.49,box.width,layout.px*.06)
         c.restore()
       }
     })
@@ -213,14 +212,14 @@ export function setupCaptions(audio,lyrics,redraw){
       canvas.height=Math.round(h*scale)
       if(!controls.hidden && !locked) update()
     },
-    preview(draw,now){
+    preview(draw,now,accent){
       if(!paint || locked || !studio.open || studio.dataset.tool!=='outputs') return
       if(!audio.paused && now-last<1000/15) return
       last=now
       preview.fillStyle='#0a0a0a'
       preview.fillRect(0,0,canvas.width,canvas.height)
       draw(preview)
-      const sample=paint(preview,audio.currentTime,audio.paused)
+      const sample=paint(preview,audio.currentTime,audio.paused,accent)
       const message=sample ? 'Sample line · Drag to place' : 'Drag to place'
       if(hint.textContent!==message) hint.textContent=message
     }

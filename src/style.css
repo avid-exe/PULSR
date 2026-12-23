@@ -569,4 +569,4 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 #rightsCheck input{flex:none}
 #exportTiming{margin-top:6px}
 :is(#lyricLine,#fullLyric,#lyricLines button[aria-current]) span{color:#bcbcc5}
-:is(#lyricLine,#fullLyric,#lyricLines button[aria-current]) span.singing{color:#78f5e1;text-decoration:underline .06em;text-underline-offset:.14em}
+:is(#lyricLine,#fullLyric,#lyricLines button[aria-current]) span.singing{color:var(--lyric-accent,var(--accent))}

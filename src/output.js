@@ -62,19 +62,19 @@ export function outputs(audio,graph,redraw,lyrics) {
   aspect.oninput=quality.oninput=resize
   resize()
   let lastDraw=0
-  function composite(draw,freeze) {
+  function composite(draw,freeze,accent) {
     if(recorder?.capture){
       if(!busy) recorder.capture(()=>freeze(draw,overlay))
       return
     }
     const now=performance.now()
-    captions.preview(draw,now)
+    captions.preview(draw,now,accent)
     if(!stream || now-lastDraw<1000/fps-2) return
     lastDraw=now
     c.fillStyle='#0a0a0a'
     c.fillRect(0,0,surface.width,surface.height)
     draw(c)
-    if(recorder) overlay?.(c,audio.currentTime)
+    if(recorder) overlay?.(c,audio.currentTime,false,accent)
   }
   function begin(live=true){
     if(surface.width!==width) surface.width=width

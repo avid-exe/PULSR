@@ -38,7 +38,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let ctx, analyser, meter, bins, output, url, frame, last=0
 let levels=new Float32Array(12)
 let detectImpact=createImpact(), impact=0
-let colors=palettes[0]
+let colors=palettes[0],lyricAccent
 let cover, coverColors, revision=0, manual=0
 function remember(key,value) {
   try { localStorage.setItem('pulsr.'+key,value) } catch {}
@@ -229,6 +229,10 @@ function render(dt=0) {
     const a=parseInt(fromColors[i].slice(j,j+2),16),b=parseInt(end.slice(j,j+2),16)
     return Math.round(a+(b-a)*mix).toString(16).padStart(2,'0')
   }).join(''))
+  if(colors[0]!==lyricAccent){
+    lyricAccent=colors[0]
+    document.documentElement.style.setProperty('--lyric-accent',lyricAccent)
+  }
   const photo=bg.value==='Blurred cover'?cover:bg.value==='Custom image'?image:bg.value==='Custom video' && video?.readyState>=2?video:null
   shaped.set(levels)
   for(let i=0;i<3;i++) shaped[i]=Math.min(1,levels[i]*bass.valueAsNumber)
@@ -263,9 +267,9 @@ function render(dt=0) {
     return {state,paint(target,next,mix,step){
       const sample=interpolate(state,next,mix)
       draw(target,sample.frame,sample,step)
-      if(overlay) overlay(target,captionTime(state.sourceTime,next?.sourceTime,mix))
+      if(overlay) overlay(target,captionTime(state.sourceTime,next?.sourceTime,mix),false,sample.frame[1][0])
     }}
-  })
+  },colors[0])
 }
 reduced.onchange=()=>{
   updateMedia()
