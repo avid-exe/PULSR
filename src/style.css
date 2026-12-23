@@ -487,3 +487,10 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
   body:not(.immersive):not(:has(#studio[open])) main{grid-template-rows:100%}
 }
 #studio .dismiss:focus-visible,#queue .dismiss:focus-visible{outline-offset:-3px}
+
+#clipRail [aria-disabled=true]{cursor:default;opacity:.55}
+@media(max-width:450px){
+  #clipStart,#clipEnd{font-size:16px;width:min(23vw,100px);padding-block:4px}
+  .clipTimes{gap:8px}
+  #outputs .clipSummary{flex-wrap:wrap}
+}

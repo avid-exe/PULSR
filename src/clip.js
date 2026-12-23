@@ -1,5 +1,5 @@
 export function clockText(seconds,precise=false){
-  const ms=Math.floor(seconds*1000)
+  const ms=Math.floor(seconds*1000+1e-7)
   const fraction=precise?String(ms%1000).padStart(3,'0').replace(/0+$/,''):''
   return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+(fraction?'.'+fraction:'')
 }
@@ -10,17 +10,24 @@ export function setupClip(audio,graph,parse){
   const $=id=>document.getElementById(id)
   const from=$('clipStart'),to=$('clipEnd'),rail=$('clipRail'),preview=$('previewClip')
   const markers=[$('markIn'),$('markOut')]
-  let playing=false,frame,locked=false
+  let playing=false,frame,locked=false,previewId=0
   const read=()=>[parse(from.value,audio.ended?0:audio.currentTime),parse(to.value,audio.duration)]
   function refresh(){
     const duration=audio.duration
-    if(!Number.isFinite(duration) || !duration) return
+    if(!Number.isFinite(duration) || !duration || audio.error){
+      preview.disabled=true
+      $('clipHint').textContent=audio.error?'Track unavailable':'Waiting for audio'
+      rail.style.removeProperty('--in')
+      rail.style.removeProperty('--out')
+      rail.style.removeProperty('--head')
+      return
+    }
     const [start,end]=read()
     const valid=start>=0 && start<end && end<=duration
     const seconds=(end-start)/audio.playbackRate
     const mb=seconds*(videoRate(Number($('quality').value))+audioRate)/8000000
     $('clipHint').textContent=valid?clockText(seconds)+' · ~'+mb.toFixed(1)+' MB'+(to.value.trim()?'':' to end'):'Check start and end'
-    preview.disabled=locked || !valid
+    preview.disabled=locked || (!valid && !playing)
     const position=value=>100*value/duration+'%'
     rail.style.setProperty('--head',position(audio.currentTime))
     if(!valid) return
@@ -33,12 +40,13 @@ export function setupClip(audio,graph,parse){
       marker.setAttribute('aria-valuetext',clockText(i?end:start,true))
     })
   }
-  function stop(){
+  function stop(pause=true){
     if(!playing) return
     playing=false
+    previewId++
     cancelAnimationFrame(frame)
     preview.textContent='Preview'
-    audio.pause()
+    if(pause) audio.pause()
   }
   function setMark(i,seconds){
     if(locked) return
@@ -49,9 +57,11 @@ export function setupClip(audio,graph,parse){
     if(i && !from.value.trim()) from.value=clockText(start,true)
     const min=i && Number.isFinite(start)?start+.01:0
     const max=!i && Number.isFinite(end)?end-.01:duration
+    if(!Number.isFinite(seconds) || min>max) return
     const value=Math.max(min,Math.min(max,seconds))
     const field=i?to:from
     field.value=clockText(value,true)
+    $('outputStatus').textContent=''
     refresh()
   }
   markers.forEach((marker,i)=>{
@@ -73,12 +83,14 @@ export function setupClip(audio,graph,parse){
     if(playing) return stop()
     const [start,end]=read()
     if(!from.value.trim()) from.value=clockText(start,true)
+    const id=++previewId
     playing=true
     preview.textContent='Stop preview'
     const src=audio.src
     const tick=()=>{
-      if(!playing) return
-      if(audio.src!==src || audio.currentTime>=end || audio.currentTime<start-.05) return stop()
+      if(!playing || id!==previewId) return
+      if(audio.src!==src) return clear()
+      if(audio.currentTime>=end || audio.currentTime<start-.05) return stop()
       rail.style.setProperty('--head',100*audio.currentTime/audio.duration+'%')
       frame=requestAnimationFrame(tick)
     }
@@ -87,23 +99,32 @@ export function setupClip(audio,graph,parse){
       audio.currentTime=start
       await Promise.all([ctx.resume(),audio.play()])
       tick()
-    }catch{stop()}
+    }catch{
+      if(id!==previewId) return
+      stop()
+      $('outputStatus').textContent='Preview unavailable. Try another track.'
+    }
   }
   function clear(){
-    stop()
+    stop(false)
     from.value=to.value=''
     refresh()
   }
-  $('clearClip').onclick=clear
+  $('clearClip').onclick=()=>{
+    stop()
+    clear()
+    $('outputStatus').textContent=''
+  }
   audio.addEventListener('loadstart',clear)
   audio.addEventListener('pause',()=>{if(audio.paused) stop()})
-  for(const event of ['timeupdate','durationchange','ratechange']) audio.addEventListener(event,refresh)
+  for(const event of ['timeupdate','durationchange','ratechange','error']) audio.addEventListener(event,refresh)
   for(const field of [from,to]) field.oninput=()=>{
     stop()
     $('outputStatus').textContent=''
     refresh()
   }
   $('quality').addEventListener('input',refresh)
+  refresh()
   return lock=>{
     stop()
     locked=lock

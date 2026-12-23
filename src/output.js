@@ -166,7 +166,8 @@ export function outputs(audio,graph,redraw) {
         link.href=download
         link.download='PULSR-'+Date.now()+'.'+recorder.ext
         $('#downloadTitle').textContent='Download '+recorder.ext.toUpperCase()
-        $('#downloadInfo').textContent=surface.width+' × '+surface.height+' · '+(blob.size/1e6).toFixed(1)+' MB'
+        const bytes=blob.size<1000000?Math.ceil(blob.size/1000)+' KB':(blob.size/1e6).toFixed(1)+' MB'
+        $('#downloadInfo').textContent=surface.width+' × '+surface.height+' · '+bytes
         link.hidden=false
         showExport('Video ready')
         reset('')
@@ -174,6 +175,7 @@ export function outputs(audio,graph,redraw) {
       }
       const start=clipTime(from.value,audio.ended?0:audio.currentTime)
       const end=clipTime(to.value,null)
+      if(audio.error) return reset('Audio unavailable. Choose another track.')
       if(!Number.isFinite(audio.duration)) return reset('Wait for the track to load.')
       if(!(start>=0 && start<audio.duration)) return reset('Choose a start time within this track.')
       if(end!==null && !(end>start && end<=audio.duration))
@@ -185,6 +187,7 @@ export function outputs(audio,graph,redraw) {
       status.textContent='Preparing encoder…'
       audio.pause()
       await ctx.resume()
+      if(src!==audio.src || audio.error) return reset('Track changed or unavailable.')
       audio.currentTime=start
       if(audio.seeking) await new Promise(resolve=>{
         function done(){
@@ -198,6 +201,7 @@ export function outputs(audio,graph,redraw) {
       if(src!==audio.src || audio.error) return reset('Track changed or unavailable.')
       begin(!deferred)
       const {encode}=await import('./encode.js')
+      if(src!==audio.src || audio.error) return reset('Track changed or unavailable.')
       let error=false,limitReached=false
       recorder=await encode(deferred?surface:stream,{ctx,analyser},container.value,
         surface.width,surface.height,fps,session=>{
