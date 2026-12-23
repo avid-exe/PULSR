@@ -20,6 +20,25 @@ const ready=demoSource().then(blob=>{
 })
 audio.loop=true
 audio.volume=.38
+const film=$('#film')
+if(film){
+  const watch=$('.watchFilm'),video=film.querySelector('video')
+  watch.onclick=event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return
+    event.preventDefault()
+    audio.pause()
+    film.showModal()
+    if(!video.src) video.src=watch.href
+    video.play().catch(()=>{}) // Native controls remain available if autoplay is blocked.
+  }
+  film.onclick=event=>{
+    if(event.target===film||event.target.closest('button')) film.close()
+  }
+  film.onclose=()=>{
+    video.pause()
+    video.currentTime=0
+  }
+}
 if(timeline) audio.ontimeupdate=()=>{
   timeline.value=audio.currentTime
   timeline.style.setProperty('--played',100*audio.currentTime/38.4+'%')
@@ -264,7 +283,7 @@ if(footer){
     try {localStorage.setItem(key,enabled?'on':'off')} catch {}
   }
   function tick(press){
-    if(!enabled || !audio.paused || !window.AudioContext) return
+    if(!enabled || !audio.paused || film?.open || !window.AudioContext) return
     if(press){
       ctx??=new AudioContext()
       if(ctx.state==='suspended') ctx.resume().catch(()=>{})

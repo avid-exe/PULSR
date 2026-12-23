@@ -43,7 +43,7 @@ for(const page of ['about.html','developers.html']){
 }
 // Preserve the public URLs used by HTML, workers and the offline cache.
 for(const [directory,files] of Object.entries({
-  public:['app.webmanifest','icon.svg'],
+  public:['app.webmanifest','icon.svg','film-preview.jpg','pulsr-film.mp4'],
   'src/player':['index.html','style.css'],
   'src/live':['watch.html'],
   'src/export':['capture.js'],

@@ -33,13 +33,28 @@
   <article>
     <h1>Your music, <br>in motion.</h1>
     <p>Play a track from your device. PULSR follows twelve bands of sound and takes its colours from the cover.</p>
-    <a class="open" href="/">Open player</a>
+    <div class="heroActions">
+      <a class="open" href="/">Open player</a>
+      <a class="watchFilm" href="/pulsr-film.mp4" aria-haspopup="dialog">
+        <span class="filmPreview">
+          <img src="/film-preview.jpg" width="80" height="45" alt="">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>
+        </span>
+        <span>Watch the film<small>38 seconds</small></span>
+      </a>
+    </div>
     <section>
       <h2>Visual styles</h2>
       <div id="variants" aria-label="Choose a visualizer"></div>
     </section>
   </article>
 </main>
+<dialog id="film" aria-label="PULSR film">
+  <button type="button" aria-label="Close film" autofocus>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"/></svg>
+  </button>
+  <video controls playsinline preload="none" aria-label="PULSR film"></video>
+</dialog>
 <aside class="notes" aria-label="Liner notes">
   <div>
     <h2>Liner notes</h2>
