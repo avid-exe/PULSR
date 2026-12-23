@@ -1,0 +1,63 @@
+name: Mirror widget to GitHub Packages
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+        type: string
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@avid-exe'
+      - run: node -e "if ('v' + require('./package.json').version !== process.env.TAG) process.exit(1)"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Scope the generated widget for GitHub
+        run: |
+          cd package
+          npm pkg set name=@avid-exe/pulsr-visualizer repository=git+https://github.com/avid-exe/PULSR.git
+          cat > README.md <<'EOF'
+          # PULSR for GitHub Packages
+
+          Configure npm to use GitHub Packages for the @avid-exe scope and authenticate with read:packages.
+          Run `npm install @avid-exe/pulsr-visualizer` and use that scoped name in imports, including the /react entry point.
+
+          For public npm installs, use `npm install pulsr-visualizer`.
+          [Integration guide](https://github.com/avid-exe/PULSR#add-pulsr-to-your-site)
+          EOF
+      - name: Publish and verify the scoped widget
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm publish ./package --registry=https://npm.pkg.github.com
+          for attempt in {1..10}; do
+            if [[ "$(npm view "@avid-exe/pulsr-visualizer@${TAG#v}" version --prefer-online)" == "${TAG#v}" ]]; then
+              exit 0
+            fi
+            sleep 6
+          done
+          exit 1
+      - name: Check package visibility and repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api users/avid-exe/packages/npm/pulsr-visualizer --jq '[.visibility, .repository.full_name, .html_url]'
