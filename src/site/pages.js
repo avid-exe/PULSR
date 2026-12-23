@@ -3,6 +3,7 @@ import {editor} from '../ui/editor.js'
 import {createPulsr,palettes} from '/pulsr.js'
 import {demoSource} from '../audio/demo-source.js'
 import {styles} from '../visualizer/scenes.js'
+import {defaults} from '../visualizer/effects.js'
 
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'),button=$('#listen')
@@ -46,34 +47,41 @@ function refresh(){
     ringStyle=variant
   }else ring.tune(sensitivity,effects)
   if(!$('#format')) return
-  const options=JSON.stringify({variant,sensitivity,effects})
   const format=$('#format input:checked').value
-  $('#guide').textContent=format+' example'
-  const code=$('#exampleCode')
+  const indent=format==='React'?'    ':format==='HTML'?'  ':''
+  const custom=Object.entries(effects).filter(([key,value])=>value!==defaults[key])
+  const config={variant,sensitivity}
+  if(custom.length) config.effects=Object.fromEntries(custom)
+  const options=JSON.stringify(config,null,2).replaceAll('\n','\n'+indent)
+  let snippet
   if(format==='React'){
+    $('#filename').textContent='Music.jsx'
     $('#help').textContent='Install the package below and pass your existing analyser.'
-    code.textContent=`import {useEffect, useRef} from 'react'
+    snippet=`import {useEffect, useRef} from 'react'
 import {createPulsr} from 'pulsr-visualizer'
 
 export function Music({analyser}) {
   const canvas = useRef(null)
   useEffect(() => {
-    const ring = createPulsr(canvas.current, {analyser, ...${options}})
+    const options = ${options}
+    const ring = createPulsr(canvas.current, {analyser, ...options})
     return () => ring.destroy()
   }, [analyser])
   return <canvas ref={canvas} aria-label="Music spectrum" style={{width:${size}, height:${size}}} />
 }`
   } else if(format==='Live badge'){
+    $('#filename').textContent='badge.html'
     $('#help').textContent='Call updateSpectrum with twelve levels from your own meter or server.'
-    code.textContent=`<canvas id="badge" style="width:${size}px;height:${size}px"></canvas>
+    snippet=`<canvas id="badge" style="width:${size}px;height:${size}px"></canvas>
 <script type="module">
 ${base}
 const ring = createPulsr(document.querySelector('#badge'), ${options})
 window.updateSpectrum = levels => ring.push(levels)
 </script>`
   } else {
+    $('#filename').textContent='index.html'
     $('#help').textContent='Replace /song.mp3 with a file on your site. No package installation required.'
-    code.textContent=`<canvas id="pulsr" style="width:${size}px;height:${size}px"></canvas>
+    snippet=`<canvas id="pulsr" style="width:${size}px;height:${size}px"></canvas>
 <audio id="song" src="/song.mp3" controls></audio>
 <script type="module">
 ${base}
@@ -84,11 +92,32 @@ audio.addEventListener('play', () => {
   analyser.smoothingTimeConstant = 0
   ctx.createMediaElementSource(audio).connect(analyser).connect(ctx.destination)
   ctx.resume()
-  createPulsr(document.querySelector('#pulsr'), {analyser, ...${options}})
+  const options = ${options}
+  createPulsr(document.querySelector('#pulsr'), {analyser, ...options})
 }, {once: true})
 </script>`
   }
-  $('#copy').textContent='Copy code'
+  renderCode(snippet)
+  $('#copy').textContent='Copy'
+}
+
+// Keep line numbers out of the snippet so native selection and Copy agree.
+function renderCode(source){
+  const tokens=/("[^"]*"|'[^']*')|(<\/?[\w-]+|\b(?:const|new|import|export|function|return|from)\b)|(\b\d+(?:\.\d+)?\b|\btrue\b)|(\w+)(?=\()/g
+  const lines=source.split('\n').map(line=>{
+    const row=document.createElement('span')
+    let start=0
+    for(const match of line.matchAll(tokens)){
+      const token=document.createElement('span')
+      token.className=match[1]?'literal':match[2]?'keyword':match[3]?'number':'call'
+      token.textContent=match[0]
+      row.append(line.slice(start,match.index),token)
+      start=match.index+match[0].length
+    }
+    row.append(line.slice(start))
+    return row
+  })
+  $('#exampleCode').replaceChildren(...lines.flatMap((line,i)=>i?['\n',line]:[line]))
 }
 for(const name of styles) {
   const b=document.createElement('button')
@@ -146,16 +175,32 @@ function bindCopy(button,code){
     timer=setTimeout(()=>label.textContent=initial,1600)
   }
 }
+function revealSelection(...elements){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  for(const element of elements){
+    element.getAnimations().forEach(animation=>animation.cancel())
+    element.animate([
+      {opacity:.25,transform:'translateY(5px)'},
+      {opacity:1,transform:'translateY(0)'}
+    ],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})
+  }
+}
 if($('#copy')){
+  $('#format').onchange=()=>{
+    $('#guide pre').scrollTo(0,0)
+    revealSelection($('#exampleCode'),$('#filename'),$('#help'))
+  }
   bindCopy($('#copy'),$('#exampleCode'))
   bindCopy($('#copyInstall'),$('#command'))
   const managers=document.querySelectorAll('.managers button')
   for(const manager of managers){
     manager.onclick=()=>{
+      if(manager.getAttribute('aria-pressed')==='true') return
       for(const item of managers) item.setAttribute('aria-pressed',String(item===manager))
-      const name=manager.textContent.toLowerCase()
+      const name=manager.dataset.name.toLowerCase()
       $('#command').textContent=name+(name==='npm'?' install':' add')+' pulsr-visualizer'
       $('#copyInstall span').textContent='Copy'
+      revealSelection($('#command'))
     }
   }
   for(const name of styles){
@@ -235,9 +280,9 @@ if(footer){
     tone.start(t)
     tone.stop(t+.055)
   }
-  const interactive='a,button:not(#listen),summary,.choices label'
+  const interactive='a,button:not(#listen),summary,.choices label,#format label'
   document.addEventListener('click',e=>{
-    if(!e.target.matches('.choices input')&&e.target.closest(interactive)) tick(true)
+    if(!e.target.matches('.choices input,#format input')&&e.target.closest(interactive)) tick(true)
   })
   document.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse') return

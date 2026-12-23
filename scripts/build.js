@@ -36,9 +36,10 @@ await build({...options,entryPoints:['src/live/watch.js'],outfile:'dist/src/watc
 await build({...options,entryPoints:['src/site/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
 
 const footer=await readFile('src/site/footer.html','utf8')
+const brands=await readFile('src/site/brands.svg','utf8')
 for(const page of ['about.html','developers.html']){
   const html=await readFile('src/site/'+page,'utf8')
-  await writeFile('dist/'+page,html.replace('<!-- site footer -->',footer))
+  await writeFile('dist/'+page,html.replace('<!-- site footer -->',footer).replace('<!-- brand icons -->',brands))
 }
 // Preserve the public URLs used by HTML, workers and the offline cache.
 for(const [directory,files] of Object.entries({

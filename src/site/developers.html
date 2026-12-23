@@ -6,18 +6,11 @@
 </head>
 <body id="top"><header><a class="brand" href="/about.html"><img src="/icon.svg" width="28" alt="">PULSR</a><a href="/developers.html">Developers</a><a href="/">Player</a>
 </header>
+<!-- brand icons -->
 <main><h1>Build a widget</h1>
 <p>Choose a style, preview it with the demo, then copy the code into your site.</p>
 <section class="builder">
 <article>
-<fieldset class="choices" id="format">
-<legend>Format</legend>
-<div>
-<label><input type="radio" name="format" value="HTML" checked><span>HTML</span></label>
-<label><input type="radio" name="format" value="React"><span>React</span></label>
-<label><input type="radio" name="format" value="Live badge"><span>Live badge</span></label>
-</div>
-</fieldset>
 <label>Width <output id="widthValue" for="width">160 px</output><input type="range" min="48" max="320" step="8" value="160" id="width"></label>
 <label>Sensitivity <output id="levelValue" for="level">1×</output><input id="level" type="range" min=".25" max="2" step=".05" value="1"></label>
 <details><summary>Beat effects</summary><div id="effects"></div><button type="button" id="resetFx">Reset effects</button></details>
@@ -25,17 +18,29 @@
 </article>
 <div class="preview"><canvas aria-label="Your widget"></canvas><div class="style-picker"><div id="variants" role="group" aria-label="Visualizer style"></div><output id="styleName">Orbit</output></div></div>
 </section>
-<div class="exampleTitle"><h2 id="guide"></h2><button class="copy" id="copy">Copy code</button></div>
-<p id="help"></p><pre><code id="exampleCode"></code></pre>
+<section id="guide" aria-label="Code examples">
+  <div class="codeBar">
+    <i aria-hidden="true"></i>
+    <fieldset class="style-picker" id="format" aria-label="Example format">
+      <label data-name="HTML"><input type="radio" name="format" value="HTML" aria-label="HTML" checked><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#html5"/></svg></label>
+      <label data-name="React"><input type="radio" name="format" value="React" aria-label="React"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#react"/></svg></label>
+      <label data-name="Live badge"><input type="radio" name="format" value="Live badge" aria-label="Live badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg></label>
+    </fieldset>
+    <output id="filename"></output>
+    <button id="copy" aria-live="polite">Copy</button>
+  </div>
+  <pre tabindex="0" aria-label="Example code"><code id="exampleCode"></code></pre>
+  <p id="help"></p>
+</section>
 <section id="install" aria-labelledby="installTitle">
   <div class="installBody">
     <h2 id="installTitle">Add PULSR to your site</h2>
     <p>One package for JavaScript and React.<br>Five visualizers, no runtime dependencies.</p>
-    <div class="managers" role="group" aria-label="Package manager">
-      <button aria-pressed="true">npm</button>
-      <button aria-pressed="false">pnpm</button>
-      <button aria-pressed="false">Yarn</button>
-      <button aria-pressed="false">Bun</button>
+    <div class="managers style-picker" role="group" aria-label="Package manager">
+      <button aria-pressed="true" aria-label="npm" data-name="npm"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#npm"/></svg></button>
+      <button aria-pressed="false" aria-label="pnpm" data-name="pnpm"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#pnpm"/></svg></button>
+      <button aria-pressed="false" aria-label="Yarn" data-name="Yarn"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#yarn"/></svg></button>
+      <button aria-pressed="false" aria-label="Bun" data-name="Bun"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#bun"/></svg></button>
     </div>
     <div class="terminal">
       <span>Run in your project</span>
