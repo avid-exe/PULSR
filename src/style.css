@@ -561,3 +561,12 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 .captionInfo{margin:8px 0}
 #captionControls .captionInfo small{margin:0;font-size:11px}
 #outputs :is(#resetCaption,#addLyrics){font-size:12px;padding:6px}
+#wordQuality,#exportTiming{margin:0;color:#bbb;font-size:11px}
+#wordOption{padding:5px 0}
+#studio .rightsNote{font:11px/1.5 system-ui;color:#aaa;margin:10px 0 0}
+.rightsNote a{padding:0;text-decoration:underline;text-underline-offset:2px}
+#rightsCheck{justify-content:start;gap:8px;font:12px/1.45 system-ui;color:#ddd;margin:6px 0}
+#rightsCheck input{flex:none}
+#exportTiming{margin-top:6px}
+:is(#lyricLine,#fullLyric,#lyricLines button[aria-current]) span{color:#bcbcc5}
+:is(#lyricLine,#fullLyric,#lyricLines button[aria-current]) span.singing{color:#78f5e1;text-decoration:underline .06em;text-underline-offset:.14em}

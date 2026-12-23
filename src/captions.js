@@ -1,4 +1,4 @@
-import {currentLine} from './lyrics.js'
+import {currentLine,wordIndex} from './words.js'
 
 // The visualizer clock can stop under reduced motion. Captions always follow media time.
 export function captionTime(a,b,mix){
@@ -48,8 +48,34 @@ export function layoutCaption(c,text,{size,x,y}){
   return {font:c.font,px,rows,step,x:clamp(x,padX,w),y:clamp(y,padY,h),max}
 }
 
+// Clip a second pass of the shaped row to the active word. Keep kerning and
+// handle words broken across rows without remeasuring on every video frame.
+function wordClips(c,layout,cue){
+  const clips=cue.words.map(()=>[])
+  let cursor=0
+  for(const [i,row] of layout.rows.entries()){
+    const offsets=[]
+    for(const char of row.split('')){
+      if(char!==' ') while(/\s/.test(cue.text[cursor]||'')) cursor++
+      offsets.push(cursor)
+      if(char!==' ') cursor++
+    }
+    const width=c.measureText(row).width,scale=Math.min(1,layout.max/width)
+    const rtl=/^[^\p{L}]*[\u0590-\u08ff]/u.test(row)
+    const edge=n=>(c.measureText(row.slice(0,n)).width-width/2)*scale*(rtl?-1:1)+layout.x
+    for(const [j,word] of cue.words.entries()){
+      const start=offsets.findIndex(n=>n>=word.start)
+      if(start<0 || offsets[start]>=word.end) continue
+      const end=offsets.findIndex(n=>n>=word.end)
+      const a=edge(start),b=edge(end<0?row.length:end)
+      clips[j][i]={left:Math.min(a,b),width:Math.abs(b-a)}
+    }
+  }
+  return clips
+}
+
 // Measure only on cue changes. Each recording owns its immutable source and layout.
-export function captionPainter({lines,delay,size,x,y,motion}){
+export function captionPainter({lines,delay,size,x,y,motion,highlight}){
   let last,layout,width,height
   return (c,seconds,sample=false)=>{
     const time=seconds-delay
@@ -64,13 +90,15 @@ export function captionPainter({lines,delay,size,x,y,motion}){
       height=c.canvas.height
       last=cue
       layout=layoutCaption(c,cue.text,{size,x,y})
+      if(highlight && cue.words) layout.clips=wordClips(c,layout,cue)
     }
     const age=Math.max(0,time-cue.time)
     const lift=motion && !fallback ? Math.max(0,1-age/.16)**3 : 0
     c.font=layout.font
     c.textAlign='center'
     c.textBaseline='middle'
-    c.fillStyle='#fff'
+    const current=layout.clips?.[fallback?0:wordIndex(cue,time)]
+    c.fillStyle=layout.clips?'#bcbcc5':'#fff'
     c.strokeStyle='rgba(0,0,0,.4)'
     c.lineJoin='round'
     c.lineWidth=Math.max(1,layout.px*.082)
@@ -83,6 +111,18 @@ export function captionPainter({lines,delay,size,x,y,motion}){
       const baseline=first+i*layout.step
       c.strokeText(text,layout.x,baseline,layout.max)
       c.fillText(text,layout.x,baseline,layout.max)
+      const box=current?.[i]
+      if(box){
+        c.save()
+        c.beginPath()
+        c.rect(box.left,baseline-layout.step/2,box.width,layout.step)
+        c.clip()
+        c.shadowBlur=c.shadowOffsetY=0
+        c.fillStyle='#78f5e1'
+        c.fillText(text,layout.x,baseline,layout.max)
+        c.fillRect(box.left,baseline+layout.px*.49,box.width,layout.px*.06)
+        c.restore()
+      }
     })
     c.restore()
     return fallback
@@ -97,7 +137,8 @@ export function setupCaptions(audio,lyrics,redraw){
   const [size,x,y]=sliders
   const studio=el('studio'),hint=el('captionHint')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let locked=false,paint,last=-Infinity
+  const rights=el('lyricRights')
+  let locked=false,paint,last=-Infinity,source
   function painter(){
     if(!enabled.checked) return
     return captionPainter({...lyrics.snapshot(),size:size.valueAsNumber,x:x.valueAsNumber,
@@ -114,7 +155,14 @@ export function setupCaptions(audio,lyrics,redraw){
     if(paint && !locked) redraw()
   }
   function sync(){
-    const available=!!lyrics.snapshot().lines.length
+    const {lines,highlight}=lyrics.snapshot()
+    const available=!!lines.length
+    if(source!==lines || !enabled.checked) rights.checked=false
+    source=lines
+    rights.disabled=locked
+    el('exportTiming').textContent=highlight && lines.some(row=>row.words)
+      ? lines.some(row=>row.estimated) ? 'Word highlight · Includes estimates' : 'Word highlight · Source timing'
+      : 'Line by line'
     if(!available && !locked) enabled.checked=false
     enabled.disabled=locked || !available
     el('addLyrics').hidden=available || locked
@@ -151,6 +199,12 @@ export function setupCaptions(audio,lyrics,redraw){
   new ResizeObserver(()=>{if(!controls.hidden && !locked) update()}).observe(canvas)
   sync()
   return {
+    authorized(){
+      if(!enabled.checked || rights.checked) return true
+      rights.focus()
+      rights.reportValidity()
+      return false
+    },
     lock(value){locked=value;sync()},
     painter,
     resize(w,h){

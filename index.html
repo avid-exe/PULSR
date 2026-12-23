@@ -110,6 +110,7 @@
       <div id="lyricLines" tabindex="0" role="region" aria-label="Song lyrics"></div>
       <div id="lyricTiming">
         <label>Show on player<input type="checkbox" id="showLyric" checked></label>
+        <label id="wordOption"><span>Highlight words<small id="wordQuality"></small></span><input type="checkbox" id="highlightWords" checked></label>
         <div class="bar">
           <button id="lyricEarlier">Earlier</button>
           <button id="lyricOffset" aria-label="Reset lyric timing">0.0 s</button>
@@ -117,6 +118,7 @@
         </div>
       </div>
     </div>
+    <p class="rightsNote">Use lyrics you have the right to display. <a href="/about.html#rights" target="_blank" rel="noopener">Rights &amp; reporting</a></p>
   </section>
   <section id="outputs">
     <label>Frame<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
@@ -142,7 +144,10 @@
       <label>Text size<input id="captionSize" type="range" min="50" max="200" step="5" value="100"><output for="captionSize"></output></label>
       <label>Horizontal<input id="captionX" type="range" min="0" max="100" value="50"><output for="captionX"></output></label>
       <label>Vertical<input id="captionY" type="range" min="0" max="100" value="89"><output for="captionY"></output></label>
+      <small id="exportTiming"></small>
+      <label id="rightsCheck"><input id="lyricRights" type="checkbox" required>I have the right to include these lyrics in this video.</label>
     </div>
+    <p class="rightsNote">Check your rights to the music, recording and visuals before exporting. <a href="/about.html#rights" target="_blank" rel="noopener">Learn more</a></p>
     <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
     <p><span id="resolution"></span> · Audio included even when muted. Keep the tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small>

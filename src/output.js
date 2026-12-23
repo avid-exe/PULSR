@@ -145,6 +145,7 @@ export function outputs(audio,graph,redraw,lyrics) {
   }
   record.onclick=async()=>{
     if(busy) return
+    if(!recorder && !captions.authorized()) return
     busy=record.disabled=true
     try {
       if(recorder) {

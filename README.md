@@ -29,6 +29,10 @@ Interaction references from Open UI include the [speed picker](https://github.co
 
 ### Lyrics
 
+**Highlight words** is on by default for timed lyrics. It applies to Studio, the player, fullscreen and exported captions. Turn it off for line-by-line display. PULSR uses word timestamps from LRCLIB or enhanced LRC files such as `[00:02.00]<00:02.00>North <00:02.70>East`. For lines without word timestamps, it estimates word starts from the line duration and word lengths. The estimate can drift from the vocal. Plain text has no timing.
+
+Use only material you have the right to display or export. A lookup does not grant a license. Lyric exports require confirmation for the selected lyrics. Review [rights and reporting](https://pulsr-visualizer.vercel.app/about.html#rights) before sharing videos.
+
 Open **Studio → Lyrics** and check the title and artist. **Find lyrics** sends those fields to [LRCLIB](https://lrclib.net/docs) only when you request it. Your audio stays local. PULSR checks duration on your device. It opens a timed match when title and artist agree and the length is within two seconds. Otherwise choose a version. Text-only results are readable in Studio without highlighting.
 
 Tap a timed line to seek. **Earlier** and **Later** adjust the timing by 0.1 seconds. Tap the timing value to reset. **Show on player** displays the current line below the title and in fullscreen. **Open .lrc** loads a local timestamped file offline. Lyrics stay in the current session and are excluded from preset links and live sharing.

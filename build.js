@@ -8,6 +8,8 @@ await build({...options,entryPoints:['lib/metadata.js'],outfile:'src/metadata.js
 await build({...options,entryPoints:['src/embed.js'],outfile:'dist/pulsr.js'})
 await build({...options,entryPoints:['src/demo-worker.js'],outfile:'dist/src/demo-worker.js'})
 await build({...options,entryPoints:['src/encode.js'],outfile:'dist/src/encode.js'})
+await build({...options,entryPoints:['src/lyricsfile.js'],outfile:'dist/src/lyricsfile.js',
+  banner:{js:'/*! '+await readFile('node_modules/yaml/LICENSE','utf8')+' */'}})
 const modules={}
 for(const [name,path] of [['encode','dist/src/encode.js'],['metadata','src/metadata.js']]){
   const hash=createHash('sha256').update(await readFile(path)).digest('hex').slice(0,16)
@@ -16,6 +18,7 @@ for(const [name,path] of [['encode','dist/src/encode.js'],['metadata','src/metad
 await build({...options,entryPoints:['src/app.js'],outfile:'dist/src/app.js',plugins:[{
   name:'version-local-modules',
   setup(build){
+    build.onResolve({filter:/^\.\/lyricsfile\.js$/},()=>({path:'/src/lyricsfile.js',external:true}))
     build.onResolve({filter:/^\.\/(encode|metadata)\.js$/},args=>({path:modules[args.path],external:true}))
   }
 }]})

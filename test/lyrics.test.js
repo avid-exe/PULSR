@@ -48,3 +48,14 @@ test('lookups encode only title and artist, omit cookies and allow cancellation'
   })
   assert.deepEqual(await searchLyrics('A & B','C+D',signal),[])
 })
+
+test('lookup respects LRCLIB retry delays and identifies the application',async t=>{
+  const request=t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.match(options.headers['Lrclib-Client'],/^PULSR v/)
+    assert.equal(options.cache,'no-store')
+    return new Response(null,{status:429,headers:{'Retry-After':'60'}})
+  })
+  await assert.rejects(searchLyrics('Title','Artist'),/unavailable/)
+  await assert.rejects(searchLyrics('Title','Artist'),/cooldown/)
+  assert.equal(request.mock.callCount(),1)
+})
