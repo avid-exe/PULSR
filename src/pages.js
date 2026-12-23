@@ -27,6 +27,7 @@ if(timeline) audio.ontimeupdate=()=>{
 let ctx,analyser,ring,ringSource,ringStyle,variant='Orbit'
 const base="import {createPulsr} from 'https://pulsr-visualizer.vercel.app/pulsr.js'"
 function refresh(){
+  canvas.dataset.style=variant
   const size=Number($('#width')?.value || 160)
   const sensitivity=Number($('#level')?.value || 1)
   if($('#width')){
@@ -113,8 +114,8 @@ for(const name of styles) {
   $('#variants').append(b)
 }
 button.onclick=async()=>{
-  if(!ctx){
-    ctx=new AudioContext()
+  if(!analyser){
+    ctx??=new AudioContext()
     analyser=ctx.createAnalyser()
     analyser.smoothingTimeConstant=0
     ctx.createMediaElementSource(audio).connect(analyser).connect(ctx.destination)
@@ -159,6 +160,71 @@ revealNote()
 
 const footer=$('.siteFooter')
 if(footer){
+  const logo=$('.pixelLogo')
+  const letters=[
+    ['11110','10001','11110','10000','10000'],
+    ['10001','10001','10001','10001','01110'],
+    ['10000','10000','10000','10000','11111'],
+    ['01111','10000','01110','00001','11110'],
+    ['11110','10001','11110','10010','10001']
+  ]
+  letters.forEach((rows,i)=>rows.forEach((row,y)=>{
+    for(let x=0;x<row.length;x++){
+      if(row[x]==='0') continue
+      const pixel=document.createElementNS(logo.namespaceURI,'rect')
+      pixel.setAttribute('x',i*6+x)
+      pixel.setAttribute('y',y)
+      pixel.setAttribute('width',1)
+      pixel.setAttribute('height',1)
+      logo.append(pixel)
+    }
+  }))
+
+  // Route interface ticks straight to the output so they never drive the meter.
+  const sound=$('#sounds'),key='pulsr.sounds'
+  let enabled=true,lastTick=-Infinity
+  function updateSound(){
+    sound.setAttribute('aria-checked',String(enabled))
+    sound.title=enabled?'Mute interface sounds':'Enable interface sounds'
+  }
+  function readSound(){
+    try {enabled=localStorage.getItem(key)!=='off'} catch {}
+    updateSound()
+  }
+  readSound()
+  addEventListener('storage',e=>{if(e.key===key) readSound()})
+  addEventListener('pageshow',e=>{if(e.persisted) readSound()})
+  sound.onclick=()=>{
+    enabled=!enabled
+    updateSound()
+    try {localStorage.setItem(key,enabled?'on':'off')} catch {}
+  }
+  function tick(press){
+    if(!enabled || !audio.paused || !window.AudioContext) return
+    if(press){
+      ctx??=new AudioContext()
+      if(ctx.state==='suspended') ctx.resume().catch(()=>{})
+    }else if(ctx?.state!=='running'||performance.now()-lastTick<85) return
+    lastTick=performance.now()
+    const t=ctx.currentTime, tone=ctx.createOscillator(), envelope=ctx.createGain()
+    tone.frequency.setValueAtTime(press?1080:880,t)
+    tone.frequency.exponentialRampToValueAtTime(press?420:610,t+.035)
+    envelope.gain.setValueAtTime(0,t)
+    envelope.gain.linearRampToValueAtTime(press ? .045 : .022,t+.002)
+    envelope.gain.exponentialRampToValueAtTime(.0001,t+.05)
+    tone.connect(envelope).connect(ctx.destination)
+    tone.start(t)
+    tone.stop(t+.055)
+  }
+  const interactive='a,button:not(#listen),summary,.choices label'
+  document.addEventListener('click',e=>{
+    if(!e.target.matches('.choices input')&&e.target.closest(interactive)) tick(true)
+  })
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse') return
+    const target=e.target.closest(interactive+',.pixelLogo rect')
+    if(target&&!target.contains(e.relatedTarget)) tick(false)
+  })
   if('IntersectionObserver' in window){
     const reveal=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting) return

@@ -35,7 +35,7 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
 }
 .siteFooter::before{
   content:'';position:absolute;z-index:-1;inset:0 -4% -2%;pointer-events:none;
-  background:radial-gradient(ellipse 73% 115% at 50% 0%,
+  background:radial-gradient(ellipse 79% 115% at 50% 0%,
     var(--page-bg) 62%,#151515 71%,#272727 78%,#656565 84%,#bcbcbc 90%,#f5f5f5 97%,#fff);
   mask-image:linear-gradient(transparent 5%,black 38%);
   transform:translate(var(--drift,0),var(--lift,0))
@@ -76,8 +76,21 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
   display:grid;place-items:center;width:36px;height:36px;flex:none;padding:0;
   border:1px solid #ffffff30;border-radius:50%;color:inherit;background:transparent
 }
-.theme svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-:root:not(.light) .theme svg>path,.light .theme g{display:none}
+.theme svg,.preferences svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.preferences,.preferences div,.preferences button{display:flex;align-items:center;justify-content:center}
+.preferences{margin-top:24px;gap:8px;justify-content:flex-start;color:#aaa}
+.preferences div,.preferences #sounds{border:1px solid var(--line,#ffffff26);border-radius:24px;padding:2px}
+.preferences button{border:none;background:transparent;color:inherit;width:32px;height:30px;padding:0;border-radius:20px}
+.preferences #sounds{width:36px;height:36px}
+.preferences svg{width:16px}
+.preferences button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--halo);color:var(--ink,white)}
+.preferences [aria-checked=true] .off,.preferences [aria-checked=false] .on{display:none}
+.light .preferences{color:#555}
+.pixelLogo{display:block;width:100%;margin-top:clamp(42px,5vw,72px);color:var(--ink,white);fill:currentColor;shape-rendering:crispEdges}
+.pixelLogo rect{opacity:.065}
+@media(hover:hover){
+  .pixelLogo rect:hover{opacity:.8;transition-duration:60ms}
+}
 .open,.copy,#resetFx{
   display:inline-flex;align-items:center;justify-content:center;width:fit-content;min-width:137px;min-height:46px;
   padding:0 14px;border-radius:4px;font:600 15px/20px system-ui;letter-spacing:-.025em;
@@ -87,8 +100,14 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
   box-shadow:inset 0 1px #ffffff24,inset 0 -1px #0002,0 2px 4px #0002,0 6px 18px var(--shadow)
 }
 .open,.open:hover{
-  color:#111;--surface:linear-gradient(#fff,#dfdfdf);--shine:#fff;--edge:white;--bottom:#bbb
+  position:relative;overflow:hidden;color:#111;--surface:linear-gradient(#fff,#dfdfdf);--shine:#fff;--edge:white;--bottom:#bbb
 }
+.open::after{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(90deg,transparent 0 3px,#0001 4px,#fff4 5px,transparent 9px);
+  mask-image:linear-gradient(black,transparent 48%,black)
+}
+.open:is(:hover,:focus-visible)::after{opacity:1;background-position:18px 0}
 :is(.open,.copy,#resetFx):is(:hover,:focus-visible){
   background-position:0 0,0 0;
   box-shadow:inset 0 1px #ffffff50,inset 0 -1px #0002,0 0 0 3px var(--halo),0 7px 22px var(--shadow)
@@ -110,7 +129,6 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
 .light .footerBase a:is(:hover,:focus-visible){background:var(--halo)}
 .light .open{color:white;--surface:linear-gradient(#383838,#111);--shine:#fff2;--edge:#363636;--bottom:#080808}
 .light :is(.copy,#resetFx){color:#111;--surface:linear-gradient(white,#eee);--shine:white;--edge:#d4d4d4;--bottom:#bbb}
-.light .print{--muted:#bbb}
 .light #listen{background:#171717;color:white}
 .light #timeline::-webkit-slider-runnable-track{background:linear-gradient(to right,#222 var(--played,0%),#ccc 0)}
 .light #timeline::-webkit-slider-thumb{background:#222}
@@ -129,8 +147,8 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
 }
 .light .preview #variants button:focus-visible{outline-offset:0}
 /* Keep the widget transparent and deepen fine strokes against white. */
-.light .preview:has([aria-pressed=true]:not([data-name=Orbit])) canvas{filter:brightness(.62) saturate(1.5)}
-.light .preview:has([data-name=Particles][aria-pressed=true]) canvas{filter:brightness(.62) saturate(1.5) drop-shadow(0 0 #32236e)}
+.light canvas:is([data-style=Waveform],[data-style=Spectrum]){filter:brightness(.62) saturate(1.5)}
+.light canvas[data-style=Particles]{filter:brightness(.62) saturate(1.5) drop-shadow(0 0 #32236e)}
 .light pre{background:#eee;color:#222}
 @media(max-width:480px){
   body>header,header .brand{gap:8px}
@@ -140,6 +158,8 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
   .exampleTitle{flex-wrap:wrap}
 }
 @media(max-width:980px){
+  .footerIntro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  .preferences{margin-top:0}
   .footerTop{grid-template-columns:1fr}
   .footerInner{padding-bottom:190px}
   .siteFooter::before{background-size:135% 100%;background-position:center}
@@ -158,6 +178,8 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
   }
 }
 @media(prefers-reduced-motion:no-preference){
+  .pixelLogo rect{transition:opacity .9s cubic-bezier(.2,.7,.2,1)}
+  .open::after{transition:opacity .2s,background-position .65s ease-out}
   html{scroll-behavior:smooth}
   body>header a::after{transition:scale .2s}
   .siteFooter::before{transition:transform .65s cubic-bezier(.22,.65,.32,1)}
