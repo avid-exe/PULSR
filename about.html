@@ -8,15 +8,16 @@
 <meta name="description" content="Play Night Signal, switch between five real-time visualizers or open a track from your device.">
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/src/sleeve.css">
+<link rel="stylesheet" href="/src/footer.css">
 </head>
-<body>
+<body id="top">
 <header>
   <a href="/about.html" class="brand"><img src="/icon.svg" width="26" alt="">PULSR</a>
   <a href="/developers.html">Developers</a>
   <a href="https://github.com/avid-exe/PULSR">GitHub</a>
 </header>
 <main>
-  <div class="record">
+  <div class="record" id="demo">
     <div class="print">
       <div class="stamp"><span>David &nbsp; / &nbsp; 01</span></div>
       <canvas aria-label="Live music visualizer"></canvas>
@@ -39,20 +40,26 @@
     </section>
   </article>
 </main>
-<article id="rights">
-  <h2>Music, lyrics and video rights</h2>
+<aside class="notes" aria-label="Liner notes">
+  <div>
+    <h2>Liner notes</h2>
+    <p>Open <strong>Studio</strong> in the player to record a clip, share a silent live link or add a transparent overlay to OBS. Install the player to listen offline.</p>
+    <a href="/developers.html">Put PULSR on your site &#8599;</a>
+  </div>
+  <div class="questions">
+  <details id="rights"><summary>Music, lyrics and video rights</summary>
   <p>Custom fonts stay in this tab. Check that your font license covers your intended video use. <a href="/font-licenses.txt">Bundled font licenses</a></p>
   <p>Use material you created, have permission to use, or can otherwise use lawfully. Check the rights to each song, its lyrics, the specific recording, cover art and any background media. Permission to listen to a song may not cover displaying lyrics, combining it with video, publishing or monetizing an export.</p>
   <p>PULSR grants no rights to third-party material. Credit and the export checkbox do not grant permission. If you are unsure, get clearance from the relevant rights holders before using the material.</p>
-  <h2>Where lyrics come from</h2>
+  </details>
+  <details id="privacy"><summary>Where lyrics come from</summary>
   <p>Find lyrics sends the title and optional artist to <a href="https://lrclib.net/docs">LRCLIB</a>, which receives your network address. Local LRC files, audio and exported videos stay on your device. Lyrics are excluded from live links and presets. Clear removes the current selection. Closing the tab ends the session.</p>
-  <h2>Report a rights concern</h2>
+  </details>
+  <details id="report"><summary>Report a rights concern</summary>
   <p>For a problem with PULSR, <a href="https://github.com/avid-exe/PULSR/issues/new">open a public issue</a> with the work’s title, artist, source link or record ID, where it appeared and what needs review. Do not post private details, full lyrics or audio. For corrections or removal at the source, contact <a href="https://lrclib.net/">LRCLIB</a> directly. For a published video, contact the publisher or hosting platform.</p>
-</article>
-<footer>
-  <h2>Liner notes</h2>
-  <div><p>Open <strong>Studio</strong> in the player to record a clip, share a silent live link or add a transparent overlay to OBS. Install the player to listen offline.</p>
-  <a href="/developers.html">Put PULSR on your site</a></div>
-</footer>
+  </details>
+  </div>
+</aside>
+<!-- site footer -->
 <script type="module" src="/src/pages.js"></script>
 </body></html>

@@ -32,7 +32,12 @@ await build({...options,entryPoints:['src/app.js'],outfile:'dist/src/app.js',plu
 }]})
 await build({...options,entryPoints:['src/watch.js'],outfile:'dist/src/watch.js'})
 await build({...options,entryPoints:['src/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
-for(const path of ['src/capture.js','src/controls.css','about.html','developers.html','src/pages.css','src/sleeve.css','app.webmanifest','watch.html','index.html','icon.svg','src/style.css','src/metadata.js']) {
+const footer=await readFile('src/footer.html','utf8')
+for(const page of ['about.html','developers.html']){
+  const html=await readFile(page,'utf8')
+  await writeFile('dist/'+page,html.replace('<!-- site footer -->',footer))
+}
+for(const path of ['src/capture.js','src/controls.css','src/footer.css','src/pages.css','src/sleeve.css','app.webmanifest','watch.html','index.html','icon.svg','src/style.css','src/metadata.js']) {
   await copyFile(path,'dist/'+path)
 }
 

@@ -142,3 +142,46 @@ if($('#copy')){
   document.querySelectorAll('input,select').forEach(el=>{if(!el.closest('#effects')) el.oninput=refresh})
 }
 refresh()
+
+// Keep links from the export panel and footer useful even with the notes folded.
+function revealNote(){
+  const note=document.getElementById(location.hash.slice(1))
+  if(!note?.matches('.questions details')) return
+  note.open=true
+  note.scrollIntoView({block:'start'})
+}
+window.addEventListener('hashchange',revealNote)
+document.querySelector('.siteFooter')?.addEventListener('click',event=>{
+  const link=event.target.closest('a')
+  if(link?.hash && link.href===location.href) revealNote()
+})
+revealNote()
+
+const footer=$('.siteFooter')
+if(footer){
+  if('IntersectionObserver' in window){
+    const reveal=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting) return
+      footer.classList.add('arrived')
+      reveal.disconnect()
+    })
+    reveal.observe(footer)
+  }
+  const motion=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+  let frame
+  footer.onpointermove=e=>{
+    if(!motion.matches || frame) return
+    frame=requestAnimationFrame(()=>{
+      frame=0
+      const rect=footer.getBoundingClientRect()
+      footer.style.setProperty('--drift',((e.clientX-rect.left)/rect.width-.5)*5+'%')
+      footer.style.setProperty('--lift',-Math.max(0,(e.clientY-rect.top)/rect.height)*1.6+'%')
+    })
+  }
+  footer.onpointerleave=()=>{
+    cancelAnimationFrame(frame)
+    frame=0
+    footer.style.removeProperty('--drift')
+    footer.style.removeProperty('--lift')
+  }
+}

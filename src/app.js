@@ -652,3 +652,6 @@ seek.onpointerleave=seek.onpointercancel=()=>seekTip.hidden=true
 seek.onpointerup=e=>{if(e.pointerType==='touch') seekTip.hidden=true}
 
 setupControls()
+const landingTool=params.get('studio')
+if(['options','art','lyrics','outputs','broadcast'].includes(landingTool))
+  document.querySelector('#tools [data-tool="'+landingTool+'"]').click()
