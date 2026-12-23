@@ -324,14 +324,14 @@ function prepareAudio() {
   return {ctx,analyser}
 }
 async function start() {
+  const id=revision
   try {
     prepareAudio()
-    const id=revision
     await Promise.all([ctx.resume(),url?audio.play():demoSource().then(()=>{
       if(id===revision) return audio.play()
     })])
   } catch(e) {
-    if(e.name!=='AbortError') message.textContent='Could not play this track. Try another audio file.'
+    if(id===revision && e.name!=='AbortError') message.textContent='Could not play this track. Try another audio file.'
   }
 }
 async function readCover(file,id) {
@@ -387,6 +387,7 @@ function load(file) {
       if(id===revision) audio.src=url=URL.createObjectURL(blob)
     })
   }
+  seek.max=100
   seek.value=0
   updateRail(seek)
   $('#now').textContent=$('#end').textContent='0:00'
@@ -414,14 +415,15 @@ function sync() {
   if(!CSS.supports('d','path("M0 0Z")')){
     play.querySelector('path').setAttribute('d',paused?'M6 4L19 12L6 20Z':'M6 5h4v14H6zM14 5h4v14h-4z')
   }
-  message.textContent=paused ? 'Press play or drop an audio file' : 'Playing locally · 12 frequency bands'
+  message.textContent=audio.error?'Could not play this track. Try another audio file.'
+    :paused?'Press play or drop an audio file':'Playing locally · 12 frequency bands'
   cancelAnimationFrame(frame)
   if(!paused) frame=requestAnimationFrame(animate)
 }
 function time(seconds) {
   return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
 }
-audio.onplay=audio.onpause=sync
+audio.onplay=audio.onpause=audio.onerror=sync
 audio.ondurationchange=()=>{
   if(!Number.isFinite(audio.duration)) return
   seek.max=audio.duration
@@ -494,10 +496,11 @@ help.onclick=e=>{
   if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) helpPanel.close()
 }
 document.onkeydown=e=>{
-  if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
+  if(e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
   if($('#queue').open || speedPanel.open || help.open) return
   if(e.key==='?' && !e.target.matches('input[type=text],textarea') && !immersive()) return showHelp()
   if(studio.open && e.code==='Escape') return closeStudio()
+  if(e.target.matches('input[type=text],input[readonly],textarea') || e.target.isContentEditable) return
   if(e.target.closest('#studio') && e.code!=='KeyF') return
   if(e.code==='KeyM') $('#mute').click()
   if(e.code.startsWith('Arrow') && !e.target.matches('input,select')) {
@@ -511,7 +514,7 @@ document.onkeydown=e=>{
   }
   if(e.code==='Escape' && immersive()) leave()
   if(e.code==='KeyF') immersive() ? leave() : expand()
-  if(e.code==='Space' && !e.repeat && !e.target.matches('button,input')) {
+  if(e.code==='Space' && !e.target.closest('button,input,a,summary')) {
     e.preventDefault()
     play.click()
   }
@@ -613,9 +616,11 @@ for(const select of document.querySelectorAll('dialog select')) {
 
 // Keep the timestamp inside the screen even at the very ends of the rail.
 const seekTip=$('#seekTip')
+seek.addEventListener('blur',()=>seekTip.hidden=true)
 function previewPosition(event){
   const r=seek.getBoundingClientRect()
   const x=Math.max(0,Math.min(r.width,event.clientX-r.left))
+  if(!r.width || seek.disabled) return
   seekTip.hidden=false
   seekTip.textContent=time(x/r.width*Number(seek.max))
   seekTip.style.left=x+'px'

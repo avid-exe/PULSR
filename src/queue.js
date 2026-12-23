@@ -86,15 +86,19 @@ export function setupQueue(load,notify) {
     if(file.size>1048576) {status.textContent='Choose a playlist under 1 MB.';return}
     try {
       const names=(await file.text()).split(/\r?\n/).filter(s=>s && !s.startsWith('#')).map(s=>s.split(/[\\/]/).pop())
-      const byName=new Map(entries.map(song=>[song.name,song]))
-      const matched=names.map(n=>byName.get(n)).filter(Boolean)
+      const byName=new Map()
+      for(const song of entries){
+        if(!byName.has(song.name)) byName.set(song.name,[])
+        byName.get(song.name).push(song)
+      }
+      const matched=names.map(n=>byName.get(n)?.shift()).filter(Boolean)
       if(!matched.length){status.textContent='No matches. Add the audio files first.';return}
-      const ordered=[...new Set(matched)]
-      const extras=entries.filter(song=>!ordered.includes(song))
+      const ordered=new Set(matched)
+      const extras=entries.filter(song=>!ordered.has(song))
       originalOrder=null
       entries.splice(0,entries.length,...ordered,...extras)
       render()
-      status.textContent=ordered.length+' songs ordered. '+(names.length-matched.length)+' missing. Other tracks stay at the end.'
+      status.textContent=ordered.size+(ordered.size===1?' song':' songs')+' ordered. '+(names.length-matched.length)+' missing. Other tracks stay at the end.'
     } catch {status.textContent='Could not read this playlist.'}
   }
   function select(file) {
@@ -103,6 +107,7 @@ export function setupQueue(load,notify) {
     render()
   }
   function move(index,delta) {
+    if(!delta) return
     originalOrder=null
     entries.splice(index+delta,0,entries.splice(index,1)[0])
     render()
@@ -134,7 +139,7 @@ export function setupQueue(load,notify) {
         row.classList.add('dragging')
         let target=i
         drag.onpointermove=event=>{
-          if(!row.isConnected) return
+          if(event.pointerId!==e.pointerId || !row.isConnected) return
           const bounds=scroller.getBoundingClientRect()
           if(event.clientY>bounds.bottom-35) scroller.scrollTop+=12
           if(event.clientY<bounds.top+60) scroller.scrollTop-=12
@@ -145,8 +150,15 @@ export function setupQueue(load,notify) {
             if(j!==i) el.style.translate='0 '+(i<j && j<=target?-box.height:j<i && j>=target?box.height:0)+'px'
           })
         }
-        drag.onpointerup=()=>{if(entries[i]===file) move(i,target-i)}
-        drag.onpointercancel=()=>render()
+        drag.onpointerup=event=>{
+          if(event.pointerId!==e.pointerId || entries[i]!==file) return
+          if(target!==i) move(i,target-i)
+        }
+        drag.onlostpointercapture=()=>{
+          row.classList.remove('dragging')
+          if(row.isConnected) for(const el of row.parentElement.children) el.style.translate=''
+          drag.onpointermove=drag.onpointerup=null
+        }
       }
       drag.onkeydown=e=>{
         if(!['ArrowUp','ArrowDown'].includes(e.key)) return
@@ -251,12 +263,16 @@ export function setupQueue(load,notify) {
     if(e.target.files.length) accept(e.target.files,appending)
     e.target.value=''
   }
-  document.ondragover=e=>{e.preventDefault();document.body.classList.add('drag')}
+  document.ondragover=e=>{
+    if(!e.dataTransfer.types.includes('Files')) return
+    e.preventDefault()
+    document.body.classList.add('drag')
+  }
   document.ondragleave=()=>document.body.classList.remove('drag')
   document.ondrop=e=>{
     e.preventDefault()
     document.body.classList.remove('drag')
-    accept(e.dataTransfer.files,$('#queueBody').getClientRects().length>0)
+    if(e.dataTransfer.files.length) accept(e.dataTransfer.files,$('#queueBody').getClientRects().length>0)
   }
   $('#repeat').onclick=()=>{repeat=(repeat+1)%3;render()}
   $('#shuffle').onclick=()=>{
