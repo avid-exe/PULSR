@@ -437,10 +437,10 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 @media(max-width:900px) and (min-height:560px){
   body #studio[open][data-tool=outputs]{height:min(48dvh,414px);max-height:48dvh}
 }
-:is(#options,#gridControls)>label:has(output){display:grid;grid-template-columns:1fr 40% 46px;gap:8px}
-:is(#options,#gridControls)>label input[type=range]{width:100%}
-:is(#options,#gridControls,#effects) output{font:12px system-ui;font-variant-numeric:tabular-nums;color:#ddd;text-align:right}
-#gridControls .bar{margin:4px 0 12px}
+:is(#options,.patternControls)>label:has(output){display:grid;grid-template-columns:1fr 40% 46px;gap:8px}
+:is(#options,.patternControls)>label input[type=range]{width:100%}
+:is(#options,.patternControls,#effects) output{font:12px system-ui;font-variant-numeric:tabular-nums;color:#ddd;text-align:right}
+.patternControls .bar{margin:4px 0 12px}
 :is(#studio,#queue){backdrop-filter:blur(16px) brightness(.67);border-color:#ffffff28}
 :is(#studio,#queue) .bar button:not(.dismiss){min-height:var(--action-height);border-radius:8px;font-size:12px}
 #tools button[aria-expanded=true],#tools button:hover{color:var(--accent)}

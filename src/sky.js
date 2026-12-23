@@ -1,3 +1,5 @@
+import {createPatterns} from './patterns.js'
+
 // One path for the lattice. Only a sparse, stable subset of intersections glints.
 function grid(c,w,h,centerY,colors,levels,sensitivity,push,travel,scale,opacity){
   const gap=Math.max(1,Math.round(Math.max(32,Math.min(w,h)/14)*scale))
@@ -40,7 +42,9 @@ function grid(c,w,h,centerY,colors,levels,sensitivity,push,travel,scale,opacity)
 
 // Keep transient accents separate from sustained notes.
 export function createSky() {
-  let bass=0, kick=0, travel=0, previous=0
+  const patterns=createPatterns()
+  const silence=new Float32Array(12)
+  let bass=0, kick=0, travel=0, previous=0, phase=0
   const stars=Array.from({length:560},(_,i)=>({
     x:(i*.754877666)%1-.5,
     y:(i*.569840296)%1-.5,
@@ -48,16 +52,21 @@ export function createSky() {
     band:7+i%5
   }))
 
-  return function sky(c,levels,colors,sensitivity,dt,centerY,keep=false,mode='stars',scale=1,opacity=.12) {
+  return function sky(c,levels,colors,sensitivity,dt,centerY,keep=false,settings,motion=true,recordedPhase) {
     const w=c.canvas.width, h=c.canvas.height
     if(!w || !h) return
     if(!keep) c.clearRect(0,0,w,h)
     c.save()
     c.translate(w/2,centerY)
-    if(mode==='static'){
-      grid(c,w,h,centerY,colors,levels,0,0,0,scale,opacity)
+    const pattern=settings && patterns[settings.name]
+    if(!motion){
+      if(pattern && settings.opacity){
+        c.translate(0,h/2-centerY)
+        pattern(c,w,h,colors,silence,0,0,0,settings)
+      }
+      else if(settings?.name==='Grid') grid(c,w,h,centerY,colors,levels,0,0,0,settings.size,settings.opacity)
       c.restore()
-      return
+      return 0
     }
     const low=(levels[0]+levels[1]+levels[2])/3
     const attack=Math.max(0,low-previous-.055)
@@ -86,10 +95,15 @@ export function createSky() {
     mist(w*.22,-drift,w*radius,h*.45,colors[2],.02+.075*push)
     mist(0,0,w*.48,h*.58,colors[1],.035+.08*mid)
 
-    if(mode==='grid'){
-      grid(c,w,h,centerY,colors,levels,sensitivity,push,travel,scale,opacity)
+    if(settings){
+      if(pattern){
+        // Integrate speed so dragging the slider never jumps through the animation.
+        phase=recordedPhase ?? phase+dt*mid*.75*(settings.speed ?? 1)
+        c.translate(0,h/2-centerY)
+        if(settings.opacity) pattern(c,w,h,colors,levels,sensitivity,push,phase,settings)
+      } else grid(c,w,h,centerY,colors,levels,sensitivity,push,travel,settings.size,settings.opacity)
       c.restore()
-      return
+      return phase
     }
     const count=Math.min(stars.length,Math.ceil(w*h/3000))
     for(let i=0;i<count;i++) {

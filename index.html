@@ -132,12 +132,8 @@
     <input id="presetLink" readonly hidden aria-label="Preset link">
   </section>
   <section id="art">
-    <label>Background<select id="backdrop"><option>Stars</option><option>Grid</option><option>Blurred cover</option><option>Custom image</option><option>Custom video</option></select></label>
-    <div id="gridControls" hidden>
-      <label>Square size<input id="gridSize" type="range" min="40" max="240" step="5" value="100"><output for="gridSize"></output></label>
-      <label>Line opacity<input id="gridOpacity" type="range" min="0" max="100" step="1" value="12"><output for="gridOpacity"></output></label>
-      <div class="bar"><button id="resetGrid" type="button">Reset grid</button></div>
-    </div>
+    <label>Background<select id="backdrop"><option>Stars</option><option>Grid</option><option>Liquid silk</option><option>Topography</option><option>Dot matrix</option><option>Blurred cover</option><option>Custom image</option><option>Custom video</option></select></label>
+    <div id="patternControls"></div>
     <label id="pickImage" hidden>Local file<input type="file" id="image" accept="image/*"></label>
     <label>Find missing covers<input id="lookup" type="checkbox"></label>
     <p>When enabled, MusicBrainz receives the artist and track title. Cover Art Archive supplies available artwork.</p>

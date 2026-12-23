@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createSky} from '../src/sky.js'
+import {patternSettings,backgrounds} from '../src/backgrounds.js'
+import {createPatterns} from '../src/patterns.js'
 
 function frame(mode,energy,scale,opacity){
   const lines=[],lights=[],starts=[]
@@ -11,7 +13,8 @@ function frame(mode,energy,scale,opacity){
     beginPath:noop,moveTo(x,y){starts.push([x,y])},lineTo:noop,
     stroke(){lines.push(this.globalAlpha)},
     fillRect(x,y,w,h){lights.push([x,y,w,h,this.globalAlpha])}}
-  createSky()(c,new Float32Array(12).fill(energy),['#88ffff','#6655ff','#ff88ff'],1,1/60,180,false,mode,scale,opacity)
+  const settings=mode ? {name:'Grid',size:scale??1,opacity:opacity??.12} : undefined
+  createSky()(c,new Float32Array(12).fill(energy),['#88ffff','#6655ff','#ff88ff'],1,1/60,180,false,settings,mode!=='static')
   return {lines,lights,starts}
 }
 
@@ -44,3 +47,56 @@ test('reduced motion keeps the grid visible and still',()=>{
   assert.equal(idle.lines.length,1)
   assert.deepEqual(frame('static',1),idle)
 })
+
+const colors=['#88ffff','#6655ff','#ff88ff']
+function recorder(){
+  const marks=[]
+  const noop=()=>{}
+  const gradient=()=>({addColorStop:noop})
+  const c={canvas:{width:360,height:720},save:noop,restore:noop,translate:noop,scale:noop,
+    clearRect:noop,fillRect:noop,createLinearGradient:gradient,createRadialGradient:gradient,
+    beginPath:noop,closePath:noop,moveTo:noop}
+  for(const name of ['bezierCurveTo','arc','lineTo','fill','stroke']){
+    c[name]=(...args)=>marks.push([name,c.globalAlpha,...args])
+  }
+  return {c,marks}
+}
+
+for(const name of Object.keys(createPatterns())){
+  test(name+' reacts to audio and respects opacity, reduced motion and recorded timing',()=>{
+    const settings=patternSettings(name)
+    function draw(energy,motion=true,opacity=settings.opacity){
+      const {c,marks}=recorder()
+      const phase=createSky()(c,new Float32Array(12).fill(energy),colors,1,.05,240,false,
+        {...settings,opacity},motion,.58)
+      assert.equal(phase,motion ? .58 : 0)
+      return marks
+    }
+    const live=draw(1)
+    assert.ok(live.length>0)
+    assert.notDeepEqual(live,draw(0))
+    assert.deepEqual(draw(0,false),draw(1,false))
+    assert.deepEqual(draw(1,true,0),[])
+    for(const [,alpha,...values] of live){
+      assert.ok(alpha>=0 && alpha<=1)
+      assert.ok(values.every(Number.isFinite))
+    }
+  })
+  test(name+' controls change their own pattern at both ends of the range',()=>{
+    const sky=createSky()
+    function sample(id,value){
+      const {c,marks}=recorder()
+      const settings=patternSettings(name,key=>key===id ? value : undefined)
+      const phase=sky(c,new Float32Array(12).fill(.8),colors,1,.05,250,false,settings)
+      return {marks,phase}
+    }
+    for(const [id,,min,max,,,key] of backgrounds[name]){
+      const a=sample(id,min),b=sample(id,max)
+      if(key==='speed') assert.ok(b.phase>a.phase)
+      else if(key==='spacing') assert.ok(a.marks.length>b.marks.length)
+      else if(key==='folds') assert.ok(a.marks.length<b.marks.length)
+      else if(key==='opacity') assert.equal(a.marks.length,0)
+      else if(key==='size') assert.ok(a.marks[0][4]<b.marks[0][4])
+    }
+  })
+}
