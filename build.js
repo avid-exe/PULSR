@@ -1,4 +1,5 @@
 import {build} from 'esbuild'
+import {createHash} from 'node:crypto'
 import sharp from 'sharp'
 import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises'
 await mkdir('dist/src',{recursive:true})
@@ -6,8 +7,18 @@ const options={bundle:true,format:'esm',minify:true,legalComments:'inline'}
 await build({...options,entryPoints:['lib/metadata.js'],outfile:'src/metadata.js'})
 await build({...options,entryPoints:['src/embed.js'],outfile:'dist/pulsr.js'})
 await build({...options,entryPoints:['src/demo-worker.js'],outfile:'dist/src/demo-worker.js'})
-await build({...options,entryPoints:['src/app.js'],external:['./metadata.js','./encode.js'],outfile:'dist/src/app.js'})
 await build({...options,entryPoints:['src/encode.js'],outfile:'dist/src/encode.js'})
+const modules={}
+for(const [name,path] of [['encode','dist/src/encode.js'],['metadata','src/metadata.js']]){
+  const hash=createHash('sha256').update(await readFile(path)).digest('hex').slice(0,16)
+  modules['./'+name+'.js']='/src/'+name+'.js?v='+hash
+}
+await build({...options,entryPoints:['src/app.js'],outfile:'dist/src/app.js',plugins:[{
+  name:'version-local-modules',
+  setup(build){
+    build.onResolve({filter:/^\.\/(encode|metadata)\.js$/},args=>({path:modules[args.path],external:true}))
+  }
+}]})
 await build({...options,entryPoints:['src/watch.js'],outfile:'dist/src/watch.js'})
 await build({...options,entryPoints:['src/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
 for(const path of ['src/capture.js','src/controls.css','about.html','developers.html','src/pages.css','src/sleeve.css','app.webmanifest','watch.html','index.html','icon.svg','src/style.css','src/metadata.js']) {
@@ -17,7 +28,8 @@ for(const path of ['src/capture.js','src/controls.css','about.html','developers.
 for(const px of [192,512]) {
   await sharp('icon.svg',{density:1600}).resize(px,px,{fit:'contain',background:'#0a0a0a'}).flatten({background:'#0a0a0a'}).png().toFile('dist/'+px+'.png')
 }
-await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__REV__',process.env.VERCEL_GIT_COMMIT_SHA || Date.now()))
+await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__REV__',process.env.VERCEL_GIT_COMMIT_SHA || Date.now())
+  .replace('__MODULES__',JSON.stringify(Object.values(modules))))
 await copyFile('src/react.js','dist/react.js')
 const notices=['mediabunny/LICENSE','@mediabunny/aac-encoder/README.md',
   '@mediabunny/aac-encoder/licenses/ffmpeg/LICENSE.md','@mediabunny/aac-encoder/licenses/ffmpeg/COPYING.LGPLv2.1']
