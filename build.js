@@ -2,7 +2,15 @@ import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
 import sharp from 'sharp'
 import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises'
+import {bundledFonts} from './src/fonts.js'
 await mkdir('dist/src',{recursive:true})
+await mkdir('dist/fonts',{recursive:true})
+const fontLicenses=await Promise.all(bundledFonts.map(async ([id,name,weight])=>{
+  const pkg='node_modules/@fontsource/'+id
+  await copyFile(pkg+'/files/'+id+'-latin-'+weight+'-normal.woff2','dist/fonts/'+id+'.woff2')
+  return name+'\n'+await readFile(pkg+'/LICENSE','utf8')
+}))
+await writeFile('dist/font-licenses.txt',fontLicenses.join('\n\n'))
 const options={bundle:true,format:'esm',minify:true,legalComments:'inline'}
 await build({...options,entryPoints:['lib/metadata.js'],outfile:'src/metadata.js'})
 await build({...options,entryPoints:['src/embed.js'],outfile:'dist/pulsr.js'})
@@ -32,6 +40,7 @@ for(const px of [192,512]) {
   await sharp('icon.svg',{density:1600}).resize(px,px,{fit:'contain',background:'#0a0a0a'}).flatten({background:'#0a0a0a'}).png().toFile('dist/'+px+'.png')
 }
 await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__REV__',process.env.VERCEL_GIT_COMMIT_SHA || Date.now())
+  .replace('__FONTS__',JSON.stringify(bundledFonts.map(([id])=>'/fonts/'+id+'.woff2')))
   .replace('__MODULES__',JSON.stringify(Object.values(modules))))
 await copyFile('src/react.js','dist/react.js')
 const notices=['mediabunny/LICENSE','@mediabunny/aac-encoder/README.md',

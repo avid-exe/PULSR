@@ -1,4 +1,5 @@
 import {currentLine,wordIndex} from './words.js'
+import {setupFonts,canvasFont} from './fonts.js'
 
 // The visualizer clock can stop under reduced motion. Captions always follow media time.
 export function captionTime(a,b,mix){
@@ -28,8 +29,6 @@ function wrap(c,text,max){
   return rows
 }
 
-const families={sans:'system-ui, sans-serif',serif:'Georgia, serif',mono:'Consolas, monospace'}
-
 export function layoutCaption(c,text,{size,x,y,font='sans'}){
   const {width:w,height:h}=c.canvas
   const side=Math.min(w,h),max=w*.88
@@ -37,7 +36,7 @@ export function layoutCaption(c,text,{size,x,y,font='sans'}){
   if(text.length>512) text=Array.from(text.slice(0,512)).slice(0,511).join('')+'…'
   let px=side*.054*size/100,rows
   for(let i=0;i<12;i++){
-    c.font='750 '+px+'px '+families[font]
+    c.font=canvasFont(font,px)
     rows=wrap(c,text,max)
     if(rows.length<=3 && rows.length*px*1.22<=h*.36) break
     if(i<11) px*=.86
@@ -155,7 +154,7 @@ export function setupCaptions(audio,lyrics,redraw){
   const canvas=el('captionPreview'),preview=canvas.getContext('2d',{alpha:false})
   const sliders=['captionSize','captionX','captionY'].map(el)
   const [size,x,y]=sliders
-  const font=el('captionFont'),glow=el('captionGlow')
+  const font=setupFonts(el,update),glow=el('captionGlow')
   const studio=el('studio'),hint=el('captionHint')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const rights=el('lyricRights')
@@ -200,11 +199,9 @@ export function setupCaptions(audio,lyrics,redraw){
   }
   el('addLyrics').onclick=()=>document.querySelector('#tools [data-tool=lyrics]').click()
   for(const input of sliders) input.oninput=update
-  font.oninput=update
   el('resetCaption').onclick=()=>{
     for(const input of sliders) input.value=input.defaultValue
-    font.selectedIndex=0
-    font.dispatchEvent(new Event('change'))
+    font.reset()
     glow.value=glow.defaultValue
     glow.dispatchEvent(new Event('input'))
   }
@@ -225,12 +222,13 @@ export function setupCaptions(audio,lyrics,redraw){
   sync()
   return {
     authorized(){
+      if(enabled.checked && !font.ready()) return false
       if(!enabled.checked || rights.checked) return true
       rights.focus()
       rights.reportValidity()
       return false
     },
-    lock(value){locked=value;sync()},
+    lock(value){locked=value;font.lock(value);sync()},
     painter,
     resize(w,h){
       const scale=540/Math.max(w,h)

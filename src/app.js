@@ -586,7 +586,7 @@ if('serviceWorker' in navigator && location.protocol==='https:') {
 }
 
 // Keep the original controls as the single source for saved settings and timer resets.
-for(const select of document.querySelectorAll('dialog select')) {
+for(const select of document.querySelectorAll('dialog select:not(#captionFont)')) {
   const row=select.parentElement
   const group=document.createElement('fieldset')
   group.className='choices'

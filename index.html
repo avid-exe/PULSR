@@ -143,7 +143,16 @@
     <div id="captionControls" hidden>
       <canvas id="captionPreview" aria-label="Video preview. Drag to position the lyrics or use the sliders."></canvas>
       <div class="captionInfo"><small id="captionHint"></small><button id="resetCaption">Reset layout</button></div>
-      <label>Font<select id="captionFont"><option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option></select></label>
+      <div class="fontPicker">
+        <label for="captionFont">Font</label>
+        <select id="captionFont" aria-describedby="fontStatus">
+          <option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option>
+        </select>
+        <button id="addFont" aria-label="Upload font"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg></button>
+        <button id="removeFont" aria-label="Remove custom font" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
+      </div>
+      <small id="fontStatus" role="status"></small>
       <label>Word glow<input id="captionGlow" type="range" min="0" max="100" value="50"><output for="captionGlow"></output></label>
       <label>Text size<input id="captionSize" type="range" min="50" max="200" step="5" value="100"><output for="captionSize"></output></label>
       <label>Horizontal<input id="captionX" type="range" min="0" max="100" value="50"><output for="captionX"></output></label>

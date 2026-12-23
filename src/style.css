@@ -575,6 +575,10 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 }
 #lyricLine:has(span){display:block;overflow-wrap:anywhere}
 
-#captionControls input[value=serif]+span{font-family:Georgia,serif}
-#captionControls input[value=mono]+span{font-family:Consolas,monospace}
-#captionControls .choices span{font-weight:700}
+.fontPicker{display:flex;align-items:center;gap:6px;margin:6px 0}
+.fontPicker label{margin-right:auto;padding-right:10px}
+#captionFont{min-width:0;width:58%;height:var(--action-height);background:#19191c;color:#eee}
+.fontPicker button{width:34px;min-width:34px;padding:0}
+.fontPicker svg{width:16px}
+#fontStatus{margin:0 0 6px;font-size:11px;color:#aaa;overflow-wrap:anywhere}
+#fontStatus[data-error]{color:#ffaaaa}

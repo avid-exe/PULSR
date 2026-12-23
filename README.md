@@ -29,7 +29,13 @@ Interaction references from Open UI include the [speed picker](https://github.co
 
 ### Lyrics
 
-The active word glows in the selected palette colour during playback and video export. Adjust **Word glow** in Lyrics or Record & export. Both sliders control the same setting. At 0% the colour remains and the glow disappears. At 50% you get the original glow. Choose **Sans**, **Serif** or **Mono** for the video in Record & export. Reset layout restores Sans and 50% glow. For closely matched MP3s, PULSR checks the start of the file locally. If a cue falls inside leading silence and the extra track duration agrees, PULSR adjusts the timing and shows the correction. Tap the timing value to return to zero. Local LRC files keep their own timing.
+The active word glows in the selected palette colour during playback and video export. Adjust **Word glow** in Lyrics or Record & export. Both sliders control the same setting. At 0% the colour remains and the glow disappears. At 50% you get the original glow.
+
+In **Record & export**, turn on **Include synced lyrics**. Choose one of 12 fonts or use **Upload font** next to the picker to add a TTF, OTF, WOFF or WOFF2 file up to 20 MB. Preview the result before recording. The nine bundled display fonts cover Latin text. Missing characters use system fonts. Check that your font license covers video use.
+
+Custom fonts stay on your device in the current tab until removed or reloaded. **Reset layout** restores Sans and 50% glow while keeping imported fonts available. To unload one, select it and use **Remove custom font**.
+
+For closely matched MP3s, PULSR checks the start of the file locally. If a cue falls inside leading silence and the extra track duration agrees, PULSR adjusts the timing and shows the correction. Tap the timing value to return to zero. Local LRC files keep their own timing.
 
 **Highlight words** is on by default for timed lyrics. It applies to Studio, the player, fullscreen and exported captions. Turn it off for line-by-line display. PULSR uses word timestamps from LRCLIB or enhanced LRC files such as `[00:02.00]<00:02.00>North <00:02.70>East`. For lines without word timestamps, it estimates word starts from the line duration and word lengths. The estimate can drift from the vocal. Plain text has no timing.
 

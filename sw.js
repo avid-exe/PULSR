@@ -1,6 +1,7 @@
 const cache='pulsr-__REV__'
 const files=['/','/index.html','/src/app.js','/src/demo-worker.js','/src/capture.js','/src/style.css','/src/controls.css','/icon.svg','/192.png','/512.png','/app.webmanifest']
 const modules=__MODULES__
+files.push(...__FONTS__)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const next=await caches.open(cache)
   await Promise.all([next.addAll(files),...modules.map(async path=>{
