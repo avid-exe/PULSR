@@ -119,11 +119,18 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
 .light .record+article #variants button[aria-pressed=true] span{color:#000}
 .light .builder{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .light .builder input{accent-color:#222}
-.light .builder .choices div{background:#eee;border-color:var(--line)}
+.light .builder .choices div,.light .preview #variants{background:#eee;border-color:var(--line)}
 .light .choices label span,.light #styleName{color:#555}
 .light .choices label:hover input:not(:checked)+span{color:#111;background:#ddd}
-.light .choices input:checked+span{color:white;background:#222}
-.light .preview canvas{background:#111;border-radius:10px}
+.light .preview #variants button{color:#555}
+.light .preview #variants button:hover{background:#ddd;color:#111}
+.light .choices input:checked+span,.light .preview #variants button[aria-pressed=true]{
+  color:white;background:#222;border-color:transparent;box-shadow:none
+}
+.light .preview #variants button:focus-visible{outline-offset:0}
+/* Keep the widget transparent and deepen fine strokes against white. */
+.light .preview:has([aria-pressed=true]:not([data-name=Orbit])) canvas{filter:brightness(.62) saturate(1.5)}
+.light .preview:has([data-name=Particles][aria-pressed=true]) canvas{filter:brightness(.62) saturate(1.5) drop-shadow(0 0 #32236e)}
 .light pre{background:#eee;color:#222}
 @media(max-width:480px){
   body>header,header .brand{gap:8px}
