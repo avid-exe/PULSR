@@ -1,6 +1,6 @@
 {
   "name": "pulsr-visualizer",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Canvas music visualizer for audio players, portfolios and live 12-band feeds",
   "repository": "github:avid-exe/PULSR",
   "author": "avid-exe",

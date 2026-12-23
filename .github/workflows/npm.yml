@@ -26,12 +26,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - run: node -e "if ('v' + require('./package.json').version !== process.env.TAG) process.exit(1)"
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npm publish ./package --access public --provenance
-        if: vars.NPM_TRUSTED == 'true'
-      - run: echo "Publish awaiting npm Trusted Publisher configuration" >> "$GITHUB_STEP_SUMMARY"
-        if: vars.NPM_TRUSTED != 'true'
+      - name: Publish widget using npm trusted publishing
+        run: npm publish ./package --access public --provenance --registry=https://registry.npmjs.org/

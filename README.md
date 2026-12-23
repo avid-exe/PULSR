@@ -2,7 +2,7 @@
 
 Play a track and watch its frequencies move a ring of light. Bass sits at the bottom, mids fill the sides and treble reaches the top.
 
-[Open PULSR](https://pulsr-visualizer.vercel.app/) · [Download the package](https://github.com/avid-exe/PULSR/releases/latest)
+[Open PULSR](https://pulsr-visualizer.vercel.app/) · [npm package](https://www.npmjs.com/package/pulsr-visualizer)
 
 Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape** to return.
 
@@ -62,10 +62,10 @@ Use **Shockwaves** in Beat effects to adjust how strongly the background ripples
 
 ## Add PULSR to your site
 
-The browser module has no runtime dependencies. Install the pinned package with npm.
+The browser module has no runtime dependencies. Install it with npm.
 
 ```sh
-npm install https://github.com/avid-exe/PULSR/releases/download/v0.3.0/pulsr-visualizer-0.3.0.tgz
+npm install pulsr-visualizer
 ```
 
 In a bundled app, import `createPulsr` from `pulsr-visualizer`. For plain HTML you can use the hosted ES module below. The hosted file follows the latest production build.
@@ -198,4 +198,4 @@ The player loads [Mediabunny and its AAC encoder](https://github.com/Vanilagy/me
 
 Run `npm ci`, `npm test`, `npm run build` and `npm pack ./package`. Distribute the generated package, which includes the standalone browser module and optional React entry. The root repository also contains the player and WebSocket server.
 
-Main pushes deploy to Vercel. GitHub records a Production deployment after checking the commit status and live assets. For [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/), first publish the generated package from a verified npm account with two-factor authentication. Connect the package to GitHub Actions for `avid-exe/PULSR` and workflow `npm.yml`, then set the repository variable `NPM_TRUSTED=true`. Publish a GitHub release with a tag matching the package version. The workflow verifies the version, tests and builds before publishing with provenance. No static npm token is needed.
+Pushes to main deploy the site to Vercel. To publish the widget, bump the version in package.json and package-lock.json, commit the change and publish a GitHub release tagged `vX.Y.Z` matching that version. The `npm.yml` workflow checks the tag, tests the code and publishes the generated package with provenance using [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/). No static npm token is needed.
