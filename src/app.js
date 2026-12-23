@@ -1,4 +1,5 @@
 import {setupPatterns} from './backgrounds.js'
+import {setupLyrics} from './lyrics.js'
 import {setupControls} from './controls.js'
 import {styleIcons,backgroundIcons} from './icons.js'
 import {interpolate} from './interpolate.js'
@@ -207,6 +208,7 @@ $('#lookup').onchange=()=>{
   if(currentFile) readCover(currentFile,revision)
 }
 const studio=$('#studio')
+const lyrics=setupLyrics(audio,studio)
 const meterBars=$('#studioMeter').children
 function updateMeter(){
   if(!studio.open && !$('#queue').open) return
@@ -284,6 +286,7 @@ resize.observe(sky)
 
 function animate(now) {
   if(audio.paused) return
+  lyrics.tick()
   if(now-last>=(reduced.matches ? 200 : 1000/60-1)) {
     analyser.getFloatFrequencyData(bins)
     if(mode.value==='Waveform') analyser.getFloatTimeDomainData(samples)
@@ -352,6 +355,7 @@ async function readCover(file,id) {
     const {embeddedCover}=await import('./metadata.js')
     const data=await embeddedCover(file)
     if(id!==revision || controller.signal.aborted) return
+    lyrics.tags(data)
     let blob=data.blob
     if(!blob && $('#lookup').checked) {
       $('#match').textContent='Looking for cover...'
@@ -377,6 +381,7 @@ function load(file) {
     return
   }
   currentFile=file
+  lyrics.load(file)
   search?.abort()
   $('#match').textContent=''
   if(revision && !reduced.matches) canvas.animate([{opacity:.25},{opacity:1}],{duration:480,easing:'ease-out'})

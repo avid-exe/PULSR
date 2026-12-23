@@ -27,6 +27,12 @@ Interaction references from Open UI include the [speed picker](https://github.co
 - Start a live link while playing. Anyone with the link can see the visualizer. Choose OBS transparent and paste the link into an OBS Browser Source. The server relays 12 levels, palette, size, sensitivity and style, never the song, artwork or title. Remote Waveform approximates the shape from level data. Keep the sender tab visible. Links are temporary, tied to one server instance and limited to 60 viewers. A restart, network change, different server instance or deployment can interrupt viewing. Create a new link if disconnected.
 - Install from your browser on HTTPS. After the first online load the player, demo and local file reader work offline. Live sharing and missing-cover lookup require a network. The opt-in lookup sends artist and title tags to [MusicBrainz](https://musicbrainz.org/) and requests artwork from the [Cover Art Archive](https://coverartarchive.org/). Availability and matches vary.
 
+### Lyrics
+
+Open **Studio → Lyrics** and check the title and artist. **Find lyrics** sends those fields to [LRCLIB](https://lrclib.net/docs) only when you request it. Your audio stays local. PULSR checks duration on your device. It opens a timed match when title and artist agree and the length is within two seconds. Otherwise choose a version. Text-only results are readable in Studio without highlighting.
+
+Tap a timed line to seek. **Earlier** and **Later** adjust the timing by 0.1 seconds. Tap the timing value to reset. **Show on player** displays the current line below the title and in fullscreen. **Open .lrc** loads a local timestamped file offline. Lyrics stay in the player for the current session and are excluded from exports, preset links and live sharing.
+
 ### Reactive backgrounds
 
 Open **Background** and hover over an icon or focus it with the keyboard to see its name. Touch devices show the selected name. Stars is the default.

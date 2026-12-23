@@ -513,3 +513,40 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
   .clipTimes{gap:8px}
   #outputs .clipSummary{flex-wrap:wrap}
 }
+
+/* Keep the lyric area stable as the active line changes. */
+#fullLyric{display:none}
+.immersive #fullLyric{display:block;position:fixed;bottom:5vh;left:8%;width:84%;font:600 clamp(17px,2.2vw,32px)/1.3 system-ui;text-wrap:balance;color:white;text-shadow:0 2px 8px #000;pointer-events:none}
+#info:has(#lyricLine:not([hidden])) #message{display:none}
+#lyricLine{max-width:min(86vw,670px);margin:7px auto 0;color:#fafafa;font:550 clamp(14px,1.35vw,19px)/1.35 system-ui;text-wrap:balance;text-shadow:0 1px 5px #000;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:2.7em;overflow:hidden}
+#resumeLyrics{margin-top:8px}
+#fullLyric{overflow-wrap:anywhere;max-height:17dvh;overflow:hidden}
+#lyricSearch label{font-size:13px;gap:14px}
+#lyricSearch input[type=text]{min-width:0;width:78%;border:1px solid #ffffff20;background:#ffffff08;border-radius:8px;color:inherit;font:inherit;padding:7px 10px}
+#lyrics .bar{margin:10px 0 0;gap:6px}
+#lyrics .bar button{flex:1}
+#lyrics #findLyrics{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+#lyrics p,#lyricStatus{font-size:12px;line-height:1.45;color:#bbb;overflow-wrap:anywhere}
+#lyricStatus{color:#ddd;margin:8px 0}
+#lyricMatches{display:grid;gap:6px}
+#lyrics #lyricMatches button{display:block;text-align:left;padding:9px 10px;overflow-wrap:anywhere}
+#lyricMatches span{display:block;font:12px/1.5 system-ui;color:#bbb}
+#lyricLines{position:relative;max-height:clamp(132px,calc(100dvh - 533px),44vh);overflow:auto;scrollbar-width:thin;padding:8px 4px;margin-top:12px;white-space:pre-line;font:500 15px/1.65 system-ui;color:#ccc;overflow-wrap:anywhere;border-block:1px solid #ffffff14}
+#studio #lyricLines button{display:block;width:100%;text-align:start;font:550 16px/1.4 system-ui;padding:7px 5px;background:none;border:0;color:#aaa;overflow-wrap:anywhere}
+#studio #lyricLines button:hover{color:white;background:#ffffff08}
+#studio #lyricLines button[aria-current]{color:var(--accent);font-weight:700}
+#lyricTiming label{font-size:13px}
+#lyricTiming .bar{margin:0}
+#lyricOffset{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  #lyricLines{scroll-behavior:smooth}
+  #lyricLines button{transition:color .18s}
+}
+@media(max-width:900px),(max-height:559px){
+  body:has(#studio[open]) #tools button{min-width:0;flex:1;max-width:44px}
+  #lyricLines{max-height:clamp(110px,calc(45dvh - 247px),163px)}
+  #lyricSearch input[type=text]{font-size:16px}
+}
+@media(max-width:900px) and (min-height:560px){
+  body #studio[open][data-tool=lyrics]{height:min(45dvh,410px);max-height:45dvh}
+}

@@ -28,7 +28,9 @@
     <small id="source">DEMO TRACK</small>
     <h2 id="name">Night Signal</h2>
     <p id="message" role="status">Press play or drop an audio file</p>
+    <p id="lyricLine" dir="auto" hidden></p>
   </div>
+  <p id="fullLyric" dir="auto" hidden></p>
 </main>
 <footer>
   <div class="settings">
@@ -85,6 +87,37 @@
 <dialog id="studio" aria-labelledby="studioTitle">
   <div class="bar"><h2 id="studioTitle"><span id="toolTitle">Studio</span><span id="studioMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2><button data-close class="dismiss" aria-label="Close"></button></div>
   <section id="playlistPanel"></section>
+  <section id="lyrics">
+    <form id="lyricSearch" autocomplete="off">
+      <label>Title<input id="lyricTitle" type="text" required maxlength="200" placeholder="Song title"></label>
+      <label>Artist<input id="lyricArtist" type="text" maxlength="200" placeholder="Optional"></label>
+      <div class="bar">
+        <button id="findLyrics" type="submit">Find lyrics</button>
+        <button id="openLrc" type="button">Open .lrc</button>
+        <input id="lrcFile" type="file" accept=".lrc" hidden>
+      </div>
+      <p>Find lyrics sends the title and artist to LRCLIB. Your audio stays on this device.</p>
+      <button id="resumeLyrics" hidden type="button">Back to lyrics</button>
+    </form>
+    <small id="lyricStatus" role="status"></small>
+    <div id="lyricMatches" hidden></div>
+    <div id="lyricReader" hidden>
+      <div class="bar">
+        <button id="lyricBack">Search</button>
+        <button id="lyricVersions">Versions</button>
+        <button id="clearLyrics">Clear</button>
+      </div>
+      <div id="lyricLines" tabindex="0" role="region" aria-label="Song lyrics"></div>
+      <div id="lyricTiming">
+        <label>Show on player<input type="checkbox" id="showLyric" checked></label>
+        <div class="bar">
+          <button id="lyricEarlier">Earlier</button>
+          <button id="lyricOffset" aria-label="Reset lyric timing">0.0 s</button>
+          <button id="lyricLater">Later</button>
+        </div>
+      </div>
+    </div>
+  </section>
   <section id="outputs">
     <label>Frame<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
     <label>File type<select id="container"><option>MP4</option><option>MKV</option></select></label>
