@@ -31,7 +31,8 @@ function refresh(){
   if($('#width')){
     canvas.style.width=size+'px'
     canvas.style.height='auto'
-    $('output').textContent=size+' px'
+    $('#widthValue').textContent=size+' px'
+    $('#levelValue').textContent=sensitivity+'×'
   }
   const effects=fx?.read()
   const source=audio.paused?undefined:analyser
@@ -48,12 +49,16 @@ function refresh(){
   const code=$('code')
   if(format==='React'){
     $('#help').textContent='Install the package below and pass your existing analyser.'
-    code.textContent=`import {Pulsr} from 'pulsr-visualizer/react'
-
-const effects = ${JSON.stringify(effects)}
+    code.textContent=`import {useEffect, useRef} from 'react'
+import {createPulsr} from 'pulsr-visualizer'
 
 export function Music({analyser}) {
-  return <Pulsr effects={effects} analyser={analyser} variant="${variant}" size={${size}} sensitivity={${sensitivity}} />
+  const canvas = useRef(null)
+  useEffect(() => {
+    const ring = createPulsr(canvas.current, {analyser, ...${options}})
+    return () => ring.destroy()
+  }, [analyser])
+  return <canvas ref={canvas} aria-label="Music spectrum" style={{width:${size}, height:${size}}} />
 }`
   } else if(format==='Live badge'){
     $('#help').textContent='Call updateSpectrum with twelve levels from your own meter or server.'
@@ -130,7 +135,7 @@ audio.onplay=audio.onpause=()=>{
 if($('#copy')){
   $('#copy').onclick=async()=>{
     try {await navigator.clipboard.writeText($('code').textContent);$('#copy').textContent='Copied'}
-    catch {getSelection().selectAllChildren($('code'))}
+    catch {getSelection().selectAllChildren($('code'));$('#copy').textContent='Selected'}
   }
   document.querySelectorAll('input,select').forEach(el=>{if(!el.closest('#effects')) el.oninput=refresh})
 }

@@ -8,6 +8,6 @@ export function Pulsr({analyser,cover,sensitivity=1,effects,palette,variant='Orb
     if(cover) ring.setCover(cover).catch(()=>{})
     return ()=>ring.destroy()
   },[analyser,cover,sensitivity,effects,palette,variant])
-  return createElement('canvas',{'aria-label':'Music spectrum',...props,ref:canvas.current,
+  return createElement('canvas',{'aria-label':'Music spectrum',...props,ref:canvas,
     style:{width:size,height:size,...props.style}})
 }
