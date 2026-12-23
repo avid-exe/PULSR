@@ -142,10 +142,26 @@ const fx=editor($('#effects'),values=>{
 try {fx.set(JSON.parse(recall('fx','{}')) || {})} catch {}
 let effects=fx.read()
 $('#resetFx').onclick=fx.reset
-const presetControls=[mode,size,bass,gain,bg]
+const gridSize=$('#gridSize'),gridOpacity=$('#gridOpacity')
+const gridInputs=[gridSize,gridOpacity]
+for(const input of gridInputs){
+  preference(input)
+  input.oninput=()=>render()
+}
+$('#resetGrid').onclick=()=>{
+  for(const input of gridInputs){
+    input.value=input.defaultValue
+    remember(input.id,input.value)
+    updateRail(input)
+  }
+  render()
+}
+const presetControls=[mode,size,bass,gain,bg,...gridInputs]
 $('#preset').onclick=async()=>{
   const params=new URLSearchParams({preset:'1',...effects,palette:fixedPalette?manual:'auto',fallback:manual})
-  for(const input of presetControls) params.set(input.id,input.value)
+  for(const input of presetControls){
+    if(bg.value==='Grid' || !gridInputs.includes(input)) params.set(input.id,input.value)
+  }
   const link=location.origin+location.pathname+'#'+params
   const field=$('#presetLink')
   field.hidden=true
@@ -168,6 +184,7 @@ for(const control of [mode,size,bass,bg]) {
 }
 function updateMedia(){
   fx.setStyle(mode.value)
+  $('#gridControls').hidden=bg.value!=='Grid'
   if(bg.value!=='Blurred cover') releaseBackdrop(background)
   $('#pickImage').hidden=!bg.value.startsWith('Custom')
   $('#image').accept=bg.value==='Custom video'?'video/*':'image/*'
@@ -226,15 +243,18 @@ function render(dt=0) {
   for(let i=0;i<3;i++) shaped[i]=Math.min(1,levels[i]*bass.valueAsNumber)
   background.clearRect(0,0,sky.width,sky.height)
   if(photo) backdrop(background,photo,bg.value==='Blurred cover')
-  if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true)
+  const grid=bg.value==='Grid',motion=!reduced.matches
+  const skyMode=grid ? (motion ? 'grid' : 'static') : 'stars'
+  const scaleGrid=gridSize.valueAsNumber/100,opacity=gridOpacity.valueAsNumber/100
+  if(motion || grid) drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true,skyMode,scaleGrid,opacity)
   const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),effects]
   const rhythm=beat(c,args[3],args[8])
   scene(c,...args,undefined,rhythm,skyView)
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
-  const blur=bg.value==='Blurred cover', motion=!reduced.matches
+  const blur=bg.value==='Blurred cover'
   composite((target,frame=args,key=c,step=dt)=>{
     if(photo) backdrop(target,photo,blur)
-    if(motion){
+    if(motion || grid){
       const {width,height}=target.canvas
       const scale=Math.min(1,1080/Math.max(width,height))
       const w=Math.round(width*scale), h=Math.round(height*scale)
@@ -242,7 +262,7 @@ function render(dt=0) {
         atmosphere.canvas.width=w
         atmosphere.canvas.height=h
       }
-      exportSky(atmosphere,frame[0],frame[1],frame[2],step,h/2)
+      exportSky(atmosphere,frame[0],frame[1],frame[2],step,h/2,false,skyMode,scaleGrid,opacity)
       target.drawImage(atmosphere.canvas,0,0,width,height)
     }
     scene(target,...frame,key,key.rhythm ?? rhythm)
@@ -294,8 +314,8 @@ function updateRail(input) {
   const min=Number(input.min)
   const fraction=(input.valueAsNumber-min)/(Number(input.max)-min)
   input.style.setProperty('--progress',(fraction*100).toFixed(3)+'%')
-  if(input===size || input===bass){
-    const value=input===size?Math.round(input.valueAsNumber*100)+'%':input.value+'×'
+  if(input===size || input===bass || gridInputs.includes(input)){
+    const value=input===bass ? input.value+'×' : input===size ? Math.round(input.valueAsNumber*100)+'%' : input.value+'%'
     input.nextElementSibling.value=value
     input.setAttribute('aria-valuetext',value)
     return
@@ -303,7 +323,7 @@ function updateRail(input) {
   if(input===seek) input.setAttribute('aria-valuetext',time(input.valueAsNumber)+' of '+time(Number(input.max)))
   else input.setAttribute('aria-valuetext',input===gain ? input.value+' times' : Math.round(fraction*100)+' percent')
 }
-for(const input of [gain,volume,seek,size,bass]) {
+for(const input of [gain,volume,seek,size,bass,...gridInputs]) {
   updateRail(input)
   input.addEventListener('input',()=>updateRail(input))
 }

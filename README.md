@@ -27,6 +27,10 @@ Interaction references from Open UI include the [speed picker](https://github.co
 - Start a live link while playing. Anyone with the link can see the visualizer. Choose OBS transparent and paste the link into an OBS Browser Source. The server relays 12 levels, palette, size, sensitivity and style, never the song, artwork or title. Remote Waveform approximates the shape from level data. Keep the sender tab visible. Links are temporary, tied to one server instance and limited to 60 viewers. A restart, network change, different server instance or deployment can interrupt viewing. Create a new link if disconnected.
 - Install from your browser on HTTPS. After the first online load the player, demo and local file reader work offline. Live sharing and missing-cover lookup require a network. The opt-in lookup sends artist and title tags to [MusicBrainz](https://musicbrainz.org/) and requests artwork from the [Cover Art Archive](https://coverartarchive.org/). Availability and matches vary.
 
+### Grid background
+
+Choose **Background → Grid** to adjust square size and line opacity. At 0% opacity, only the intersections glimmer. Use **Shockwaves** in Beat effects to control how strongly bass bends the grid. **Reset grid** restores 100% size and 12% opacity. The settings carry over to preset links and exports.
+
 ## Add PULSR to your site
 
 The browser module has no runtime dependencies. Install the pinned package with npm.

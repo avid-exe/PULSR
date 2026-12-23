@@ -270,7 +270,13 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 #studio section{padding:12px 0 8px}
 #studio #more .bar{margin:12px 0 0}
 #studio #more a{font-size:12px}
-#studio #art .choices div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
+#studio #art .choices div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:6px}
+#studio #art .choices label{grid-column:span 2;min-width:0}
+#studio #art .choices label:has([value^="Custom"]){grid-column:span 3}
+@media(max-width:350px){
+  #studio #art .choices label{grid-column:span 3}
+  #studio #art .choices label:has([value="Blurred cover"]){grid-column:span 6}
+}
 #studio #art .choices input{inset:0;height:100%}
 #studio #art .choices span{padding:0}
 #studio .bar button:not(.dismiss){font-size:12px;padding-inline:5px}
@@ -431,9 +437,10 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 @media(max-width:900px) and (min-height:560px){
   body #studio[open][data-tool=outputs]{height:min(48dvh,414px);max-height:48dvh}
 }
-#options>label:has(output){display:grid;grid-template-columns:1fr 40% 46px;gap:8px}
-#options>label input[type=range]{width:100%}
-#options output,#effects output{font:12px system-ui;font-variant-numeric:tabular-nums;color:#ddd;text-align:right}
+:is(#options,#gridControls)>label:has(output){display:grid;grid-template-columns:1fr 40% 46px;gap:8px}
+:is(#options,#gridControls)>label input[type=range]{width:100%}
+:is(#options,#gridControls,#effects) output{font:12px system-ui;font-variant-numeric:tabular-nums;color:#ddd;text-align:right}
+#gridControls .bar{margin:4px 0 12px}
 :is(#studio,#queue){backdrop-filter:blur(16px) brightness(.67);border-color:#ffffff28}
 :is(#studio,#queue) .bar button:not(.dismiss){min-height:var(--action-height);border-radius:8px;font-size:12px}
 #tools button[aria-expanded=true],#tools button:hover{color:var(--accent)}
