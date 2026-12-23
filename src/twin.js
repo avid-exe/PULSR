@@ -120,12 +120,12 @@ export function twinPeaks(c,amp,t,colors,cover,impact,fx=defaults,key=c) {
   const core=.94+.17*pulse
   // Trace delayed outlines at the original angles, even after the next kick.
   if(fx.trails) for(const burst of bursts) {
-    for(let n=1;n<=2;n++) {
-      const age=t-burst.start-.045*n
+    for(let n=1;n<=3;n++) {
+      const age=t-burst.start-.055*n
       if(age<0) continue
-      c.strokeStyle=colors[n]
-      c.lineWidth=.012
-      c.globalAlpha=fx.trails*(.62-.14*n)*(1-age/.36)
+      c.strokeStyle=colors[n%3]
+      c.lineWidth=.012+.02*fx.trails
+      c.globalAlpha=fx.trails*(1.1-.18*n)*(1-age/.36)
       const power=Math.min(1,age/.033)*(1-age/.36)**2*(.28+.72*burst.strength)
       burst.angles.forEach((center,j)=>{
         c.beginPath()

@@ -1,6 +1,7 @@
 :root{--choice-height:26px;--action-height:32px;--row-height:34px}
 @media(any-pointer:coarse){:root{--choice-height:30px;--action-height:36px;--row-height:40px}}
 #effects>label{display:grid;grid-template-columns:minmax(104px,1fr) minmax(60px,1fr) 42px;gap:8px;align-items:center;font:13px system-ui;min-height:var(--row-height)}
+#effects>[hidden]{display:none}
 #effects>label input{width:100%;min-width:0;margin:0}
 #effects output{text-align:right;font:12px monospace;color:#c1c1c1}
 #effects fieldset.choices{margin:8px 0 12px}

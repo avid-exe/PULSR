@@ -11,49 +11,68 @@ export function settings(options={}) {
 }
 
 const states=new WeakMap()
-export function accents(c,t,impact,colors,fx) {
+export const lifetime=1.05
+export function beat(c,t,impact) {
   let state=states.get(c)
   if(!state || t<state.time || t-state.time>.6 || !t) {
     state={time:t,last:-1,level:0,hits:[]}
     states.set(c,state)
   }
+  // Recorded frames share the same list until a hit arrives or expires.
+  let first=0
+  while(first<state.hits.length && t-state.hits[first].start>=lifetime) first++
+  if(first) state.hits=state.hits.slice(first)
   if(impact>.2 && impact-state.level>.075 && t-state.last>.13) {
-    state.hits.push({start:t,power:impact,angle:Math.random()*6.28})
+    state.hits=state.hits.concat({start:t,power:impact,angle:Math.random()*6.28})
     state.last=t
   }
   state.time=t
   state.level=impact
-  state.hits=state.hits.filter(hit=>t-hit.start<.58)
+  // Hold a short attack even when the analyser catches only one loud frame.
+  state.pulse=0
+  for(const hit of state.hits){
+    const age=t-hit.start
+    const envelope=Math.min(1,.48+age/.065)*Math.max(0,1-Math.max(0,age-.034)/.24)**2
+    state.pulse=Math.max(state.pulse,Math.sqrt(hit.power)*envelope)
+  }
+  return state
+}
+
+export function accents(c,t,{hits,pulse},colors,fx,orbit) {
   const r=Math.min(c.canvas.width,c.canvas.height)*.5
+  const edge=orbit ? .66 : .4
   c.save()
-  if(fx.glow && impact) {
+  if(fx.glow && pulse) {
     const light=c.createRadialGradient(0,0,0,0,0,r)
     light.addColorStop(0,colors[0])
-    light.addColorStop(.52,colors[1])
+    light.addColorStop(edge,colors[1])
+    light.addColorStop(edge+.09,colors[0])
     light.addColorStop(1,'transparent')
     c.fillStyle=light
-    c.globalAlpha=fx.glow*impact*.55
+    c.globalCompositeOperation='screen'
+    c.globalAlpha=fx.glow*pulse
     c.fillRect(-r,-r,2*r,2*r)
+    c.globalCompositeOperation='source-over'
   }
-  for(const hit of state.hits) {
-    const u=(t-hit.start)/.58
-    const fade=hit.power*(1-u)**2
-    if(fx.shock) {
-      c.globalAlpha=fade*.66*fx.shock
-      c.strokeStyle=colors[2]
-      c.lineWidth=Math.max(1,r*.009*(1-u))
+  if(fx.particles) for(const hit of hits) {
+    const u=(t-hit.start)/.65
+    if(u>=1) continue
+    const fade=Math.sqrt(hit.power)*(1-u)
+    const tail=r*(.015+.075*fx.particles)*(1-u)**2
+    const travel=(1-edge)*(1-(1-u)**3)
+    c.globalAlpha=fade
+    for(let group=0;group<3;group++){
+      c.strokeStyle=colors[group]
+      c.lineWidth=Math.max(1,r*(.003+.009*fx.particles)*(1-group*.24))
       c.beginPath()
-      c.arc(0,0,r*(.39+.6*(1-(1-u)**2)),0,2*Math.PI)
+      for(let i=group;i<96*fx.particles;i+=3){
+        const theta=hit.angle+i*2.4
+        const d=r*(edge+travel*(.38+.68*((i*.73)%1)))
+        const x=Math.cos(theta),y=Math.sin(theta)
+        c.moveTo(d*x,d*y)
+        c.lineTo((d+tail)*x,(d+tail)*y)
+      }
       c.stroke()
-    }
-    for(let i=0;i<60*fx.particles;i++){
-      const theta=hit.angle+i*2.4
-      const speed=.24+.32*((i*.73)%1)
-      const d=r*(.39+speed*(1-(1-u)**3))
-      const s=Math.max(1,r*(.003+.005*(i%5)/5))
-      c.globalAlpha=fade*.88
-      c.fillStyle=colors[i%3]
-      c.fillRect(d*Math.cos(theta),d*Math.sin(theta),s,s)
     }
   }
   c.restore()

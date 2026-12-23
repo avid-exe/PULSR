@@ -1,16 +1,29 @@
-import {accents,defaults} from './effects.js'
+import {accents,beat,defaults} from './effects.js'
+import {ripple} from './ripple.js'
 import {paint} from './ring.js'
 import {twinPeaks} from './twin.js'
 
 export const styles=['Orbit','Waveform','Spectrum','Particles','Twin Peaks']
-export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0,fx=defaults,mirror) {
+export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0,fx=defaults,mirror,rhythm=beat(c,t,impact),sky) {
   const {width:w,height:h}=c.canvas
   if(!mirror) c.clearRect(0,0,w,h)
+  // Orbit's outer ticks already reach 98% of the canvas at rest.
+  const room=style==='Orbit' ? 1-.08*fx.punch : 1
+  const zoom=size*room*(1+.10*fx.punch*rhythm.pulse)
+  // The player has a separate background. Exports already have one on the target.
+  if(sky) ripple(sky.context,t,rhythm.hits,fx.shock,sky.centerY)
+  else if(mirror) ripple(c,t,rhythm.hits,fx.shock,h/2)
   c.save()
   c.translate(w/2,h/2)
-  const zoom=size*(1+.04*fx.punch*impact**3)
   c.scale(zoom,zoom)
-  accents(c,t,impact,colors,fx)
+  accents(c,t,rhythm,colors,fx,style==='Orbit')
+  // A transparent embed can only refract its own glow and particles.
+  if(!sky && !mirror && (fx.glow || fx.particles)) {
+    c.save()
+    c.setTransform(1,0,0,1,0,0)
+    ripple(c,t,rhythm.hits,fx.shock,h/2)
+    c.restore()
+  }
   const width=Math.min(w*.89,h*2.4)
   const amp=i=>Math.min(1,gain*bands[i])
   const gradient=c.createLinearGradient(-width/2,0,width/2,0)

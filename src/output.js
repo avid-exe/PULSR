@@ -1,4 +1,5 @@
 import {releaseBackdrop} from './scenes.js'
+import {releaseRipple} from './ripple.js'
 import {setupClip,clockText} from './clip.js'
 
 export function clipTime(value,fallback){
@@ -81,6 +82,7 @@ export function outputs(audio,graph,redraw) {
     stream?.getTracks().forEach(track=>track.stop())
     stream=null
     releaseBackdrop(c)
+    releaseRipple(c)
     surface.width=surface.height=0
     for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container]')) radio.disabled=false
     video.srcObject=null

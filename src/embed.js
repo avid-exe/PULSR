@@ -1,6 +1,7 @@
 import {settings} from './effects.js'
 import {createMeter,createImpact} from './spectrum.js'
 import {scene} from './scenes.js'
+import {releaseRipple} from './ripple.js'
 import {palettes} from './ring.js'
 import {artwork} from './cover.js'
 
@@ -101,6 +102,7 @@ export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, pa
     },
     destroy() {
       disposed=true
+      releaseRipple(c)
       cancelAnimationFrame(frame)
       size.disconnect()
       intersection.disconnect()

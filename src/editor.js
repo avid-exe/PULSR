@@ -21,7 +21,15 @@ export function editor(box,change) {
     }
     box.querySelector('[name=peaks][value="'+fx.peaks+'"]').checked=true
   }
+  const twinControls=[box.querySelector('#trails').parentElement,box.querySelector('fieldset')]
+  function setStyle(style){
+    for(const control of twinControls) control.hidden=style!=='Twin Peaks'
+  }
+  function reset(){
+    set({})
+    change(read())
+  }
   set({})
   box.oninput=()=>{const fx=read();set(fx);change(fx)}
-  return {read,set}
+  return {read,set,setStyle,reset}
 }

@@ -1,6 +1,7 @@
 import {setupControls} from './controls.js'
 import {styleIcons} from './icons.js'
 import {interpolate} from './interpolate.js'
+import {beat} from './effects.js'
 import {setupStudio} from './studio.js'
 import {snapshot} from './twin.js'
 import {editor} from './editor.js'
@@ -22,7 +23,8 @@ const audio = $('audio')
 const canvas = $('main canvas')
 const sky = $('#sky')
 const background = sky.getContext('2d')
-let drawSky=createSky(), centerY=0
+let drawSky=createSky()
+const skyView={context:background,centerY:0}
 const c = canvas.getContext('2d')
 const message = $('#message')
 const seek = $('#seek')
@@ -139,7 +141,7 @@ const fx=editor($('#effects'),values=>{
 })
 try {fx.set(JSON.parse(recall('fx','{}')) || {})} catch {}
 let effects=fx.read()
-$('#resetFx').onclick=()=>{fx.set({});effects=fx.read();remember('fx','{}');render()}
+$('#resetFx').onclick=fx.reset
 const presetControls=[mode,size,bass,gain,bg]
 $('#preset').onclick=async()=>{
   const params=new URLSearchParams({preset:'1',...effects,palette:fixedPalette?manual:'auto',fallback:manual})
@@ -165,6 +167,7 @@ for(const control of [mode,size,bass,bg]) {
   control.oninput=()=>{ updateMedia();render() }
 }
 function updateMedia(){
+  fx.setStyle(mode.value)
   if(bg.value!=='Blurred cover') releaseBackdrop(background)
   $('#pickImage').hidden=!bg.value.startsWith('Custom')
   $('#image').accept=bg.value==='Custom video'?'video/*':'image/*'
@@ -223,9 +226,10 @@ function render(dt=0) {
   for(let i=0;i<3;i++) shaped[i]=Math.min(1,levels[i]*bass.valueAsNumber)
   background.clearRect(0,0,sky.width,sky.height)
   if(photo) backdrop(background,photo,bg.value==='Blurred cover')
-  if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,centerY,true)
+  if(!reduced.matches) drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true)
   const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),effects]
-  scene(c,...args)
+  const rhythm=beat(c,args[3],args[8])
+  scene(c,...args,undefined,rhythm,skyView)
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
   const blur=bg.value==='Blurred cover', motion=!reduced.matches
   composite((target,frame=args,key=c,step=dt)=>{
@@ -241,12 +245,12 @@ function render(dt=0) {
       exportSky(atmosphere,frame[0],frame[1],frame[2],step,h/2)
       target.drawImage(atmosphere.canvas,0,0,width,height)
     }
-    scene(target,...frame,key)
+    scene(target,...frame,key,key.rhythm ?? rhythm)
   },draw=>{
     const frame=args.slice()
     frame[0]=shaped.slice()
     frame[7]=mode.value==='Waveform'?samples.slice():null
-    const state={frame,bursts:snapshot(c)}
+    const state={frame,bursts:snapshot(c),rhythm:{hits:rhythm.hits,pulse:rhythm.pulse}}
     return {state,paint(target,next,mix,step){
       const sample=interpolate(state,next,mix)
       draw(target,sample.frame,sample,step)
@@ -264,7 +268,7 @@ const resize=new ResizeObserver(()=>{
   const cw=Math.round(canvas.clientWidth*scale),ch=Math.round(canvas.clientHeight*scale)
   if(sky.width!==w) sky.width=w
   if(sky.height!==h) sky.height=h
-  centerY=canvas.offsetTop+canvas.clientHeight/2
+  skyView.centerY=canvas.offsetTop+canvas.clientHeight/2
   if(canvas.width!==cw) canvas.width=cw
   if(canvas.height!==ch) canvas.height=ch
   render()

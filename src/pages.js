@@ -7,6 +7,7 @@ import {styles} from './scenes.js'
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'),button=$('#listen')
 const fx=$('#effects') && editor($('#effects'),refresh)
+if(fx) $('#resetFx').onclick=fx.reset
 const timeline=$('#timeline')
 if(timeline) {
   timeline.oninput=()=>audio.currentTime=timeline.valueAsNumber
@@ -34,6 +35,7 @@ function refresh(){
     $('#widthValue').textContent=size+' px'
     $('#levelValue').textContent=sensitivity+'×'
   }
+  fx?.setStyle(variant)
   const effects=fx?.read()
   const source=audio.paused?undefined:analyser
   if(!ring || ringSource!==source || ringStyle!==variant){
