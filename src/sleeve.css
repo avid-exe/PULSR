@@ -16,7 +16,7 @@ main{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(48px,8vw,112px);ali
 canvas{display:block;width:100%;aspect-ratio:1;height:auto;margin:-4px 0}
 .deck{padding-top:16px;gap:16px;font-size:14px}
 #listen{background:var(--ink);color:#111111;width:var(--action-height);height:var(--action-height);border-radius:50%;display:grid;place-items:center;flex:none}
-#listen:hover,.open:hover{background:var(--accent);color:#111111}
+#listen:hover{background:var(--accent);color:#111111}
 svg{width:18px;fill:currentColor}
 #timeline{appearance:none;background:transparent;height:32px;margin:0;flex:1;min-width:0;cursor:pointer}
 #timeline::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--accent) var(--played,0%),#3a3a3a var(--played,0%))}
@@ -24,8 +24,7 @@ svg{width:18px;fill:currentColor}
 #timeline::-moz-range-progress{background:var(--accent)}
 h1{font-size:clamp(52px,6vw,84px);font-weight:500;letter-spacing:-.055em;line-height:.99;margin:0}
 p{color:#bababa;margin:20px 0 24px;max-width:43ch;font-size:16px}
-.open{background:var(--ink);color:#111111;position:relative;height:var(--action-height);padding:0 14px;width:fit-content;border-radius:8px;font:500 13px/18px system-ui}
-.open::after{content:'';position:absolute;inset:calc((var(--action-height) - 44px)/2) 0}
+.open{position:relative;height:44px;padding:0 21px;width:fit-content;border-radius:8px;font:600 14px/18px system-ui}
 section{margin-top:36px}
 h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 12px}
 #variants button{display:grid;grid-template-columns:40px 1fr auto;align-items:center;text-align:left;width:100%;height:var(--row-height);border-top:1px solid var(--line);font-size:15px}
