@@ -40,7 +40,7 @@ export function setupControls(){
   }
   function show(event){
     if(event.pointerType==='touch') return
-    const control=event.target.closest('button[aria-label],#gain,#volume,#size,#bass,.patternControls input[type=range],#effects input[type=range]')
+    const control=event.target.closest('button[aria-label],#gain,#volume,#size,#bass,.patternControls input[type=range],#effects input[type=range],#captionControls input[type=range]')
     if(!control || control.closest('#tools') || control===current) return
     if(event.type==='focusin' && !control.matches(':focus-visible')) return
     hide()

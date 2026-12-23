@@ -449,9 +449,9 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 @media(max-width:900px) and (min-height:560px){
   body #studio[open][data-tool=outputs]{height:min(48dvh,414px);max-height:48dvh}
 }
-:is(#options,.patternControls)>label:has(output){display:grid;grid-template-columns:1fr 40% 46px;gap:8px}
-:is(#options,.patternControls)>label input[type=range]{width:100%}
-:is(#options,.patternControls,#effects) output{font:12px system-ui;font-variant-numeric:tabular-nums;color:#ddd;text-align:right}
+:is(#options,#captionControls,.patternControls)>label:has(output){display:grid;grid-template-columns:1fr 40% 46px;gap:8px}
+:is(#options,#captionControls,.patternControls)>label input[type=range]{width:100%}
+:is(#options,#captionControls,.patternControls,#effects) output{font:12px system-ui;font-variant-numeric:tabular-nums;color:#ddd;text-align:right}
 .patternControls .bar{margin:4px 0 12px}
 :is(#studio,#queue){backdrop-filter:blur(16px) brightness(.67);border-color:#ffffff28}
 :is(#studio,#queue) .bar button:not(.dismiss){min-height:var(--action-height);border-radius:8px;font-size:12px}
@@ -540,7 +540,8 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 #lyricOffset{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:no-preference){
   #lyricLines{scroll-behavior:smooth}
-  #lyricLines button{transition:color .18s}
+  #lyricLines button{transform:scale(.96);transform-origin:left center;transition:color .18s,transform .2s}
+  #lyricLines button[aria-current]{transform:scale(1)}
 }
 @media(max-width:900px),(max-height:559px){
   body:has(#studio[open]) #tools button{min-width:0;flex:1;max-width:44px}
@@ -550,3 +551,13 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 @media(max-width:900px) and (min-height:560px){
   body #studio[open][data-tool=lyrics]{height:min(45dvh,410px);max-height:45dvh}
 }
+
+#studio[data-tool=outputs]>.bar:first-child{background:#0d0d10;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad)}
+#captionRow,.captionInfo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#captionRow{margin-top:12px;border-top:1px solid #ffffff14;padding-top:6px}
+#captionRow label{flex:1}
+#captionControls{padding-block:6px;border-bottom:1px solid #ffffff14}
+#captionPreview{contain:none;width:auto;height:auto;max-width:100%;max-height:180px;margin:auto;touch-action:none;cursor:move;border-radius:8px;outline:1px solid #ffffff20}
+.captionInfo{margin:8px 0}
+#captionControls .captionInfo small{margin:0;font-size:11px}
+#outputs :is(#resetCaption,#addLyrics){font-size:12px;padding:6px}

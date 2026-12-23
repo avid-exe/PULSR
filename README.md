@@ -31,7 +31,9 @@ Interaction references from Open UI include the [speed picker](https://github.co
 
 Open **Studio → Lyrics** and check the title and artist. **Find lyrics** sends those fields to [LRCLIB](https://lrclib.net/docs) only when you request it. Your audio stays local. PULSR checks duration on your device. It opens a timed match when title and artist agree and the length is within two seconds. Otherwise choose a version. Text-only results are readable in Studio without highlighting.
 
-Tap a timed line to seek. **Earlier** and **Later** adjust the timing by 0.1 seconds. Tap the timing value to reset. **Show on player** displays the current line below the title and in fullscreen. **Open .lrc** loads a local timestamped file offline. Lyrics stay in the player for the current session and are excluded from exports, preset links and live sharing.
+Tap a timed line to seek. **Earlier** and **Later** adjust the timing by 0.1 seconds. Tap the timing value to reset. **Show on player** displays the current line below the title and in fullscreen. **Open .lrc** loads a local timestamped file offline. Lyrics stay in the current session and are excluded from preset links and live sharing.
+
+To burn the active line into a video, open **Record & export** and enable **Include synced lyrics**. This defaults to off and works independently of **Show on player**. Drag in the preview or adjust **Horizontal** and **Vertical**, then set **Text size** (50-200%). **Reset layout** restores bottom center at 100%. Long lines wrap and shrink to fit the frame. The recording uses the timing adjustment and layout in effect when you start. A paused preview may show a sample during a gap. The video leaves those gaps blank.
 
 ### Reactive backgrounds
 

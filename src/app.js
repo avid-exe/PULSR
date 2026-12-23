@@ -1,3 +1,4 @@
+import {captionTime} from './captions.js'
 import {setupPatterns} from './backgrounds.js'
 import {setupLyrics} from './lyrics.js'
 import {setupControls} from './controls.js'
@@ -134,7 +135,9 @@ setSpeed(1)
 const broadcast=share()
 const exportSky=createSky()
 const atmosphere=document.createElement('canvas').getContext('2d')
-const composite=outputs(audio,prepareAudio,()=>render())
+const studio=$('#studio')
+const lyrics=setupLyrics(audio,studio)
+const composite=outputs(audio,prepareAudio,()=>render(),lyrics)
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
 const fx=editor($('#effects'),values=>{
   effects=values
@@ -207,8 +210,6 @@ $('#lookup').onchange=()=>{
   remember('lookup',$('#lookup').checked)
   if(currentFile) readCover(currentFile,revision)
 }
-const studio=$('#studio')
-const lyrics=setupLyrics(audio,studio)
 const meterBars=$('#studioMeter').children
 function updateMeter(){
   if(!studio.open && !$('#queue').open) return
@@ -254,14 +255,15 @@ function render(dt=0) {
       target.drawImage(atmosphere.canvas,0,0,width,height)
     }
     scene(target,...frame,key,key.rhythm ?? rhythm)
-  },draw=>{
+  },(draw,overlay)=>{
     const frame=args.slice()
     frame[0]=shaped.slice()
     frame[7]=mode.value==='Waveform'?samples.slice():null
-    const state={frame,phase:phase ?? 0,bursts:snapshot(c),rhythm:{hits:rhythm.hits,pulse:rhythm.pulse}}
+    const state={frame,sourceTime:audio.currentTime,phase:phase ?? 0,bursts:snapshot(c),rhythm:{hits:rhythm.hits,pulse:rhythm.pulse}}
     return {state,paint(target,next,mix,step){
       const sample=interpolate(state,next,mix)
       draw(target,sample.frame,sample,step)
+      if(overlay) overlay(target,captionTime(state.sourceTime,next?.sourceTime,mix))
     }}
   })
 }

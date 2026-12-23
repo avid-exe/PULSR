@@ -111,6 +111,7 @@ export function setupLyrics(audio,studio){
     delay=Math.max(-100,Math.min(100,value))
     offset.textContent=(delay>0?'+':'')+(delay/10).toFixed(1)+' s'
     if(selected) selected.delay=delay
+    audio.dispatchEvent(new Event('lyricschange'))
     tick()
   }
   el('lyricEarlier').onclick=()=>timing(delay-1)
@@ -120,6 +121,7 @@ export function setupLyrics(audio,studio){
     stop()
     selected=null
     lines=[]
+    audio.dispatchEvent(new Event('lyricschange'))
     active=-2
     display()
     list.replaceChildren()
@@ -247,5 +249,5 @@ export function setupLyrics(audio,studio){
       open({local:true,item:{trackName:chosen.name,syncedLyrics}})
     }catch{if(id===version) status.textContent='Could not read this LRC file.'}
   }
-  return {load,tags,tick}
+  return {load,tags,tick,snapshot:()=>({lines,delay:delay/10})}
 }

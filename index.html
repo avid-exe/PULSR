@@ -132,6 +132,17 @@
       <span role="slider" tabindex="0" aria-label="Clip end" id="markOut"></span>
     </div>
     <div class="clipSummary"><button id="previewClip">Preview</button><span id="clipHint">0:45 to 1:10</span><button id="clearClip">Reset</button></div>
+    <div id="captionRow">
+      <label>Include synced lyrics<input type="checkbox" id="includeLyrics" disabled></label>
+      <button id="addLyrics">Load lyrics</button>
+    </div>
+    <div id="captionControls" hidden>
+      <canvas id="captionPreview" aria-label="Video preview. Drag to position the lyrics or use the sliders."></canvas>
+      <div class="captionInfo"><small id="captionHint"></small><button id="resetCaption">Reset layout</button></div>
+      <label>Text size<input id="captionSize" type="range" min="50" max="200" step="5" value="100"><output for="captionSize"></output></label>
+      <label>Horizontal<input id="captionX" type="range" min="0" max="100" value="50"><output for="captionX"></output></label>
+      <label>Vertical<input id="captionY" type="range" min="0" max="100" value="89"><output for="captionY"></output></label>
+    </div>
     <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
     <p><span id="resolution"></span> · Audio included even when muted. Keep the tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small>

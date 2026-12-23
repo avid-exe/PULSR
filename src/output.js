@@ -1,3 +1,4 @@
+import {setupCaptions} from './captions.js'
 import {releaseBackdrop} from './scenes.js'
 import {releaseRipple} from './ripple.js'
 import {setupClip,clockText} from './clip.js'
@@ -10,7 +11,7 @@ export function clipTime(value,fallback){
   return Number(parts[1]||0)*60+Number(parts[2]||parts[3])+Number('0.'+(parts[4]||0))
 }
 
-export function outputs(audio,graph,redraw) {
+export function outputs(audio,graph,redraw,lyrics) {
   const $=s=>document.querySelector(s)
   const surface=document.createElement('canvas')
   const c=surface.getContext('2d',{alpha:false})
@@ -48,12 +49,14 @@ export function outputs(audio,graph,redraw) {
     placeCard()
   }
   const aspect=$('#aspect'),quality=$('#quality'),container=$('#container')
-  let width,height
+  const captions=setupCaptions(audio,lyrics,redraw)
+  let width,height,overlay
   function resize(){
     const short=Number(quality.value),long=short*16/9
     fps=short===2160?30:60
     width=aspect.value==='wide'?long:short
     height=aspect.value==='vertical'?long:short
+    captions.resize(width,height)
     $('#resolution').textContent=width+' × '+height+' · up to '+fps+' fps'
   }
   aspect.oninput=quality.oninput=resize
@@ -61,15 +64,17 @@ export function outputs(audio,graph,redraw) {
   let lastDraw=0
   function composite(draw,freeze) {
     if(recorder?.capture){
-      if(!busy) recorder.capture(()=>freeze(draw))
+      if(!busy) recorder.capture(()=>freeze(draw,overlay))
       return
     }
     const now=performance.now()
+    captions.preview(draw,now)
     if(!stream || now-lastDraw<1000/fps-2) return
     lastDraw=now
     c.fillStyle='#0a0a0a'
     c.fillRect(0,0,surface.width,surface.height)
     draw(c)
+    if(recorder) overlay?.(c,audio.currentTime)
   }
   function begin(live=true){
     if(surface.width!==width) surface.width=width
@@ -114,6 +119,7 @@ export function outputs(audio,graph,redraw) {
   }
   function lockMedia(locked){
     $('#speedButton').disabled=locked
+    captions.lock(locked)
     lockClip(locked)
     from.disabled=to.disabled=locked
     $('#seek').disabled=locked && Boolean(to.value.trim())
@@ -123,11 +129,12 @@ export function outputs(audio,graph,redraw) {
   function reset(text){
     hideClock()
     if(text===failed && $('#save').hidden) showExport('Export failed','Try 720p in Studio')
-    lockMedia(false)
     status.textContent=text
     record.textContent='Record video'
     record.disabled=busy=false
     recorder=null
+    overlay=undefined
+    lockMedia(false)
     document.body.classList.remove('recording')
     release()
   }
@@ -185,6 +192,7 @@ export function outputs(audio,graph,redraw) {
       const src=audio.src
       const {ctx,analyser}=graph()
       const deferred=$('#backdrop').value!=='Custom video' && document.pictureInPictureElement!==video
+      overlay=captions.painter()
       lockMedia(true)
       status.textContent='Preparing encoder…'
       audio.pause()
