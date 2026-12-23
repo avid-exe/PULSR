@@ -57,3 +57,81 @@ canvas{max-width:340px}input{width:110px}header{font-size:13px}}
   .builder #listen{margin-inline:auto}
   pre{font-size:13px;padding:14px}
 }
+
+#install{
+  --face:var(--ink,#fafafa);--edge:color-mix(in srgb,currentColor 15%,transparent);
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:6%;margin:42px 0 32px;padding:52px 0
+}
+body:has(#install){overflow-x:clip}
+#install::before,#install::after{
+  content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;pointer-events:none
+}
+#install::before{
+  background:radial-gradient(ellipse at 70% 50%,var(--halo),transparent 58%),var(--halo);
+  border-block:1px solid var(--halo)
+}
+#install::after{
+  background:linear-gradient(var(--halo) 1px,transparent 1px),linear-gradient(90deg,var(--halo) 1px,transparent 1px);
+  background-size:32px 32px;mask-image:radial-gradient(ellipse at 65% 50%,black,transparent 76%)
+}
+#install h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.05em;line-height:1.08;margin:0 0 16px}
+.installBody>a{display:inline-block;color:inherit;margin-top:14px;font-size:14px;text-underline-offset:4px}
+.managers,.terminal,.port,.chip{
+  background:var(--halo);border:1px solid var(--edge);border-radius:10px;box-shadow:inset 0 1px #ffffff14
+}
+.managers{display:flex;padding:3px;width:fit-content;margin-bottom:10px}
+#install button{color:inherit;border:0;border-radius:7px;padding:0 14px;height:36px}
+#install button:hover{background:var(--halo)}
+#install :is(button[aria-pressed=true],#copyInstall),.chip{
+  background:var(--face);color:var(--page-bg);box-shadow:0 3px 10px #0002
+}
+.terminal{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding:12px 14px}
+.terminal>span{grid-column:1/-1;font-size:13px;opacity:.76}
+#command{font:14px/1.5 ui-monospace,monospace;user-select:all}
+#copyInstall{display:flex;align-items:center;justify-content:center;gap:6px;min-width:102px}
+#install svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#copyInstall svg{width:16px;stroke-width:1.7}
+.installMap{position:relative;aspect-ratio:3/2}
+.wires{width:100%;position:absolute;inset:0;color:var(--edge)}
+.port,.chip{
+  position:absolute;translate:-50% -50%;display:flex;align-items:center;justify-content:center;
+  aspect-ratio:1;box-shadow:0 0 0 6px var(--halo),0 10px 24px #0001,inset 0 1px #ffffff33
+}
+.port{width:13%;border-radius:24%;background:color-mix(in srgb,var(--face) 10%,var(--page-bg))}
+.port svg{width:48%;stroke-width:1.5}
+.port:nth-child(3){left:50%;top:11.875%}
+.port:nth-child(4){left:10.833%;top:23.75%}
+.port:nth-child(5){left:89.167%;top:23.75%}
+.port:nth-child(6){left:10.833%;top:76.25%}
+.port:nth-child(7){left:89.167%;top:76.25%}
+.port:nth-child(8){left:50%;top:88.125%}
+.chip{top:50%;left:50%;width:28%;border-radius:20%;gap:5%;font:900 3.6cqi system-ui;letter-spacing:.12em;
+  box-shadow:0 0 0 1.3cqi var(--halo),0 0 50px var(--edge)}
+.installMap{container-type:inline-size}
+.chip img{width:17%;filter:invert(1)}
+.light .chip img{filter:none}
+@media(prefers-reduced-motion:no-preference){
+  #install button,.chip{transition:transform .18s,background-color .18s,box-shadow .18s}
+  #copyInstall:hover{transform:translateY(-1px);box-shadow:0 0 0 4px var(--halo)}
+  #install button:active{transform:translateY(1px)}
+  #install:focus-within .chip,.installMap:hover .chip{transform:scale(1.06)}
+  .wires use{stroke:var(--face);stroke-dasharray:4 235;animation:signal 4s linear infinite}
+}
+@keyframes signal{to{stroke-dashoffset:-239}}
+@media(max-width:920px){
+  #install{gap:24px;grid-template-columns:1.2fr 1fr}
+  #command{font-size:13px}
+}
+@media(max-width:760px){
+  #install{grid-template-columns:100%;padding:36px 0}
+  .installMap{width:min(100%,360px);margin:auto}
+  .installBody{width:min(100%,500px);margin:auto}
+}
+@media(max-width:440px){
+  #install button{padding-inline:10px}
+  .terminal{padding:10px;gap:8px}
+  .terminal>span{grid-column:1}
+  #command{grid-column:1/-1;grid-row:2}
+  #copyInstall{grid-column:2;grid-row:1;min-width:94px}
+}

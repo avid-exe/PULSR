@@ -26,8 +26,33 @@
 <div class="preview"><canvas aria-label="Your widget"></canvas><div class="style-picker"><div id="variants" role="group" aria-label="Visualizer style"></div><output id="styleName">Orbit</output></div></div>
 </section>
 <div class="exampleTitle"><h2 id="guide"></h2><button class="copy" id="copy">Copy code</button></div>
-<p id="help"></p><pre><code></code></pre>
-<h2 id="install">Package installation</h2><pre>npm install pulsr-visualizer</pre>
+<p id="help"></p><pre><code id="exampleCode"></code></pre>
+<section id="install" aria-labelledby="installTitle">
+  <div class="installBody">
+    <h2 id="installTitle">Add PULSR to your site</h2>
+    <p>One package for JavaScript and React.<br>Five visualizers, no runtime dependencies.</p>
+    <div class="managers" role="group" aria-label="Package manager">
+      <button aria-pressed="true">npm</button>
+      <button aria-pressed="false">pnpm</button>
+      <button aria-pressed="false">Yarn</button>
+      <button aria-pressed="false">Bun</button>
+    </div>
+    <div class="terminal">
+      <span>Run in your project</span>
+      <code id="command">npm install pulsr-visualizer</code>
+      <button id="copyInstall" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg><span>Copy</span></button>
+    </div>
+    <a href="https://www.npmjs.com/package/pulsr-visualizer">View on npm</a>
+  </div>
+  <div class="installMap" aria-hidden="true">
+    <svg viewBox="0 0 480 320" class="wires">
+      <path id="routes" d="M240 38V282M52 76v32q0 28 28 28h320q28 0 28-28V76M52 244v-32q0-28 28-28h320q28 0 28 28v32"/>
+      <use href="#routes"/>
+    </svg>
+    <div class="chip"><img src="/icon.svg" alt="">PULSR</div>
+    <div class="port"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg></div>
+  </div>
+</section>
 <p>For React 18 or later, pass an AnalyserNode from your player. For a portfolio badge, supply twelve values ordered from bass to treble. Uint8Array uses 0–255, regular arrays use 0–1. Call destroy() on unmount.</p>
 <a href="https://github.com/avid-exe/PULSR#add-pulsr-to-your-site">Integration guide</a></main>
 <!-- site footer -->

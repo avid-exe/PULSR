@@ -49,7 +49,7 @@ function refresh(){
   const options=JSON.stringify({variant,sensitivity,effects})
   const format=$('#format input:checked').value
   $('#guide').textContent=format+' example'
-  const code=$('code')
+  const code=$('#exampleCode')
   if(format==='React'){
     $('#help').textContent='Install the package below and pass your existing analyser.'
     code.textContent=`import {useEffect, useRef} from 'react'
@@ -135,10 +135,34 @@ audio.onplay=audio.onpause=()=>{
   button.title=caption
   button.querySelector('path').setAttribute('d',audio.paused?'M7 4v16l13-8Z':'M6 5h4v14H6zM14 5h4v14h-4z')
 }
+function bindCopy(button,code){
+  const label=button.querySelector('span') || button
+  const initial=label.textContent
+  let timer
+  button.onclick=async()=>{
+    try {await navigator.clipboard.writeText(code.textContent);label.textContent='Copied'}
+    catch {getSelection().selectAllChildren(code);label.textContent='Selected'}
+    clearTimeout(timer)
+    timer=setTimeout(()=>label.textContent=initial,1600)
+  }
+}
 if($('#copy')){
-  $('#copy').onclick=async()=>{
-    try {await navigator.clipboard.writeText($('code').textContent);$('#copy').textContent='Copied'}
-    catch {getSelection().selectAllChildren($('code'));$('#copy').textContent='Selected'}
+  bindCopy($('#copy'),$('#exampleCode'))
+  bindCopy($('#copyInstall'),$('#command'))
+  const managers=document.querySelectorAll('.managers button')
+  for(const manager of managers){
+    manager.onclick=()=>{
+      for(const item of managers) item.setAttribute('aria-pressed',String(item===manager))
+      const name=manager.textContent.toLowerCase()
+      $('#command').textContent=name+(name==='npm'?' install':' add')+' pulsr-visualizer'
+      $('#copyInstall span').textContent='Copy'
+    }
+  }
+  for(const name of styles){
+    const port=document.createElement('div')
+    port.className='port'
+    port.innerHTML='<svg viewBox="0 0 24 24"><path d="'+styleIcons[name]+'"/></svg>'
+    $('.installMap').append(port)
   }
   document.querySelectorAll('input,select').forEach(el=>{if(!el.closest('#effects')) el.oninput=refresh})
 }
