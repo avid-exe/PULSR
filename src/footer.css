@@ -86,10 +86,10 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
 .preferences button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--halo);color:var(--ink,white)}
 .preferences [aria-checked=true] .off,.preferences [aria-checked=false] .on{display:none}
 .light .preferences{color:#555}
-.pixelLogo{display:block;width:100%;margin-top:clamp(42px,5vw,72px);color:var(--ink,white);fill:currentColor;shape-rendering:crispEdges}
-.pixelLogo rect{opacity:.065}
+.footerLogo{display:block;width:100%;margin-top:clamp(42px,5vw,72px);color:var(--ink,white);fill:currentColor;font:800 22px/1 system-ui;letter-spacing:.16em}
+.footerLogo .trail rect{opacity:0}
 @media(hover:hover){
-  .pixelLogo rect:hover{opacity:.8;transition-duration:60ms}
+  .footerLogo .trail rect:hover{opacity:.8;transition-duration:60ms}
 }
 .open,.copy,#resetFx{
   display:inline-flex;align-items:center;justify-content:center;width:fit-content;min-width:137px;min-height:46px;
@@ -178,7 +178,7 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
   }
 }
 @media(prefers-reduced-motion:no-preference){
-  .pixelLogo rect{transition:opacity .9s cubic-bezier(.2,.7,.2,1)}
+  .footerLogo .trail rect{transition:opacity .9s cubic-bezier(.2,.7,.2,1)}
   .open::after{transition:opacity .2s,background-position .65s ease-out}
   html{scroll-behavior:smooth}
   body>header a::after{transition:scale .2s}

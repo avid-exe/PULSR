@@ -160,25 +160,20 @@ revealNote()
 
 const footer=$('.siteFooter')
 if(footer){
-  const logo=$('.pixelLogo')
-  const letters=[
-    ['11110','10001','11110','10000','10000'],
-    ['10001','10001','10001','10001','01110'],
-    ['10000','10000','10000','10000','11111'],
-    ['01111','10000','01110','00001','11110'],
-    ['11110','10001','11110','10010','10001']
-  ]
-  letters.forEach((rows,i)=>rows.forEach((row,y)=>{
-    for(let x=0;x<row.length;x++){
-      if(row[x]==='0') continue
-      const pixel=document.createElementNS(logo.namespaceURI,'rect')
-      pixel.setAttribute('x',i*6+x)
-      pixel.setAttribute('y',y)
-      pixel.setAttribute('width',1)
-      pixel.setAttribute('height',1)
-      logo.append(pixel)
+  // The brand silhouette clips the hover tiles, leaving the resting logo smooth.
+  const trail=$('.footerLogo .trail')
+  if(matchMedia('(any-hover:hover)').matches){
+    for(let y=0;y<26;y+=4){
+      for(let x=0;x<121;x+=4){
+        const tile=document.createElementNS(trail.namespaceURI,'rect')
+        tile.setAttribute('x',x)
+        tile.setAttribute('y',y)
+        tile.setAttribute('width',4)
+        tile.setAttribute('height',4)
+        trail.append(tile)
+      }
     }
-  }))
+  }
 
   // Route interface ticks straight to the output so they never drive the meter.
   const sound=$('#sounds'),key='pulsr.sounds'
@@ -222,7 +217,7 @@ if(footer){
   })
   document.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse') return
-    const target=e.target.closest(interactive+',.pixelLogo rect')
+    const target=e.target.closest(interactive+',.footerLogo .trail rect')
     if(target&&!target.contains(e.relatedTarget)) tick(false)
   })
   if('IntersectionObserver' in window){

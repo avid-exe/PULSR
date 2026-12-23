@@ -16,8 +16,7 @@ main{display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(36px,6vw,88px);alig
   background:radial-gradient(circle,currentColor 1px,transparent 1.2px) center/12px 12px;
   mask-image:radial-gradient(ellipse closest-side,black 40%,transparent);opacity:.14
 }
-.print .stamp{position:absolute;left:0;right:0;top:0}
-.print .stamp:last-child{top:auto;bottom:0}
+.print .stamp{position:absolute;left:0;right:0;bottom:0}
 .stamp,time,#variants span{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--muted)}
 .stamp{justify-content:space-between}
 canvas{display:block;width:100%;aspect-ratio:1;height:auto;margin:-4px 0}
