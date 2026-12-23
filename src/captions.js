@@ -68,7 +68,7 @@ function wordClips(c,layout,cue){
       if(start<0 || offsets[start]>=word.end) continue
       const end=offsets.findIndex(n=>n>=word.end)
       const a=edge(start),b=edge(end<0?row.length:end)
-      clips[j][i]={left:Math.min(a,b),width:Math.abs(b-a)}
+      clips[j][i]={left:Math.min(a,b),width:Math.abs(b-a),text:row.slice(start,end<0?row.length:end)}
     }
   }
   return clips
@@ -114,10 +114,17 @@ export function captionPainter({lines,delay,size,x,y,motion,highlight}){
       const box=current?.[i]
       if(box){
         c.save()
+        // Draw only the shadow of the isolated word so the halo can extend
+        // past the clip without colouring neighbouring glyphs.
+        c.shadowOffsetX=width*2
+        c.shadowOffsetY=0
+        c.shadowColor=accent
+        c.shadowBlur=layout.px*.36
+        c.fillText(box.text,box.left+box.width/2-width*2,baseline,box.width)
+        c.shadowBlur=c.shadowOffsetX=0
         c.beginPath()
         c.rect(box.left,baseline-layout.step/2,box.width,layout.step)
         c.clip()
-        c.shadowBlur=c.shadowOffsetY=0
         c.fillStyle=accent
         c.fillText(text,layout.x,baseline,layout.max)
         c.restore()

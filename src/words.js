@@ -1,3 +1,40 @@
+// Only correct an early cue if the file also runs longer by the silent intro.
+// The return value uses the same tenths of a second as the timing controls.
+export function introDelay(silence,extra,firstCue){
+  if(!(silence>=.4 && silence<=5 && extra>0 && Math.abs(extra-silence)<=.55)) return 0
+  if(!(firstCue>=0 && firstCue<silence-.15)) return 0
+  return Math.round(silence*10)
+}
+
+export function leadingSilence(samples,rate){
+  const step=Math.round(rate/100)
+  let consecutive=0
+  for(let i=0;i+step<=Math.min(samples.length,rate*5.05);i+=step){
+    let energy=0
+    for(let n=i;n<i+step;n++) energy+=samples[n]*samples[n]
+    consecutive=energy/step>1e-5 ? consecutive+1 : 0
+    if(consecutive===3) return (i-2*step)/rate
+  }
+  return 0
+}
+
+// Bound decoding to the beginning of the MP3, skipping any embedded cover art.
+export async function inspectIntro(file){
+  if(!file || !/\.mp3$/i.test(file.name)) return 0
+  try{
+    const header=new Uint8Array(await file.slice(0,10).arrayBuffer())
+    const start=String.fromCharCode(...header.slice(0,3))==='ID3'
+      ? 10+header.slice(6,10).reduce((size,byte)=>size*128+(byte&127),0) : 0
+    const data=await file.slice(start,start+256*1024).arrayBuffer()
+    const context=new OfflineAudioContext(1,1,16000)
+    const audio=await context.decodeAudioData(data)
+    let silence=Infinity
+    for(let i=0;i<audio.numberOfChannels;i++)
+      silence=Math.min(silence,leadingSilence(audio.getChannelData(i),audio.sampleRate))
+    return silence
+  }catch{return 0}
+}
+
 export function currentLine(lines,seconds){
   // Browsers can land a sample before an exact seek. LRC precision is 1 ms.
   seconds=Math.round(seconds*1000)/1000

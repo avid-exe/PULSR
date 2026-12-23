@@ -414,7 +414,7 @@ function load(file) {
   $('#now').textContent=$('#end').textContent='0:00'
   $('#name').textContent=file ? file.name.replace(/\.[^.]+$/,'') : 'Night Signal'
   $('#name').title=$('#name').textContent
-  $('#source').textContent=file ? 'LOCAL FILE' : 'DEMO TRACK'
+  $('#source').hidden=!!file
   samples.fill(0)
   levels.fill(0)
   detectImpact=createImpact()
@@ -437,7 +437,7 @@ function sync() {
     play.querySelector('path').setAttribute('d',paused?'M6 4L19 12L6 20Z':'M6 5h4v14H6zM14 5h4v14h-4z')
   }
   message.textContent=audio.error?'Could not play this track. Try another audio file.'
-    :paused?'Press play or drop an audio file':'Playing locally · 12 frequency bands'
+    :paused && !currentFile?'Press play or drop an audio file':''
   cancelAnimationFrame(frame)
   if(!paused) frame=requestAnimationFrame(animate)
 }

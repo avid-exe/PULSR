@@ -1,4 +1,4 @@
-import {currentLine,timeWords,wordIndex,wordSpans} from './words.js'
+import {currentLine,timeWords,wordIndex,wordSpans,introDelay,inspectIntro} from './words.js'
 export {currentLine}
 
 const signature=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
@@ -101,7 +101,7 @@ export function setupLyrics(audio,studio){
   }
   function center(){
     const row=list.children[active]
-    if(row && !reader.hidden && studio.open && studio.dataset.tool==='lyrics')
+    if(row && !row.hidden && !reader.hidden && studio.open && studio.dataset.tool==='lyrics')
       list.scrollTop=row.offsetTop-(list.clientHeight-row.offsetHeight)/2
   }
   new ResizeObserver(center).observe(list)
@@ -112,7 +112,13 @@ export function setupLyrics(audio,studio){
     if(previous===word) return
     for(const target of targets){
       target.children[previous]?.classList.remove('singing')
-      target.children[word]?.classList.add('singing')
+      const span=target.children[word]
+      span?.classList.add('singing')
+      if(span && target!==list.children[active] && target.scrollHeight>target.clientHeight){
+        const top=span.getBoundingClientRect().top-target.getBoundingClientRect().top
+        if(top<0 || top+span.offsetHeight>target.clientHeight)
+          target.scrollTop+=top-(target.clientHeight-span.offsetHeight)/2
+      }
     }
     previous=word
   }
@@ -120,7 +126,8 @@ export function setupLyrics(audio,studio){
     const cue=lines[active],row=list.children[active]
     const text=show.checked && !audio.ended && !audio.error ? cue?.text || '' : ''
     line.textContent=full.textContent=text
-    line.hidden=full.hidden=!text
+    line.hidden=!(show.checked && lines.length && !audio.error && !audio.ended)
+    full.hidden=!text
     targets=[]
     previous=-1
     if(!row) return
@@ -159,6 +166,7 @@ export function setupLyrics(audio,studio){
   function timing(value){
     delay=Math.max(-100,Math.min(100,value))
     offset.textContent=(delay>0?'+':'')+(delay/10).toFixed(1)+' s'
+    el('introNote').hidden=!selected?.autoDelay || delay!==selected.autoDelay
     if(selected) selected.delay=delay
     audio.dispatchEvent(new Event('lyricschange'))
     tick()
@@ -210,6 +218,10 @@ export function setupLyrics(audio,studio){
     if(!timed.some(row=>row.text) && !plain){
       status.textContent=item.instrumental?'This version is instrumental.':'No readable lyrics for this version.'
       return
+    }
+    if(entry.delay==null && entry.silence){
+      entry.autoDelay=introDelay(entry.silence,audio.duration-item.duration,timed.find(row=>row.text)?.time)
+      entry.delay=entry.autoDelay
     }
     selected=entry
     if(track) cache.set(track,entry)
@@ -272,19 +284,22 @@ export function setupLyrics(audio,studio){
         status.textContent=ranked.some(r=>r.item.instrumental)?'Instrumental version found. Try another title or artist.':'No match. Check the title and artist or open a local .lrc file.'
         return
       }
+      const silence=choices.some(r=>r.exact && r.timed && audio.duration-r.item.duration>.15)
+        ? await inspectIntro(track) : 0
+      if(id!==version) return
       const back=document.createElement('button')
       back.textContent='Edit search'
       back.onclick=()=>page('search','')
       matches.append(back)
-      for(const {item,timed} of choices){
+      for(const {item,timed,exact} of choices){
         const row=document.createElement('button'),detail=document.createElement('span')
         row.textContent=[item.trackName,item.artistName].filter(Boolean).join(' — ')
         detail.textContent=[item.hasWordSync?'Word synced':timed?'Synced':'Text only',Number.isFinite(item.duration)?clock(item.duration):'',item.albumName].filter(value=>value && value!=='null').join(' · ')
         row.append(detail)
-        row.onclick=()=>open({item})
+        row.onclick=()=>open({item,silence:exact?silence:0})
         matches.append(row)
       }
-      if(choices[0].exact && choices[0].timed && track) open({item:choices[0].item})
+      if(choices[0].exact && choices[0].timed && track) open({item:choices[0].item,silence})
       else page('matches','Choose a version. Track length '+(Number.isFinite(audio.duration)?clock(audio.duration):'unknown')+'.')
     }catch{
       if(id===version) status.textContent=Date.now()<retryAfter

@@ -2,8 +2,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parseLrc,currentLine} from '../src/lyrics.js'
 import {parseLyricsfile} from '../src/lyricsfile.js'
-import {timeWords,wordIndex} from '../src/words.js'
+import {timeWords,wordIndex,introDelay,leadingSilence} from '../src/words.js'
 import {captionPainter} from '../src/captions.js'
+
+test('silent MP3 padding only shifts cues when the duration and intro agree',()=>{
+  const samples=new Float32Array(32000)
+  samples[1280]=.5
+  samples.fill(.25,25600)
+  const silence=leadingSilence(samples,16000)
+  assert.equal(silence,1.6)
+  assert.equal(introDelay(silence,1.345,.13),16)
+  assert.equal(introDelay(silence,1.345,1.73),0)
+  assert.equal(introDelay(silence,0,.13),0)
+  assert.equal(introDelay(silence,3,.13),0)
+  assert.equal(leadingSilence(samples.fill(0),16000),0)
+  assert.equal(leadingSilence(samples.fill(.25),16000),0)
+})
 
 test('enhanced LRC keeps offsets, repeated cues and the untagged opening word',()=>{
   const lines=parseLrc('[offset:100]\n[00:02][00:12]North <00:02.70>East <00:03.30>South<00:04>')
@@ -45,10 +59,13 @@ test('LRCLIB native timestamps include silent gaps and repeated words',()=>{
 
 test('captions highlight only the active word after wrapping and timing adjustment',()=>{
   const lines=parseLrc('[00:00]<00:00>One   <00:01>Two <00:02>Three')
-  const boxes=[],colors=[],stack=[]
+  const boxes=[],colors=[],glows=[],stack=[]
   const c={canvas:{width:100,height:140},save(){stack.push(this.fillStyle)},restore(){this.fillStyle=stack.pop()},
     beginPath(){},rect(...box){boxes.push(box)},clip(){},
-    strokeText(){},fillText(){if(this.fillStyle!=='#bcbcc5') colors.push(this.fillStyle)},
+    strokeText(){},fillText(text){
+      if(this.shadowOffsetX && this.shadowBlur) glows.push([text,this.shadowColor])
+      if(this.fillStyle!=='#bcbcc5') colors.push(this.fillStyle)
+    },
     measureText:s=>({width:s.length*10})}
   const opts={lines,delay:.2,x:50,y:50,size:100,motion:false,highlight:true}
   const paint=captionPainter(opts)
@@ -56,6 +73,7 @@ test('captions highlight only the active word after wrapping and timing adjustme
   paint(c,1.2,false,'#ff7788')
   paint(c,2.2,false,'#ffffff')
   assert.deepEqual(colors,['#fff296','#ff7788','#ffffff'])
+  assert.deepEqual(glows,[['One','#fff296'],['Two','#ff7788'],['Three','#ffffff']])
   assert.deepEqual(boxes.map(([x,,width])=>[x,width]),[[15,30],[55,30],[25,50]])
   assert.ok(boxes[2][1]>boxes[1][1])
   captionPainter({...opts,highlight:false})(c,1.3)
