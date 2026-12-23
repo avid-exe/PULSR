@@ -98,7 +98,7 @@ body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:n
 .immersive main{height:100%;grid-template-rows:100%;place-items:center;touch-action:manipulation}
 .immersive main canvas{width:82%;height:70%}
 
-dialog{--pad:20px;color:#eeeeee;background:transparent;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:#434343 transparent;scroll-padding-top:72px;overscroll-behavior:contain}
+dialog{overflow:auto;--pad:20px;color:#eeeeee;background:transparent;border:1px solid #ffffff20;border-radius:20px;width:min(420px,94vw);max-height:88dvh;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:#434343 transparent;scroll-padding-top:72px;overscroll-behavior:contain}
 dialog::backdrop{background:#030303b0}
 dialog h2{font-size:22px;margin:0;letter-spacing:-.02em}
 dialog .bar,dialog label,dialog li{display:flex;align-items:center;justify-content:space-between;gap:4px}
