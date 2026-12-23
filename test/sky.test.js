@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createSky} from '../src/sky.js'
 import {patternSettings,backgrounds} from '../src/backgrounds.js'
+import {backgroundIcons} from '../src/icons.js'
 import {createPatterns} from '../src/patterns.js'
 
 function frame(mode,energy,scale,opacity){
@@ -65,6 +66,7 @@ function recorder(){
 for(const name of Object.keys(createPatterns())){
   test(name+' reacts to audio and respects opacity, reduced motion and recorded timing',()=>{
     const settings=patternSettings(name)
+    assert.ok(backgroundIcons[name])
     function draw(energy,motion=true,opacity=settings.opacity){
       const {c,marks}=recorder()
       const phase=createSky()(c,new Float32Array(12).fill(energy),colors,1,.05,240,false,

@@ -27,9 +27,18 @@ Interaction references from Open UI include the [speed picker](https://github.co
 - Start a live link while playing. Anyone with the link can see the visualizer. Choose OBS transparent and paste the link into an OBS Browser Source. The server relays 12 levels, palette, size, sensitivity and style, never the song, artwork or title. Remote Waveform approximates the shape from level data. Keep the sender tab visible. Links are temporary, tied to one server instance and limited to 60 viewers. A restart, network change, different server instance or deployment can interrupt viewing. Create a new link if disconnected.
 - Install from your browser on HTTPS. After the first online load the player, demo and local file reader work offline. Live sharing and missing-cover lookup require a network. The opt-in lookup sends artist and title tags to [MusicBrainz](https://musicbrainz.org/) and requests artwork from the [Cover Art Archive](https://coverartarchive.org/). Availability and matches vary.
 
-### Grid background
+### Reactive backgrounds
 
-Choose **Background → Grid** to adjust square size and line opacity. At 0% opacity, only the intersections glimmer. Use **Shockwaves** in Beat effects to control how strongly bass bends the grid. **Reset grid** restores 100% size and 12% opacity. The settings carry over to preset links and exports.
+Open **Background** and hover over an icon or focus it with the keyboard to see its name. Touch devices show the selected name. Stars is the default.
+
+| Background | Response to music | Controls |
+| --- | --- | --- |
+| Grid | Lines brighten on bass hits and intersections glimmer with higher frequencies. At zero line opacity the glints remain. | Square size, line opacity |
+| Liquid silk | Bass deepens the folds, mids drive the flow and treble catches the highlights. | Folds, flow speed, silk opacity |
+| Topography | Bass shifts the contours while mids move the terrain and shape its ridges. | Line spacing, drift speed, line opacity |
+| Dot matrix | Groups of dots pulse in size and brightness across twelve frequency bands. | Dot spacing, dot size, dot opacity |
+
+Use **Shockwaves** in Beat effects to adjust how strongly the background ripples. Each pattern saves its own settings locally. Reset restores just the selected pattern. Preset links and exports include the active settings. With reduced motion enabled, patterns stay still.
 
 ## Add PULSR to your site
 

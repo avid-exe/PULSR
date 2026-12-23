@@ -1,6 +1,6 @@
 import {setupPatterns} from './backgrounds.js'
 import {setupControls} from './controls.js'
-import {styleIcons} from './icons.js'
+import {styleIcons,backgroundIcons} from './icons.js'
 import {interpolate} from './interpolate.js'
 import {beat} from './effects.js'
 import {setupStudio} from './studio.js'
@@ -583,12 +583,13 @@ for(const select of document.querySelectorAll('dialog select')) {
   legend.textContent=row.firstChild.textContent
   const items=document.createElement('div')
   group.append(legend,items)
-  if(select===mode){
+  const icons=select===mode ? styleIcons : select===bg ? backgroundIcons : null
+  if(icons){
     group.classList.add('style-picker')
     const current=document.createElement('span')
-    current.textContent=mode.value
+    current.textContent=select.value
     legend.append(current)
-    mode.addEventListener('change',()=>current.textContent=mode.value)
+    select.addEventListener('change',()=>current.textContent=select.value)
   }
   for(const option of select.options) {
     const label=document.createElement('label')
@@ -611,10 +612,10 @@ for(const select of document.querySelectorAll('dialog select')) {
       caption.textContent=option.textContent.split(' ')[0]
     }
     if(select.id==='sleep') input.setAttribute('aria-label',option.textContent)
-    if(select===mode){
+    if(icons){
       input.setAttribute('aria-label',option.textContent)
       label.dataset.name=option.textContent
-      caption.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+styleIcons[option.value]+'"/></svg>'
+      caption.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[option.value]+'"/></svg>'
     }
     label.append(input,caption)
     items.append(label)

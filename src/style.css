@@ -270,15 +270,27 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 #studio section{padding:12px 0 8px}
 #studio #more .bar{margin:12px 0 0}
 #studio #more a{font-size:12px}
-#studio #art .choices div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:6px}
-#studio #art .choices label{grid-column:span 2;min-width:0}
-#studio #art .choices label:has([value^="Custom"]){grid-column:span 3}
-@media(max-width:350px){
-  #studio #art .choices label{grid-column:span 3}
-  #studio #art .choices label:has([value="Blurred cover"]){grid-column:span 6}
+#studio #art .choices div{grid-template-columns:repeat(8,minmax(0,1fr))}
+#studio #art .choices{margin-bottom:24px}
+#studio #art .choices label::after{top:calc(100% + 2px)}
+@media(hover:hover) and (pointer:fine) and (min-width:421px){
+  #studio #art .choices legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+#studio[data-tool=art]{scroll-padding-top:52px}
+#studio #art .choices [value="Dot matrix"]+span svg{stroke-width:3}
 #studio #art .choices input{inset:0;height:100%}
-#studio #art .choices span{padding:0}
+#studio #art .choices label span{height:34px}
+#studio #art .choices svg{width:18px;height:18px}
+#studio #art .choices :checked+span svg{color:var(--accent)}
+@media(max-width:420px),(pointer:coarse),(hover:none){
+  #studio #art .choices div{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px}
+  #studio #art .choices label span{height:38px}
+  #studio #art .choices{margin-bottom:12px}
+  #studio #art .choices legend{font-size:0}
+  #studio #art .choices legend span{display:inline;float:left}
+  #studio #art .choices label:nth-child(5)::after{left:0;transform:none}
+  #studio #art .choices label:nth-child(4)::after{left:auto;right:0;transform:none}
+}
 #studio .bar button:not(.dismiss){font-size:12px;padding-inline:5px}
 #studio #outputs .choices div{width:72%}
 #studio #options .style-picker legend span{display:inline}

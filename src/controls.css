@@ -25,8 +25,6 @@ fieldset.choices{border:0;min-width:0;padding:0;margin:0 0 16px}
 @media(hover:hover){.choices label:hover input:not(:checked)+span{background:#ffffff0d;color:white}}
 @media(max-width:420px){
   .choices label span{padding-inline:4px;font-size:12px}
-  dialog .choices div:has([name=backdrop]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
-  dialog .choices div:has([name=backdrop]) input{inset:0;height:100%}
   dialog .choices label:has([name=sleep]) span{padding-inline:0}
 }
 @media(forced-colors:active){.choices input:checked+span{outline:2px solid Highlight}}
