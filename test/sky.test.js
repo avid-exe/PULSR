@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createSky} from '../src/sky.js'
-import {patternSettings,backgrounds} from '../src/backgrounds.js'
-import {backgroundIcons} from '../src/icons.js'
-import {createPatterns} from '../src/patterns.js'
+import {createSky} from '../src/visualizer/sky.js'
+import {patternSettings,backgrounds} from '../src/visualizer/backgrounds.js'
+import {backgroundIcons} from '../src/ui/icons.js'
+import {createPatterns} from '../src/visualizer/patterns.js'
 
 function frame(mode,energy,scale,opacity){
   const lines=[],lights=[],starts=[]

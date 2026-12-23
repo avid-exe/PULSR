@@ -16,11 +16,11 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "build": "node build.js",
+    "build": "node scripts/build.js",
     "prepack": "npm run build",
     "dev": "npm start",
     "prestart": "npm run build",
-    "start": "node server.js",
+    "start": "node scripts/server.js",
     "test": "node --test"
   },
   "engines": {

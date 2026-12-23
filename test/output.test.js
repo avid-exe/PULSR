@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {clipTime} from '../src/output.js'
+import {clipTime} from '../src/export/output.js'
 
 test('recording times accept a playhead fallback, seconds and fractional timestamps',()=>{
   assert.equal(clipTime('',23),23)
@@ -11,7 +11,7 @@ test('recording times accept a playhead fallback, seconds and fractional timesta
   for(const bad of ['1:60','-1','3:','abc']) assert.ok(Number.isNaN(clipTime(bad)))
 })
 
-import {clockText,videoRate,setupClip} from '../src/clip.js'
+import {clockText,videoRate,setupClip} from '../src/export/clip.js'
 
 test('clip markers round-trip timestamps and share target rates with the encoder',()=>{
   for(const seconds of [0,1.001,3.05,59.999,60,130.25,3600]){

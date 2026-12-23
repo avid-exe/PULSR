@@ -1,9 +1,9 @@
-import {settings} from './effects.js'
-import {createMeter,createImpact} from './spectrum.js'
-import {scene} from './scenes.js'
-import {releaseRipple} from './ripple.js'
-import {palettes} from './ring.js'
-import {artwork} from './cover.js'
+import {settings} from '../visualizer/effects.js'
+import {createMeter,createImpact} from '../audio/spectrum.js'
+import {scene} from '../visualizer/scenes.js'
+import {releaseRipple} from '../visualizer/ripple.js'
+import {palettes} from '../visualizer/ring.js'
+import {artwork} from '../audio/cover.js'
 
 export {createMeter, palettes}
 

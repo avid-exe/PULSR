@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {interpolate} from '../src/interpolate.js'
+import {interpolate} from '../src/export/interpolate.js'
 
 test('output frames interpolate between irregular preview samples without moving peaks',()=>{
   const point=x=>({frame:[Float32Array.of(x),null,1,x,null,'Twin Peaks',1,null,x],

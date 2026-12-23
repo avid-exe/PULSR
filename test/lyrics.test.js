@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fileTags,parseLrc,currentLine,rankMatches,searchLyrics} from '../src/lyrics.js'
+import {fileTags,parseLrc,currentLine,rankMatches,searchLyrics} from '../src/lyrics/lyrics.js'
 
 test('file tags use the basename and keep hyphens inside artist and title',()=>{
   assert.deepEqual(fileTags('04. A-B - C - Mix.mp3'),{artist:'A-B',title:'C - Mix'})

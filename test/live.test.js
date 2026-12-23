@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import server from '../api/live.js'
 import {WebSocket} from 'ws'
-import {styles} from '../src/scenes.js'
+import {styles} from '../src/visualizer/scenes.js'
 test('a viewer can receive bands but cannot publish', {timeout:5000},async t=>{
   server.listen(0,'127.0.0.1')
   await once(server,'listening')

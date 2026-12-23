@@ -1,23 +1,23 @@
-import {captionTime} from './captions.js'
-import {setupPatterns} from './backgrounds.js'
-import {setupLyrics} from './lyrics.js'
+import {captionTime} from '../lyrics/captions.js'
+import {setupPatterns} from '../visualizer/backgrounds.js'
+import {setupLyrics} from '../lyrics/lyrics.js'
 import {setupControls} from './controls.js'
-import {styleIcons,backgroundIcons} from './icons.js'
-import {interpolate} from './interpolate.js'
-import {beat} from './effects.js'
+import {styleIcons,backgroundIcons} from '../ui/icons.js'
+import {interpolate} from '../export/interpolate.js'
+import {beat} from '../visualizer/effects.js'
 import {setupStudio} from './studio.js'
-import {snapshot} from './twin.js'
-import {editor} from './editor.js'
-import {createMeter,createImpact} from './spectrum.js'
-import {scene,backdrop,releaseBackdrop} from './scenes.js'
-import {lookup} from './lookup.js'
-import {palettes} from './ring.js'
-import {demoSource} from './demo-source.js'
-import {createSky} from './sky.js'
-import {artwork} from './cover.js'
+import {snapshot} from '../visualizer/twin.js'
+import {editor} from '../ui/editor.js'
+import {createMeter,createImpact} from '../audio/spectrum.js'
+import {scene,backdrop,releaseBackdrop} from '../visualizer/scenes.js'
+import {lookup} from '../audio/lookup.js'
+import {palettes} from '../visualizer/ring.js'
+import {demoSource} from '../audio/demo-source.js'
+import {createSky} from '../visualizer/sky.js'
+import {artwork} from '../audio/cover.js'
 
-import {share} from './share.js'
-import {outputs} from './output.js'
+import {share} from '../live/share.js'
+import {outputs} from '../export/output.js'
 import {slidingPanel} from './panel.js'
 import {setupQueue} from './queue.js'
 
@@ -358,7 +358,7 @@ async function readCover(file,id) {
   const controller=search=new AbortController()
   $('#match').textContent=''
   try {
-    const {embeddedCover}=await import('./metadata.js')
+    const {embeddedCover}=await import('../audio/metadata.js')
     const data=await embeddedCover(file)
     if(id!==revision || controller.signal.aborted) return
     lyrics.tags(data)

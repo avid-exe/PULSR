@@ -1,4 +1,4 @@
-import {attach} from './api/live.js'
+import {attach} from '../api/live.js'
 import http from 'node:http'
 import {readFile} from 'node:fs/promises'
 
@@ -11,7 +11,7 @@ attach(http.createServer(async (req, res) => {
   const file = path === '/' ? '/index.html' : path
   if (/^\/((watch|about|developers)\.html|pulsr\.js|app\.webmanifest|sw\.js|(192|512)\.png|index\.html|icon\.svg|src\/[a-z-]+\.(js|css)|fonts\/[a-z-]+\.woff2|font-licenses\.txt)$/.test(file)) {
     try {
-      const data = await readFile(new URL('./dist' + file, import.meta.url))
+      const data = await readFile(new URL('../dist' + file, import.meta.url))
       res.writeHead(200, {'Content-Type': types[file.split('.').pop()] + '; charset=utf-8'})
       return res.end(data)
     } catch {}

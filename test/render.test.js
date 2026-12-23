@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {backdrop,releaseBackdrop} from '../src/scenes.js'
-import {bandPosition,sampleBand} from '../src/spectrum.js'
+import {backdrop,releaseBackdrop} from '../src/visualizer/scenes.js'
+import {bandPosition,sampleBand} from '../src/audio/spectrum.js'
 
 test('cached Orbit positions match the original interpolation on all 15 paths',()=>{
   const bands=Float32Array.from({length:12},(_,i)=>Math.sin(i)**2)

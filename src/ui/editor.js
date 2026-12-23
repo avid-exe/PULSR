@@ -1,4 +1,4 @@
-import {settings} from './effects.js'
+import {settings} from '../visualizer/effects.js'
 
 export function editor(box,change) {
   const names={shock:'Shockwaves',particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}

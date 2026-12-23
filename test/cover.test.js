@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {paletteFromPixels} from '../src/cover.js'
+import {paletteFromPixels} from '../src/audio/cover.js'
 
 test('invisible pixels do not influence artwork colours',()=>{
   assert.equal(paletteFromPixels(Uint8Array.of(255,0,0,0)),null)

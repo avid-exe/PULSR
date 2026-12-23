@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {captionTime,captionPainter,layoutCaption} from '../src/captions.js'
-import {parseLrc} from '../src/lyrics.js'
+import {captionTime,captionPainter,layoutCaption} from '../src/lyrics/captions.js'
+import {parseLrc} from '../src/lyrics/lyrics.js'
 
 function context(width,height){
   return {

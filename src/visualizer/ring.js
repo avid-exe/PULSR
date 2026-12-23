@@ -1,4 +1,4 @@
-import {contour,bandPosition,sampleBand} from './spectrum.js'
+import {contour,bandPosition,sampleBand} from '../audio/spectrum.js'
 
 export const palettes = [
   ['#78e7ff','#8772ff','#ff86d8'],

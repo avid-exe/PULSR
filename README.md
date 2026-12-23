@@ -168,18 +168,27 @@ Press Play to hear **Night Signal**, an original loop generated in your browser.
 
 ## How it works
 
-The Web Audio analyser produces 2,048-point FFT data. [The meter](src/spectrum.js) converts decibels to power, groups the bins into twelve frequency bands and smooths their release. [The renderer](src/ring.js) draws the spectrum and record label on a canvas. Volume and mute apply after analysis so you can watch silently.
+The Web Audio analyser produces 2,048-point FFT data. [The meter](src/audio/spectrum.js) converts decibels to power, groups the bins into twelve frequency bands and smooths their release. [The renderer](src/visualizer/ring.js) draws the spectrum and record label on a canvas. Volume and mute apply after analysis so you can watch silently.
 
 The player runs independently of the portfolio. No account or desktop agent is required.
 
 ## Layout
 
-- `index.html` and `src/style.css` define the player.
-- `src/app.js` connects the audio graph and controls.
-- `src/demo.js` synthesizes the sample loop.
-- `server.js` serves the production build and local relay on loopback. Rebuild after edits.
+| Directory | Contents |
+| --- | --- |
+| `src/player/` | Player HTML, styles, audio graph, queue and studio controls |
+| `src/audio/` | Spectrum analysis, track metadata, artwork and the Night Signal demo |
+| `src/visualizer/` | Canvas scenes, backgrounds, beat effects and ripples |
+| `src/lyrics/` | Lyrics lookup, timing, caption rendering and fonts |
+| `src/export/` | Clip selection, capture, frame interpolation and encoding |
+| `src/live/` and `api/` | Live sharing, viewer page and WebSocket relay |
+| `src/embed/` | Browser widget and React adapter |
+| `src/site/` | About and Developers pages, footer and themes |
+| `src/ui/` | Shared controls, effects editor and icons |
+| `public/` | App icon, manifest and service worker template |
+| `scripts/` and `test/` | Build script, local server and Node tests |
 
-- `test/` contains the Node test suite.
+Run `npm run build` after editing source files. The build maps these directories to stable browser URLs in `dist/` and prepares the widget in `package/`. Both are generated. Keep local release archives in `artifacts/releases/`.
 
 ## Recording dependencies
 

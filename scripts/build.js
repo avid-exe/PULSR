@@ -2,7 +2,7 @@ import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
 import sharp from 'sharp'
 import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises'
-import {bundledFonts} from './src/fonts.js'
+import {bundledFonts} from '../src/lyrics/fonts.js'
 await mkdir('dist/src',{recursive:true})
 await mkdir('dist/fonts',{recursive:true})
 const fontLicenses=await Promise.all(bundledFonts.map(async ([id,name,weight])=>{
@@ -12,43 +12,56 @@ const fontLicenses=await Promise.all(bundledFonts.map(async ([id,name,weight])=>
 }))
 await writeFile('dist/font-licenses.txt',fontLicenses.join('\n\n'))
 const options={bundle:true,format:'esm',minify:true,legalComments:'inline'}
-await build({...options,entryPoints:['lib/metadata.js'],outfile:'src/metadata.js'})
-await build({...options,entryPoints:['src/embed.js'],outfile:'dist/pulsr.js'})
-await build({...options,entryPoints:['src/demo-worker.js'],outfile:'dist/src/demo-worker.js'})
-await build({...options,entryPoints:['src/encode.js'],outfile:'dist/src/encode.js'})
-await build({...options,entryPoints:['src/lyricsfile.js'],outfile:'dist/src/lyricsfile.js',
+await build({...options,entryPoints:['src/audio/metadata.js'],outfile:'dist/src/metadata.js'})
+await build({...options,entryPoints:['src/embed/embed.js'],outfile:'dist/pulsr.js'})
+await build({...options,entryPoints:['src/audio/demo-worker.js'],outfile:'dist/src/demo-worker.js'})
+await build({...options,entryPoints:['src/export/encode.js'],outfile:'dist/src/encode.js'})
+await build({...options,entryPoints:['src/lyrics/lyricsfile.js'],outfile:'dist/src/lyricsfile.js',
   banner:{js:'/*! '+await readFile('node_modules/yaml/LICENSE','utf8')+' */'}})
 const modules={}
-for(const [name,path] of [['encode','dist/src/encode.js'],['metadata','src/metadata.js']]){
-  const hash=createHash('sha256').update(await readFile(path)).digest('hex').slice(0,16)
-  modules['./'+name+'.js']='/src/'+name+'.js?v='+hash
+for(const name of ['encode','metadata']){
+  const url='/src/'+name+'.js'
+  const hash=createHash('sha256').update(await readFile('dist'+url)).digest('hex').slice(0,16)
+  modules[name]=url+'?v='+hash
 }
-await build({...options,entryPoints:['src/app.js'],outfile:'dist/src/app.js',plugins:[{
+await build({...options,entryPoints:['src/player/app.js'],outfile:'dist/src/app.js',plugins:[{
   name:'version-local-modules',
   setup(build){
     build.onResolve({filter:/^\.\/lyricsfile\.js$/},()=>({path:'/src/lyricsfile.js',external:true}))
-    build.onResolve({filter:/^\.\/(encode|metadata)\.js$/},args=>({path:modules[args.path],external:true}))
+    build.onResolve({filter:/^\.\/encode\.js$/},()=>({path:modules.encode,external:true}))
+    build.onResolve({filter:/^\.\.\/audio\/metadata\.js$/},()=>({path:modules.metadata,external:true}))
   }
 }]})
-await build({...options,entryPoints:['src/watch.js'],outfile:'dist/src/watch.js'})
-await build({...options,entryPoints:['src/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
-await copyFile('src/theme.js','dist/src/theme.js')
-const footer=await readFile('src/footer.html','utf8')
+await build({...options,entryPoints:['src/live/watch.js'],outfile:'dist/src/watch.js'})
+await build({...options,entryPoints:['src/site/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
+
+const footer=await readFile('src/site/footer.html','utf8')
 for(const page of ['about.html','developers.html']){
-  const html=await readFile(page,'utf8')
+  const html=await readFile('src/site/'+page,'utf8')
   await writeFile('dist/'+page,html.replace('<!-- site footer -->',footer))
 }
-for(const path of ['src/capture.js','src/controls.css','src/footer.css','src/pages.css','src/sleeve.css','app.webmanifest','watch.html','index.html','icon.svg','src/style.css','src/metadata.js']) {
-  await copyFile(path,'dist/'+path)
+// Preserve the public URLs used by HTML, workers and the offline cache.
+for(const [directory,files] of Object.entries({
+  public:['app.webmanifest','icon.svg'],
+  'src/player':['index.html','style.css'],
+  'src/live':['watch.html'],
+  'src/export':['capture.js'],
+  'src/ui':['controls.css'],
+  'src/site':['footer.css','pages.css','sleeve.css','theme.js']
+})){
+  for(const file of files){
+    const dest=/\.(css|js)$/.test(file)?'dist/src/':'dist/'
+    await copyFile(directory+'/'+file,dest+file)
+  }
 }
 
 for(const px of [192,512]) {
-  await sharp('icon.svg',{density:1600}).resize(px,px,{fit:'contain',background:'#0a0a0a'}).flatten({background:'#0a0a0a'}).png().toFile('dist/'+px+'.png')
+  await sharp('public/icon.svg',{density:1600}).resize(px,px,{fit:'contain',background:'#0a0a0a'}).flatten({background:'#0a0a0a'}).png().toFile('dist/'+px+'.png')
 }
-await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__REV__',process.env.VERCEL_GIT_COMMIT_SHA || Date.now())
+await writeFile('dist/sw.js',(await readFile('public/sw.js','utf8')).replace('__REV__',process.env.VERCEL_GIT_COMMIT_SHA || Date.now())
   .replace('__FONTS__',JSON.stringify(bundledFonts.map(([id])=>'/fonts/'+id+'.woff2')))
   .replace('__MODULES__',JSON.stringify(Object.values(modules))))
-await copyFile('src/react.js','dist/react.js')
+await copyFile('src/embed/react.js','dist/react.js')
 const notices=['mediabunny/LICENSE','@mediabunny/aac-encoder/README.md',
   '@mediabunny/aac-encoder/licenses/ffmpeg/LICENSE.md','@mediabunny/aac-encoder/licenses/ffmpeg/COPYING.LGPLv2.1']
 await writeFile('dist/encoder-notices.txt',[

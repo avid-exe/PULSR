@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createImpact} from '../src/spectrum.js'
+import {createImpact} from '../src/audio/spectrum.js'
 
 test('a held bass note settles while a second band can still trigger a kick',()=>{
   const hit=createImpact()

@@ -1,4 +1,4 @@
-import {styles} from './scenes.js'
+import {styles} from '../visualizer/scenes.js'
 
 export function share() {
   const $=s=>document.querySelector(s)

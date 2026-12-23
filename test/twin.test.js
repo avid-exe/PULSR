@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createPeaks,twinPeaks} from '../src/twin.js'
+import {createPeaks,twinPeaks} from '../src/visualizer/twin.js'
 
 test('no idle peaks or repeated hits on sustained bass',()=>{
   const peaks=createPeaks()

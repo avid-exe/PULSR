@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {fontError,canvasFont,bundledFonts} from '../src/fonts.js'
-import {layoutCaption} from '../src/captions.js'
+import {fontError,canvasFont,bundledFonts} from '../src/lyrics/fonts.js'
+import {layoutCaption} from '../src/lyrics/captions.js'
 
 test('each bundled face has a unique ID, a WOFF2 asset and license',async()=>{
   assert.equal(new Set(bundledFonts.map(([id])=>id)).size,9)

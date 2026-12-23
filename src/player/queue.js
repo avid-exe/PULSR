@@ -24,7 +24,7 @@ function mediaDuration(file){
 function trackInfo(file){
   if(!metadata.has(file)){
     pending=pending.then(async()=>{
-      const {embeddedCover}=await import('./metadata.js')
+      const {embeddedCover}=await import('../audio/metadata.js')
       const {blob,duration}=await embeddedCover(file).catch(()=>({}))
       let thumbnail
       if(blob){

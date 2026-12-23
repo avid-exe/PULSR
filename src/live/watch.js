@@ -1,5 +1,5 @@
-import {scene,styles} from './scenes.js'
-import {createImpact} from './spectrum.js'
+import {scene,styles} from '../visualizer/scenes.js'
+import {createImpact} from '../audio/spectrum.js'
 const detectImpact=createImpact()
 const [room,mode]=location.hash.slice(1).split('/')
 document.body.classList.toggle('obs',mode==='obs')

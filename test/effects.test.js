@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settings,defaults,beat,accents} from '../src/effects.js'
-import {waveField,ripple} from '../src/ripple.js'
-import {createPeaks} from '../src/twin.js'
+import {settings,defaults,beat,accents} from '../src/visualizer/effects.js'
+import {waveField,ripple} from '../src/visualizer/ripple.js'
+import {createPeaks} from '../src/visualizer/twin.js'
 
 test('effects accept zero, bound shared values and ignore unknown keys',()=>{
   assert.deepEqual(settings({glow:9,punch:-2,particles:0,peaks:42,extra:'x'}),

@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm'
 test('audio capture preserves both channels and the final partial block',()=>{
   let Processor
   const chunks=[]
-  runInNewContext(readFileSync(new URL('../src/capture.js',import.meta.url),'utf8'),{
+  runInNewContext(readFileSync(new URL('../src/export/capture.js',import.meta.url),'utf8'),{
     AudioWorkletProcessor:class {port={postMessage:data=>chunks.push(data)}},
     registerProcessor:(_,type)=>Processor=type
   })
@@ -25,7 +25,7 @@ test('audio capture preserves both channels and the final partial block',()=>{
 test('clip end cuts both channels inside a processing block and signals once',()=>{
   let Processor
   const chunks=[]
-  runInNewContext(readFileSync(new URL('../src/capture.js',import.meta.url),'utf8'),{
+  runInNewContext(readFileSync(new URL('../src/export/capture.js',import.meta.url),'utf8'),{
     AudioWorkletProcessor:class {port={postMessage:data=>chunks.push(data)}},
     registerProcessor:(_,type)=>Processor=type
   })

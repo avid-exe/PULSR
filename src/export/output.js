@@ -1,6 +1,6 @@
-import {setupCaptions} from './captions.js'
-import {releaseBackdrop} from './scenes.js'
-import {releaseRipple} from './ripple.js'
+import {setupCaptions} from '../lyrics/captions.js'
+import {releaseBackdrop} from '../visualizer/scenes.js'
+import {releaseRipple} from '../visualizer/ripple.js'
 import {setupClip,clockText} from './clip.js'
 
 export function clipTime(value,fallback){

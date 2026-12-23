@@ -1,8 +1,8 @@
-import {styleIcons} from './icons.js'
-import {editor} from './editor.js'
+import {styleIcons} from '../ui/icons.js'
+import {editor} from '../ui/editor.js'
 import {createPulsr,palettes} from '/pulsr.js'
-import {demoSource} from './demo-source.js'
-import {styles} from './scenes.js'
+import {demoSource} from '../audio/demo-source.js'
+import {styles} from '../visualizer/scenes.js'
 
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'),button=$('#listen')

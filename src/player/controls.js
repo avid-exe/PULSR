@@ -1,4 +1,4 @@
-import {defaults} from './effects.js'
+import {defaults} from '../visualizer/effects.js'
 
 export function setupControls(){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')

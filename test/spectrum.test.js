@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createMeter,contour} from '../src/spectrum.js'
+import {createMeter,contour} from '../src/audio/spectrum.js'
 
 test('each frequency region responds independently and fades to silence',()=>{
   for (const [i,hz] of [43,86,130,215,350,600,900,1500,2250,4000,6000,10000].entries()) {

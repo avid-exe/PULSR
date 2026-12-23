@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parseLrc,currentLine} from '../src/lyrics.js'
-import {parseLyricsfile} from '../src/lyricsfile.js'
-import {timeWords,wordIndex,introDelay,leadingSilence} from '../src/words.js'
-import {captionPainter} from '../src/captions.js'
+import {parseLrc,currentLine} from '../src/lyrics/lyrics.js'
+import {parseLyricsfile} from '../src/lyrics/lyricsfile.js'
+import {timeWords,wordIndex,introDelay,leadingSilence} from '../src/lyrics/words.js'
+import {captionPainter} from '../src/lyrics/captions.js'
 
 test('silent MP3 padding only shifts cues when the duration and intro agree',()=>{
   const samples=new Float32Array(32000)
