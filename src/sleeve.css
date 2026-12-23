@@ -24,7 +24,6 @@ svg{width:18px;fill:currentColor}
 #timeline::-moz-range-progress{background:var(--accent)}
 h1{font-size:clamp(52px,6vw,84px);font-weight:500;letter-spacing:-.055em;line-height:.99;margin:0}
 p{color:#bababa;margin:20px 0 24px;max-width:43ch;font-size:16px}
-.open{position:relative;height:44px;padding:0 21px;width:fit-content;border-radius:8px;font:600 14px/18px system-ui}
 section{margin-top:36px}
 h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 12px}
 #variants button{display:grid;grid-template-columns:40px 1fr auto;align-items:center;text-align:left;width:100%;height:var(--row-height);border-top:1px solid var(--line);font-size:15px}

@@ -32,6 +32,7 @@ await build({...options,entryPoints:['src/app.js'],outfile:'dist/src/app.js',plu
 }]})
 await build({...options,entryPoints:['src/watch.js'],outfile:'dist/src/watch.js'})
 await build({...options,entryPoints:['src/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
+await copyFile('src/theme.js','dist/src/theme.js')
 const footer=await readFile('src/footer.html','utf8')
 for(const page of ['about.html','developers.html']){
   const html=await readFile(page,'utf8')
