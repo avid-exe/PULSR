@@ -47,6 +47,12 @@ export function outputs(audio,graph,redraw,lyrics) {
     percent.textContent=''
     bar.hidden=true
     placeCard()
+    // Wait for the progress bar and buttons to finish changing the panel height.
+    if(label) requestAnimationFrame(()=>{
+      if(!card.hidden && studio.open && studio.dataset.tool==='outputs'){
+        studio.scrollTop=studio.scrollHeight
+      }
+    })
   }
   const aspect=$('#aspect'),quality=$('#quality'),container=$('#container')
   const captions=setupCaptions(audio,lyrics,redraw)

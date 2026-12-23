@@ -47,4 +47,14 @@ test('clip controls recover after a failed track and reset stale validation',t=>
   assert.equal(fields.previewClip.disabled,true)
   lock(false)
   assert.equal(fields.previewClip.disabled,false)
+  audio.currentTime=2.5
+  fields.clipEnd.value='0:05'
+  lock(true)
+  audio.currentTime=5
+  lock(false)
+  assert.equal(fields.clipStart.value,'0:02.5')
+  assert.equal(fields.previewClip.disabled,false)
+  fields.clearClip.onclick()
+  lock(true)
+  assert.equal(fields.clipStart.value,'')
 })

@@ -127,6 +127,8 @@ export function setupClip(audio,graph,parse){
   refresh()
   return lock=>{
     stop()
+    // Keep a typed end time paired with the original playhead, even after recording.
+    if(lock && to.value.trim() && !from.value.trim()) from.value=clockText(read()[0],true)
     locked=lock
     $('clearClip').disabled=lock
     markers.forEach(m=>m.setAttribute('aria-disabled',lock))
