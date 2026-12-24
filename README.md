@@ -16,6 +16,21 @@ In **Record & export**, select **Create share card** for a local PNG poster with
 
 Move a mouse over Liquid Chrome to pull the metal toward the pointer, or over 3D Vinyl to tilt the record and shift its reflections. The movement is captured in exports. Inside the Bass projects all twelve bands into a particle tunnel. The camera dives in at the start of the song. Bass hits send a wave from the vanishing point through the particles and spiral strands. In **Beat effects**, set wave strength, speed and width, tunnel twist, particles, ambient glow and camera punch. Set strength to zero to stop waves or camera punch to zero to keep a steady cruising speed. Glow stays steady through beats. Reduced motion disables hover and camera travel.
 
+### Space visualizers
+
+Select a scene in **Visualizer**, then open **Beat effects**. Move the mouse to steer the view. The six scenes fill the player and fullscreen, and use the same palette, settings and pointer movement in recorded videos.
+
+| Scene | Music response | Controls |
+| --- | --- | --- |
+| Wormhole | Bass curves a moving mesh. Strong attacks accelerate the stars. | Bend and warp |
+| Black Hole | A tilted disk bends the background. Strong attacks take the camera through a wormhole and back. | Gravity, lensing and dive duration |
+| Supernova | The star contracts on a strong attack and ejects a shell of particles. | Blast radius and turbulence |
+| Event Horizon | Starlight stretches toward a growing dark core. | Gravity and star stretch |
+| Cosmic Ocean | Different bands move rows of water under a reflected sun. | Wave height and choppiness |
+| Nebula | Twelve translucent cloud layers respond to individual frequency bands. | Cloud depth and turbulence |
+
+Travel speed, camera motion, particles and glow are shared across the six scenes. Set **Dive on drops** to zero to stay in orbit. Larger values keep the camera in the wormhole longer. Drops are estimated from bass attacks after the first 1.6 seconds with a seven-second cooldown. Preset links include these settings. The embed options are `gravity`, `distortion`, `travelSpeed`, `drift`, `particles`, `glow` and `dive`, each from 0 to 1.
+
 **Camera** applies Still, Drift, Dolly or Roll to the visualizer in the player and exports. Reduced motion keeps the camera still. In Cassette, use the deck keys to skip back five seconds, pause, play, stop or skip ahead five seconds.
 
 **Canvas** captures 6.4 seconds at the playhead to create a silent six-second vertical loop (720 × 1280, 30 fps) with a 0.4-second dissolve. Near the end of a track, the start moves back to fit. Keep the tab visible. Close picture-in-picture and use a still or reactive background. Switch back to Video for clip markers, custom video backgrounds, lyrics and audio.
@@ -26,10 +41,10 @@ Select **1×** beside the colour controls to change playback speed. Drag the rul
 
 Interaction references from Open UI include the [speed picker](https://github.com/21ar/open-ui/blob/main/guides/shots/0606/DESIGN.md) and [sound wave](https://github.com/21ar/open-ui/blob/main/guides/shots/0768/DESIGN.md).
 
-[Try the nine visual styles](https://pulsr-visualizer.vercel.app/about.html) or [generate an embed](https://pulsr-visualizer.vercel.app/developers.html).
+[Try all 15 visual styles](https://pulsr-visualizer.vercel.app/about.html) or [generate an embed](https://pulsr-visualizer.vercel.app/developers.html).
 
 - Open multiple tracks or drop them on the player. In Queue, append songs, use the arrows to reorder, shuffle or cycle through repeat modes. Save playlist downloads an M3U8 file containing filenames in order. To restore it, add the same files and choose Load playlist. Matching uses unique filenames. Extra tracks stay at the end.
-- On desktop, use the right toolbar to switch between Play queue, Visualizer, Beat effects, Background, Record & export, Live sharing and Timer & settings. On phones, tap the sliders icon to open these tools below the player. Escape or tapping the active tool closes Studio. Switch between Orbit, Waveform, Spectrum, Particles, Twin Peaks, 3D Vinyl, Liquid Chrome, Cassette and Inside the Bass. Set size, bass response, a blurred cover, a custom image or a looping muted video. Tune shockwaves, glow, particle bursts and camera punch. Twin Peaks adds trails and automatic or fixed peak counts. Copy preset link shares the look in the URL. The preset excludes local media, track names and playback volume. Settings persist locally. Reopen local files and custom images after refreshing.
+- On desktop, use the right toolbar to switch between Play queue, Visualizer, Beat effects, Background, Record & export, Live sharing and Timer & settings. On phones, tap the sliders icon to open these tools below the player. Escape or tapping the active tool closes Studio. Switch between Orbit, Waveform, Spectrum, Particles, Twin Peaks, 3D Vinyl, Liquid Chrome, Cassette, Inside the Bass, Wormhole, Black Hole, Supernova, Event Horizon, Cosmic Ocean and Nebula. Set size, bass response, a blurred cover, a custom image or a looping muted video. Tune shockwaves, glow, particle bursts and camera punch. Twin Peaks adds trails and automatic or fixed peak counts. Copy preset link shares the look in the URL. The preset excludes local media, track names and playback volume. Settings persist locally. Reopen local files and custom images after refreshing.
 - Use Space, F and M for play, fullscreen and mute. The arrow keys seek five seconds or change volume when outside a control. Sleep fades the monitor volume over the last five seconds.
 - Set **Start** and **End** in minutes and seconds (e.g. 0:45 to 1:10), then select **Record video** even while paused. Leave Start blank to use the playhead and End blank to stop manually. Choose MP4 (H.264/AAC) or MKV (Opus audio). If the browser lacks H.264 encoding, PULSR switches to MKV. 720p targets 60 fps at 1280 × 720 with a 10 Mbps video budget. Full HD targets 60 fps at 1920 × 1080 and 4K targets 30 fps at 3840 × 2160. Vertical swaps dimensions. Square uses 720, 1080 or 2160 pixels per side. Stop to render the captured beats, then download. Select **Cancel** on the progress card to discard a render and keep your clip settings. The × only hides the card. Custom video backgrounds and picture-in-picture use real-time capture, so frame rates depend on your device. WebCodecs and a secure connection or localhost are required. Recording captures the track before volume and mute. Use permitted audio and artwork. Keep the tab visible and record short clips, as the browser holds the recording in memory. Picture-in-picture needs a compatible browser.
 - Start a live link while playing. Anyone with the link can see the visualizer. Choose OBS transparent and paste the link into an OBS Browser Source. The server relays 12 levels, palette, size, sensitivity and style, never the song, artwork or title. Remote Waveform approximates the shape from level data. Keep the sender tab visible. Links are temporary, tied to one server instance and limited to 60 viewers. A restart, network change, different server instance or deployment can interrupt viewing. Create a new link if disconnected.
@@ -101,7 +116,7 @@ export function PlayerBadge({analyser, artwork}) {
 }
 ```
 
-Use React 18 or newer. Pass a stable analyser from your player. Both the React component and vanilla module accept Orbit, Waveform, Spectrum, Particles, Twin Peaks, 3D Vinyl, Liquid Chrome, Cassette and Inside the Bass as the variant.
+Use React 18 or newer. Pass a stable analyser from your player. Both the React component and vanilla module accept Orbit, Waveform, Spectrum, Particles, Twin Peaks, 3D Vinyl, Liquid Chrome, Cassette, Inside the Bass, Wormhole, Black Hole, Supernova, Event Horizon, Cosmic Ocean and Nebula as the variant.
 
 ### Visualize your own audio player
 

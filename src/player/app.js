@@ -4,6 +4,7 @@ import {setupLyrics} from '../lyrics/lyrics.js'
 import {setupControls} from './controls.js'
 import {styleIcons,backgroundIcons} from '../ui/icons.js'
 import {interpolate} from '../export/interpolate.js'
+import {cosmicStyles} from '../visualizer/styles.js'
 import {surfaceHover} from '../visualizer/hover.js'
 import {tapeKey} from '../visualizer/analog.js'
 import {beat} from '../visualizer/effects.js'
@@ -142,8 +143,12 @@ const studio=$('#studio')
 const lyrics=setupLyrics(audio,studio)
 const composite=outputs(audio,prepareAudio,()=>render(),lyrics)
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
-const hover=surfaceHover(canvas,()=>mode.value,reduced,()=>{if(audio.paused) render()})
+for(const name of cosmicStyles) mode.add(new Option(name,name))
+const hover=surfaceHover(canvas,()=>mode.value,reduced,()=>{if(audio.paused) render()},window)
+let timeOffset=0
 const fx=editor($('#effects'),values=>{
+  // Keep the current pose when changing travel speed late in a song.
+  timeOffset+=audio.currentTime*(effects.travelSpeed-values.travelSpeed)*1.6
   effects=values
   remember('fx',JSON.stringify(values))
   render()
@@ -188,7 +193,7 @@ for(const control of [mode,size,bass,bg]) {
   control.oninput=()=>{ updateMedia();render() }
 }
 function updateMedia(){
-  document.body.classList.toggle('tunnel',mode.value==='Inside the Bass')
+  document.body.classList.toggle('tunnel',mode.value==='Inside the Bass'||cosmicStyles.includes(mode.value))
   fx.setStyle(mode.value)
   patterns.sync()
   if(bg.value!=='Blurred cover') releaseBackdrop(background)
@@ -254,7 +259,7 @@ function render(dt=0) {
   if(photo) backdrop(background,photo,bg.value==='Blurred cover')
   const pattern=patterns.settings,motion=!reduced.matches
   const phase=(motion || pattern) ? drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true,pattern,motion) : 0
-  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,hover:hover.sample(),tapeKey:audio.paused?(audio.currentTime?-1:1):0,camera:motion?camera.value:'Still'}]
+  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,timeOffset:motion?timeOffset:0,hover:hover.sample(),tapeKey:audio.paused?(audio.currentTime?-1:1):0,camera:motion?camera.value:'Still'}]
   currentFrame=args
   const rhythm=beat(c,args[3],args[8])
   scene(c,...args,undefined,rhythm,skyView)
@@ -278,7 +283,7 @@ function render(dt=0) {
     const frame=args.slice()
     frame[0]=shaped.slice()
     frame[7]=mode.value==='Waveform'?samples.slice():null
-    const state={frame,sourceTime:audio.currentTime,phase:phase ?? 0,bursts:snapshot(c),rhythm:{hits:rhythm.hits,pulse:rhythm.pulse}}
+    const state={frame,sourceTime:audio.currentTime,phase:phase ?? 0,bursts:snapshot(c),rhythm:{drop:rhythm.drop,hits:rhythm.hits,pulse:rhythm.pulse}}
     return {state,paint(target,next,mix,step){
       const sample=interpolate(state,next,mix)
       draw(target,sample.frame,sample,step)
@@ -298,12 +303,19 @@ const resize=new ResizeObserver(()=>{
   if(sky.width!==w) sky.width=w
   if(sky.height!==h) sky.height=h
   skyView.centerY=canvas.offsetTop+canvas.clientHeight/2
+  // Reframe only the live view above the mobile sheet. The recorder
+  // always renders around the output frame's own centre.
+  const compact=studio.open && matchMedia('(max-width:900px),(max-height:559px)').matches
+  const area=compact && $('main').getBoundingClientRect()
+  skyView.focusX=area?(area.left+area.width/2)/w:.5
+  skyView.focusY=area?(area.top+area.height/2)/h:.5
   if(canvas.width!==cw) canvas.width=cw
   if(canvas.height!==ch) canvas.height=ch
   render()
 })
 resize.observe(canvas)
 resize.observe(sky)
+resize.observe($('main'))
 
 function animate(now) {
   if(audio.paused) return
@@ -398,6 +410,7 @@ async function readCover(file,id) {
   }
 }
 function load(file) {
+  timeOffset=0
   if(file && !file.type.startsWith('audio/') && !/\.(mp3|m4a|flac|wav|aac|ogg|opus|weba|aiff)$/i.test(file.name)) {
     message.textContent='Choose an audio file. MP3, WAV or FLAC work well.'
     return

@@ -1,8 +1,10 @@
+import {cosmicStyles} from '../visualizer/styles.js'
 import {settings,waveRate,waveSpan} from '../visualizer/effects.js'
 
 export function editor(box,change) {
   const tunnelNames={waveSpeed:'Wave speed',waveWidth:'Wave width',twist:'Tunnel twist'}
-  const names={shock:'Shockwaves',...tunnelNames,particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
+  const space={gravity:'Gravity',travelSpeed:'Travel speed',distortion:'Distortion',drift:'Camera motion',dive:'Dive on drops'}
+  const names={...space,shock:'Shockwaves',...tunnelNames,particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
   box.innerHTML=Object.entries(names).map(([k,title])=>
     '<label>'+title+'<input type="range" min="0" max="1" step=".05" id="'+k+'"><output for="'+k+'"></output></label>'
   ).join('')+'<fieldset class="choices"><legend>Twin Peaks count</legend><div>'+
@@ -28,10 +30,26 @@ export function editor(box,change) {
   }
   const twinControls=[box.querySelector('#trails').parentElement,box.querySelector('fieldset')]
   function setStyle(style){
+    const cosmic=cosmicStyles.includes(style)
     const tunnel=style==='Inside the Bass'
+    const labels={
+      Wormhole:['Bend','Warp'],
+      'Black Hole':['Gravity','Lensing'],
+      Supernova:['Blast radius','Turbulence'],
+      'Event Horizon':['Gravity','Star stretch'],
+      'Cosmic Ocean':['Wave height','Choppiness'],
+      Nebula:['Cloud depth','Turbulence']
+    }
+    for(const key in space){
+      const row=box.querySelector('#'+key).parentElement
+      row.hidden=!cosmic || (key==='dive' && style!=='Black Hole')
+      if(cosmic && key==='gravity') row.firstChild.nodeValue=labels[style][0]
+      if(cosmic && key==='distortion') row.firstChild.nodeValue=labels[style][1]
+    }
+    for(const key of ['shock','punch']) box.querySelector('#'+key).parentElement.hidden=cosmic
     for(const key in tunnelNames) box.querySelector('#'+key).parentElement.hidden=!tunnel
     for(const [key,label] of Object.entries({shock:'Wave strength',particles:'Particles',glow:'Ambient glow'})){
-      box.querySelector('#'+key).parentElement.firstChild.nodeValue=tunnel?label:names[key]
+      box.querySelector('#'+key).parentElement.firstChild.nodeValue=tunnel?label:cosmic && key==='particles'?'Particles':names[key]
     }
     for(const control of twinControls) control.hidden=style!=='Twin Peaks'
   }

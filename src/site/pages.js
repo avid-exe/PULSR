@@ -169,7 +169,7 @@ for(const name of styles) {
     const paths=['M20 12a6 6 0 1 0 -12 0a6 6 0 1 0 12 0M26 12a12 3 0 1 0 -24 0a12 3 0 1 0 24 0','M1 12h5l3-7 5 14 4-10 3 3h6','M4 10v4m5-8v12m5-15v18m5-14v10m5-8v6','M5 12h.4m5-6h.4m0 12h.4m5-6h.4m4-8h.4m2 12h.4']
     paths.push('M2 17Q6 0 10 10L14 16L18 10Q22 0 26 17')
     const index=styles.indexOf(name)
-    b.innerHTML='<span>0'+(index+1)+'</span>'+name+'<svg aria-hidden="true" viewBox="0 0 28 24"><path d="'+(paths[index]??styleIcons[name])+'"/></svg>'
+    b.innerHTML='<span>'+String(index+1).padStart(2,'0')+'</span>'+name+'<svg aria-hidden="true" viewBox="0 0 28 24"><path d="'+(paths[index]??styleIcons[name])+'"/></svg>'
   } else {
     b.setAttribute('aria-label',name)
     b.dataset.name=name
