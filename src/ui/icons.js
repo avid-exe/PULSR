@@ -10,6 +10,7 @@ export const backgroundIcons={
 }
 
 export const styleIcons={
+  'Inside the Bass':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2l3 6M22 12l-6 3M12 22l-3-6M2 12l6-3M12 12h.25',
   '3D Vinyl':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 12a7 7 0 0 1 7-7M19 12a7 7 0 0 1-7 7',
   'Liquid Chrome':'M12 2C10 5 4 10 4 14a8 8 0 0 0 16 0C20 10 14 5 12 2ZM8 14q0 4 4 4',
   Cassette:'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM6 20l2-4h8l2 4M9 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0M9 10h6',

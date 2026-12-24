@@ -5,6 +5,7 @@ import {twinPeaks} from './twin.js'
 
 import {cassette,vinyl} from './analog.js'
 import {camera} from './camera.js'
+import {tunnel} from './tunnel.js'
 import {chrome} from './chrome.js'
 
 export {styles} from './styles.js'
@@ -40,7 +41,9 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   colors.forEach((color,i)=>gradient.addColorStop(i/2,color))
   c.fillStyle=c.strokeStyle=gradient
   const r=Math.min(w,h)*.46
-  if(style==='3D Vinyl') {
+  if(style==='Inside the Bass') {
+    tunnel(c,r,t,colors,amp,rhythm,fx)
+  } else if(style==='3D Vinyl') {
     vinyl(c,r,t,colors,cover,amp,fx.hover)
   } else if(style==='Liquid Chrome') {
     chrome(c,r,t,colors,amp,impact,fx.hover)

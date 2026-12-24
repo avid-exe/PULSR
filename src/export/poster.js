@@ -32,6 +32,17 @@ export function poster(canvas,{title,artist,frame},story){
   const quiet=!bands.some(v=>v>.01)
   const signal=quiet?bands.map((_,i)=>.3+.22*Math.sin(2*i)):bands
   scene(layer.getContext('2d'),signal,colors,gain,time,cover,style,.91,quiet?null:samples,impact,{...fx,camera:'Still'})
+  if(style==='Inside the Bass'){
+    const mask=layer.getContext('2d')
+    const fade=mask.createLinearGradient(0,0,0,1080)
+    fade.addColorStop(0,'transparent')
+    fade.addColorStop(.21,'black')
+    fade.addColorStop(.77,'black')
+    fade.addColorStop(.96,'transparent')
+    mask.globalCompositeOperation='destination-in'
+    mask.fillStyle=fade
+    mask.fillRect(0,0,1080,1080)
+  }
   c.drawImage(layer,0,center-540)
   c.fillStyle='white'
   ;[14,32,51,32,14].forEach((height,i)=>{

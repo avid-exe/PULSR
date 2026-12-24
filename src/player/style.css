@@ -117,7 +117,7 @@ dialog .choices{margin-bottom:8px}
 dialog label + .choices{margin-top:8px}
 dialog small:empty{display:none}
 dialog section:last-of-type{padding-bottom:0}
-dialog .style-picker div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:5px}
+dialog .style-picker div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:5px}
 dialog .style-picker div label{min-width:0}
 dialog .style-picker label span{display:grid;place-items:center;height:var(--choice-height);padding:0}
 dialog section{border-top:1px solid #ffffff14;padding:10px 0}

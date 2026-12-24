@@ -35,7 +35,7 @@ canvas{max-width:340px}input{width:110px}header{font-size:13px}}
 
 #listen{display:grid;place-items:center;width:var(--action-height);height:var(--action-height);border-radius:50%;padding:0}
 #listen svg{width:17px;fill:currentColor}
-.preview #variants{display:grid;grid-template-columns:repeat(4,1fr);max-width:360px;margin:28px auto 0;background:#0a0a0a;padding:2px;border:1px solid #ffffff17;border-radius:9px;gap:2px}
+.preview #variants{display:grid;grid-template-columns:repeat(3,1fr);max-width:360px;margin:28px auto 0;background:#0a0a0a;padding:2px;border:1px solid #ffffff17;border-radius:9px;gap:2px}
 .preview #variants button{position:relative;height:var(--choice-height);display:grid;place-items:center;border-radius:6px;padding:0}
 .preview #variants [aria-pressed=true]{background:#2b2b2b;border-color:#b1b1b155}
 .preview svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
