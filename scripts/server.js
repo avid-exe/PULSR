@@ -11,8 +11,8 @@ types.txt='text/plain; charset=utf-8'
 attach(http.createServer(async (req, res) => {
   const path = req.url.split('?')[0]
   const file = path === '/' ? '/index.html' : path
-  if(file==='/pulsr-film.mp4'){
-    const url=new URL('../dist/pulsr-film.mp4',import.meta.url)
+  if(file==='/pulsr-film.mp4'||file==='/film-preview.mp4'){
+    const url=new URL('../dist'+file,import.meta.url)
     const info=await stat(url).catch(()=>null)
     if(!info) return res.writeHead(404).end()
     const {size}=info

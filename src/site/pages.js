@@ -23,9 +23,33 @@ audio.volume=.38
 const film=$('#film')
 if(film){
   const watch=$('.watchFilm'),video=film.querySelector('video')
+  const preview=watch.querySelector('video')
+  const motion=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)')
+  function stopPreview(){
+    watch.classList.remove('previewing')
+    preview.pause()
+    if(preview.currentTime) preview.currentTime=0
+  }
+  function startPreview(){
+    if(!motion.matches || document.hidden || film.open || !preview.paused) return
+    if(!preview.src) preview.src='/film-preview.mp4'
+    preview.muted=true
+    preview.play().catch(()=>{}) // Keep the still image if playback is blocked.
+  }
+  preview.onplaying=()=>{
+    if(!preview.paused) watch.classList.add('previewing')
+  }
+  preview.onerror=stopPreview
+  watch.onpointerenter=e=>{if(e.pointerType!=='touch') startPreview()}
+  watch.onpointerleave=stopPreview
+  watch.onfocus=()=>{if(watch.matches(':focus-visible')) startPreview()}
+  watch.onblur=stopPreview
+  motion.addEventListener('change',stopPreview)
+  document.addEventListener('visibilitychange',stopPreview)
   watch.onclick=event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return
     event.preventDefault()
+    stopPreview()
     audio.pause()
     film.showModal()
     if(!video.src) video.src=watch.href
@@ -304,7 +328,7 @@ if(footer){
     if(!e.target.matches('.choices input,#format input')&&e.target.closest(interactive)) tick(true)
   })
   document.addEventListener('pointerover',e=>{
-    if(e.pointerType!=='mouse') return
+    if(e.pointerType!=='mouse'||e.target.closest('.watchFilm')) return
     const target=e.target.closest(interactive+',.footerLogo .trail rect')
     if(target&&!target.contains(e.relatedTarget)) tick(false)
   })
