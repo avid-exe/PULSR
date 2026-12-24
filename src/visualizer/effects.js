@@ -1,4 +1,4 @@
-export const defaults={glow:.65,particles:.65,shock:.65,punch:.55,trails:.6,peaks:0,waveSpeed:.5,waveWidth:.5,twist:.5}
+export const defaults={glow:.65,particles:.65,shock:.65,punch:.55,trails:.6,peaks:0,waveSpeed:.5,waveWidth:.5,twist:.5,gravity:.55,travelSpeed:.5,distortion:.55,drift:.45,dive:.65}
 
 export const waveRate=value=>.65+.7*value
 export const waveSpan=value=>.5+value
@@ -18,7 +18,7 @@ export const lifetime=1.05
 export function beat(c,t,impact) {
   let state=states.get(c)
   if(!state || t<state.time || t-state.time>.6 || !t) {
-    state={time:t,last:-1,level:0,hits:[]}
+    state={time:t,last:-1,drop:-Infinity,level:0,hits:[]}
     states.set(c,state)
   }
   // Recorded frames share the same list until a hit arrives or expires.
@@ -27,6 +27,8 @@ export function beat(c,t,impact) {
   if(first) state.hits=state.hits.slice(first)
   if(impact>.2 && impact-state.level>.075 && t-state.last>.13) {
     state.hits=state.hits.concat({start:t,power:impact,angle:Math.random()*6.28})
+    // Reserve long transitions for strong attacks, with time to recover.
+    if(t>=1.6 && impact>=.55 && t-state.drop>7) state.drop=t
     state.last=t
   }
   state.time=t

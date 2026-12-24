@@ -5,6 +5,8 @@ import {twinPeaks} from './twin.js'
 
 import {cassette,vinyl} from './analog.js'
 import {camera} from './camera.js'
+import {cosmicStyles} from './styles.js'
+import {cosmos} from './cosmos.js'
 import {tunnel} from './tunnel.js'
 import {chrome} from './chrome.js'
 
@@ -14,13 +16,15 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   if(!mirror) c.clearRect(0,0,w,h)
   // Orbit's outer ticks already reach 98% of the canvas at rest.
   const room=style==='Orbit' ? 1-.08*fx.punch : 1
-  const inTunnel=style==='Inside the Bass'
-  const zoom=inTunnel ? size : size*room*(1+.10*fx.punch*rhythm.pulse)
+  const cosmic=cosmicStyles.includes(style)
+  const immersive=style==='Inside the Bass'||cosmic
+  const zoom=immersive ? size : size*room*(1+.10*fx.punch*rhythm.pulse)
   // The player has a separate background. Exports already have one on the target.
-  if(!inTunnel && sky) ripple(sky.context,t,rhythm.hits,fx.shock,sky.centerY)
-  else if(!inTunnel && mirror) ripple(c,t,rhythm.hits,fx.shock,h/2)
+  if(!immersive && sky) ripple(sky.context,t,rhythm.hits,fx.shock,sky.centerY)
+  else if(!immersive && mirror) ripple(c,t,rhythm.hits,fx.shock,h/2)
   c.save()
-  c.translate(w/2,h/2)
+  if(cosmic && sky) c.translate(w*(sky.focusX??.5),h*(sky.focusY??.5))
+  else c.translate(w/2,h/2)
   if(fx.camera && fx.camera!=='Still'){
     const view=camera(fx.camera,t,impact)
     c.translate(view.x*w,view.y*h)
@@ -28,9 +32,9 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
     c.scale(view.scale,view.scale)
   }
   c.scale(zoom,zoom)
-  if(!inTunnel) accents(c,t,rhythm,colors,fx,style==='Orbit')
+  if(!immersive) accents(c,t,rhythm,colors,fx,style==='Orbit')
   // A transparent embed can only refract its own glow and particles.
-  if(!inTunnel && !sky && (fx.glow || fx.particles)) {
+  if(!immersive && !sky && (fx.glow || fx.particles)) {
     c.save()
     c.setTransform(1,0,0,1,0,0)
     ripple(c,t,rhythm.hits,fx.shock,h/2)
@@ -42,7 +46,9 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   colors.forEach((color,i)=>gradient.addColorStop(i/2,color))
   c.fillStyle=c.strokeStyle=gradient
   const r=Math.min(w,h)*.46
-  if(inTunnel) {
+  if(cosmic) {
+    cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null))
+  } else if(immersive) {
     tunnel(c,r,t,colors,amp,rhythm,fx)
   } else if(style==='3D Vinyl') {
     vinyl(c,r,t,colors,cover,amp,fx.hover)

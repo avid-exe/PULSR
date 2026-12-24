@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {beat,settings} from '../src/visualizer/effects.js'
+import {passage} from '../src/visualizer/cosmos.js'
+import {cosmicStyles,styles} from '../src/visualizer/styles.js'
+import {interpolate} from '../src/export/interpolate.js'
+
+test('space styles append to live IDs and accept bounded preset controls',()=>{
+  assert.deepEqual(styles.slice(9),cosmicStyles)
+  assert.equal(new Set(styles).size,15)
+  const fx=settings({gravity:5,travelSpeed:0,drift:-1,dive:0,distortion:.2})
+  assert.deepEqual([fx.gravity,fx.travelSpeed,fx.drift,fx.dive,fx.distortion],[1,0,0,0,.2])
+})
+
+test('long transitions wait for strong attacks and survive short beat history',()=>{
+  const c={}
+  for(let t=0;t<1.6;t+=.25) assert.equal(beat(c,t,t%1?0:1).drop,-Infinity)
+  beat(c,1.7,.3)
+  beat(c,1.9,0)
+  assert.equal(beat(c,2,.9).drop,2)
+  for(let i=1;i<=28;i++) assert.equal(beat(c,2+i/4,i%2?0:.95).drop,2)
+  beat(c,9.25,0)
+  assert.equal(beat(c,9.5,.8).drop,9.5)
+  assert.equal(beat(c,1,0).drop,-Infinity)
+})
+
+test('dives enter and return smoothly, can be disabled and preserve drop time in export',()=>{
+  assert.equal(passage(-1,1),0)
+  assert.equal(passage(.8,0),0)
+  assert.equal(passage(.8,1),1)
+  assert.ok(passage(.2,1)>0 && passage(.2,1)<1)
+  assert.equal(passage(3,.5),0)
+  assert.equal(passage(3,1),1)
+  assert.equal(passage(4.2,1),0)
+  const sample=t=>({frame:[[],[],1,t,null,'Black Hole',1,null,0,{}],rhythm:{hits:[],pulse:0,drop:2},bursts:[]})
+  const middle=interpolate(sample(2.2),sample(2.3),.5)
+  assert.equal(middle.rhythm.drop,2)
+  assert.equal(middle.frame[3],2.25)
+})

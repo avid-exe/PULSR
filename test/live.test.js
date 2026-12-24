@@ -17,7 +17,7 @@ test('a viewer can receive bands but cannot publish', {timeout:5000},async t=>{
   await once(watcher,'open')
   const packet=Buffer.alloc(24,1)
   assert.equal(styles.indexOf('Twin Peaks'),4)
-  for(const name of ['Twin Peaks','3D Vinyl','Liquid Chrome','Cassette','Inside the Bass']){
+  for(const name of styles.slice(4)){
     packet[21]=styles.indexOf(name)
     await new Promise(resolve=>setTimeout(resolve,35)) // Live rooms throttle updates to one per 24 ms.
     source.send(packet)

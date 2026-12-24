@@ -39,7 +39,21 @@ export function releaseRipple(c){
 export function ripple(c,t,hits,strength,centerY){
   const {width:w,height:h}=c.canvas
   const field=waveField(t,hits,strength,w,h,centerY)
-  if(!field) return
+  if(field) refract(c,field,w/2,centerY)
+}
+
+// Inverse radial mapping of the background behind the accretion disk.
+export function lens(c,x,y,r,strength){
+  if(!strength || !r) return
+  const {width:w,height:h}=c.canvas
+  refract(c,(px,py)=>{
+    const d2=((px-x)**2+(py-y)**2)/(r*r)
+    return -strength*Math.min(1,1.25/(.25+d2))*Math.max(0,1-d2/36)**2
+  },x,y)
+}
+
+function refract(c,field,centerX,centerY){
+  const {width:w,height:h}=c.canvas
   let surface=surfaces.get(c)
   if(!surface || surface.w!==w || surface.h!==h){
     releaseRipple(c)
@@ -56,7 +70,7 @@ export function ripple(c,t,hits,strength,centerY){
   const v=surface.vertices
   for(let k=0;k<v.length;k+=4){
     const x=v[k],y=v[k+1],shift=field(x*w,y*h)
-    v[k+2]=x+(x-.5)*shift
+    v[k+2]=x+(x-centerX/w)*shift
     v[k+3]=y+(y-centerY/h)*shift
   }
   surface.draw(c,v)
@@ -120,6 +134,7 @@ function renderer(w,h,cols,rows){
       gl.texSubImage2D(target,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c.canvas)
       gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
       c.save()
+      c.setTransform(1,0,0,1,0,0)
       c.globalCompositeOperation='copy'
       c.drawImage(layer,0,0)
       c.restore()

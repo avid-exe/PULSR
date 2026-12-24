@@ -1,3 +1,4 @@
+import {cosmicStyles} from '../visualizer/styles.js'
 import {scene} from '../visualizer/scenes.js'
 
 function fit(c,text,y,size,weight,color){
@@ -32,7 +33,7 @@ export function poster(canvas,{title,artist,frame},story){
   const quiet=!bands.some(v=>v>.01)
   const signal=quiet?bands.map((_,i)=>.3+.22*Math.sin(2*i)):bands
   scene(layer.getContext('2d'),signal,colors,gain,time,cover,style,.91,quiet?null:samples,impact,{...fx,camera:'Still'})
-  if(style==='Inside the Bass'){
+  if(style==='Inside the Bass'||cosmicStyles.includes(style)){
     const mask=layer.getContext('2d')
     const fade=mask.createLinearGradient(0,0,0,1080)
     fade.addColorStop(0,'transparent')

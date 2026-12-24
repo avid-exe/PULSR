@@ -17,6 +17,6 @@ export function interpolate(a,b,mix){
     const next=b.bursts.find(n=>n.start===hit.start)
     return {...hit,power:lerp(hit.power,next?.power||0)}
   })
-  const rhythm=a.rhythm && {hits:a.rhythm.hits,pulse:lerp(a.rhythm.pulse,b.rhythm.pulse)}
+  const rhythm=a.rhythm && {...a.rhythm,pulse:lerp(a.rhythm.pulse,b.rhythm.pulse)}
   return {frame,bursts,rhythm,phase:lerp(a.phase ?? 0,b.phase ?? 0)}
 }
