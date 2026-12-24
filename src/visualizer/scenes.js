@@ -3,7 +3,10 @@ import {ripple} from './ripple.js'
 import {paint} from './ring.js'
 import {twinPeaks} from './twin.js'
 
-export const styles=['Orbit','Waveform','Spectrum','Particles','Twin Peaks']
+import {cassette,vinyl} from './analog.js'
+import {chrome} from './chrome.js'
+
+export {styles} from './styles.js'
 export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0,fx=defaults,mirror,rhythm=beat(c,t,impact),sky) {
   const {width:w,height:h}=c.canvas
   if(!mirror) c.clearRect(0,0,w,h)
@@ -29,7 +32,14 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   const gradient=c.createLinearGradient(-width/2,0,width/2,0)
   colors.forEach((color,i)=>gradient.addColorStop(i/2,color))
   c.fillStyle=c.strokeStyle=gradient
-  if(style==='Twin Peaks') {
+  const r=Math.min(w,h)*.46
+  if(style==='3D Vinyl') {
+    vinyl(c,r,t,colors,cover,amp)
+  } else if(style==='Liquid Chrome') {
+    chrome(c,r,t,colors,amp,impact)
+  } else if(style==='Cassette') {
+    cassette(c,r,t,colors,amp)
+  } else if(style==='Twin Peaks') {
     twinPeaks(c,amp,t,colors,cover,impact,fx,mirror)
   } else if(style==='Spectrum') {
     for(let i=0;i<48;i++) {

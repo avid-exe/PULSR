@@ -16,9 +16,13 @@ test('a viewer can receive bands but cannot publish', {timeout:5000},async t=>{
   t.after(()=>watcher.terminate())
   await once(watcher,'open')
   const packet=Buffer.alloc(24,1)
-  packet[21]=styles.indexOf('Twin Peaks')
-  source.send(packet)
-  assert.deepEqual((await once(watcher,'message'))[0],packet)
+  assert.equal(styles.indexOf('Twin Peaks'),4)
+  for(const name of ['Twin Peaks','3D Vinyl','Liquid Chrome','Cassette']){
+    packet[21]=styles.indexOf(name)
+    await new Promise(resolve=>setTimeout(resolve,35)) // Live rooms throttle updates to one per 24 ms.
+    source.send(packet)
+    assert.deepEqual((await once(watcher,'message'))[0],packet)
+  }
   watcher.send(Buffer.alloc(24))
   assert.equal((await once(watcher,'close'))[0],1008)
 })

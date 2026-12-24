@@ -1,3 +1,4 @@
+import {styles} from '../src/visualizer/styles.js'
 import http from 'node:http'
 import {randomUUID} from 'node:crypto'
 import {WebSocketServer} from 'ws'
@@ -24,7 +25,7 @@ export function attach(server){
     socket.send(key)
     let last=0
     socket.on('message',(data,binary)=>{
-      if(!binary || data.length!==24 || data[21]>4) return socket.close(1008)
+      if(!binary || data.length!==24 || data[21]>=styles.length) return socket.close(1008)
       if(Date.now()-last<24) return
       last=Date.now()
       for(const peer of viewers) if(peer.readyState===1 && !peer.bufferedAmount) peer.send(data)

@@ -10,6 +10,9 @@ export const backgroundIcons={
 }
 
 export const styleIcons={
+  '3D Vinyl':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 12a7 7 0 0 1 7-7M19 12a7 7 0 0 1-7 7',
+  'Liquid Chrome':'M12 2C10 5 4 10 4 14a8 8 0 0 0 16 0C20 10 14 5 12 2ZM8 14q0 4 4 4',
+  Cassette:'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM6 20l2-4h8l2 4M9 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0M9 10h6',
   Orbit:'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M3 14c-4 7 22-1 18-6',
   Waveform:'M1 12h4l3-8 5 16 4-12 2 4h4',
   Spectrum:'M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6',
