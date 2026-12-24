@@ -270,6 +270,28 @@ document.querySelector('.siteFooter')?.addEventListener('click',event=>{
 })
 revealNote()
 
+// Observe the layout blocks once. Keep content visible without JS, and
+// leave the sticky header and interactive controls in place while scrolling.
+if('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion:no-preference)').matches){
+  const reveal=new IntersectionObserver(entries=>{
+    let delay=0
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting) continue
+      reveal.unobserve(target)
+      if(target.matches(':target,:focus-within')) continue
+      target.style.setProperty('--entry-delay',delay+'ms')
+      target.classList.add('arrived')
+      delay=Math.min(110,delay+55)
+    }
+  })
+  document.querySelectorAll(`
+    .record, .record + article > :is(h1,p,.heroActions), .record + article h2,
+    .record + article #variants button, .notes > :first-child, .questions details,
+    main > :is(h1,p,a), .builder > article, .preview, #guide,
+    .installBody, .installMap, .siteFooter
+  `).forEach(block=>reveal.observe(block))
+}
+
 const footer=$('.siteFooter')
 if(footer){
   // The brand silhouette clips the hover tiles, leaving the resting logo smooth.
@@ -332,14 +354,6 @@ if(footer){
     const target=e.target.closest(interactive+',.footerLogo .trail rect')
     if(target&&!target.contains(e.relatedTarget)) tick(false)
   })
-  if('IntersectionObserver' in window){
-    const reveal=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting) return
-      footer.classList.add('arrived')
-      reveal.disconnect()
-    })
-    reveal.observe(footer)
-  }
   const motion=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
   let frame
   footer.onpointermove=e=>{

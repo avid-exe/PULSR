@@ -189,13 +189,14 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
   :is(.footerWave i,#brandShape rect):nth-child(4){--delay:-.12s}
   :is(.footerWave i,#brandShape rect):nth-child(5){--delay:-.29s}
   @keyframes wave{from{scale:1 .45}to{scale:1 1.25}}
-  .siteFooter.arrived :is(.footerIntro,nav>div,.footerNote,.footerBase){animation:footer-enter .52s ease-out backwards}
+  .arrived:not(.siteFooter){animation:slide-in .52s ease-out var(--entry-delay,0ms) backwards}
+  .siteFooter.arrived :is(.footerIntro,nav>div,.footerNote,.footerBase){animation:slide-in .52s ease-out backwards}
   .siteFooter.arrived nav>div:nth-child(2){animation-delay:55ms}
   .siteFooter.arrived nav>div:nth-child(3){animation-delay:110ms}
   .siteFooter.arrived nav>div:nth-child(4){animation-delay:165ms}
   .siteFooter.arrived .footerNote{animation-delay:210ms}
   .siteFooter.arrived .footerBase{animation-delay:255ms}
-  @keyframes footer-enter{from{opacity:0;translate:0 12px}}
+  @keyframes slide-in{from{opacity:0;translate:0 12px}}
   .questions [open] p{animation:panel-enter .2s ease-out}
   .record+article #variants button:hover svg{translate:-4px 0;scale:1.1}
 }
