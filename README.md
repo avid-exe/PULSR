@@ -14,7 +14,7 @@ Drag a queue row by its grip or focus the grip and use Up and Down. The three-do
 
 In **Record & export**, select **Create share card** for a local PNG poster with your track title, artwork or visualizer, and palette. Choose Post (1080 × 1350) or Story (1080 × 1920). Supported devices can share the file directly.
 
-Move a mouse over Liquid Chrome to pull the metal toward the pointer, or over 3D Vinyl to tilt the record and shift its reflections. The movement is captured in exports. Inside the Bass projects all twelve bands into a particle tunnel. The camera dives in at the start of the song and accelerates on bass hits. Reduced motion disables hover and camera travel.
+Move a mouse over Liquid Chrome to pull the metal toward the pointer, or over 3D Vinyl to tilt the record and shift its reflections. The movement is captured in exports. Inside the Bass projects all twelve bands into a particle tunnel. The camera dives in at the start of the song. Bass hits send a wave from the vanishing point through the particles and spiral strands. In **Beat effects**, set wave strength, speed and width, tunnel twist, particles, ambient glow and camera punch. Set strength to zero to stop waves or camera punch to zero to keep a steady cruising speed. Glow stays steady through beats. Reduced motion disables hover and camera travel.
 
 **Camera** applies Still, Drift, Dolly or Roll to the visualizer in the player and exports. Reduced motion keeps the camera still. In Cassette, use the deck keys to skip back five seconds, pause, play, stop or skip ahead five seconds.
 
@@ -68,7 +68,7 @@ Open **Background** and hover over an icon or focus it with the keyboard to see 
 | Topography | Bass shifts the contours while mids move the terrain and shape its ridges. | Line spacing, drift speed, line opacity |
 | Dot matrix | Groups of dots pulse in size and brightness across twelve frequency bands. | Dot spacing, dot size, dot opacity |
 
-Use **Shockwaves** in Beat effects to adjust how strongly the background ripples. Each pattern saves its own settings locally. Reset restores just the selected pattern. Preset links and exports include the active settings. With reduced motion enabled, patterns stay still.
+Use **Shockwaves** in Beat effects to adjust how strongly the background ripples. Inside the Bass applies the wave to the tunnel itself. Each pattern saves its own settings locally. Reset restores just the selected pattern. Preset links and exports include the active settings. With reduced motion enabled, patterns stay still.
 
 ## Add PULSR to your site
 
@@ -82,7 +82,7 @@ In a bundled app, import `createPulsr` from `pulsr-visualizer`. For plain HTML y
 
 ### Beat controls
 
-Pass an optional `effects` object to either API. Set glow, shock, punch, particles and trails from 0 to 1. Twin Peaks accepts peaks of 0 (automatic), 2, 3 or 4. The preview in the [playground](https://pulsr-visualizer.vercel.app/developers.html) generates these options for HTML, React and live badges.
+Pass an optional `effects` object to either API. Set glow, shock, punch, particles and trails from 0 to 1. Inside the Bass also accepts waveSpeed, waveWidth and twist in the same range. Twin Peaks accepts peaks of 0 (automatic), 2, 3 or 4. The preview in the [playground](https://pulsr-visualizer.vercel.app/developers.html) generates these options for HTML, React and live badges.
 
 ```js
 const effects = { glow: 0.8, shock: 0.6, punch: 0.4, particles: 0.5, trails: 0.75, peaks: 0 }

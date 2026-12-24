@@ -14,10 +14,11 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   if(!mirror) c.clearRect(0,0,w,h)
   // Orbit's outer ticks already reach 98% of the canvas at rest.
   const room=style==='Orbit' ? 1-.08*fx.punch : 1
-  const zoom=size*room*(1+.10*fx.punch*rhythm.pulse)
+  const inTunnel=style==='Inside the Bass'
+  const zoom=inTunnel ? size : size*room*(1+.10*fx.punch*rhythm.pulse)
   // The player has a separate background. Exports already have one on the target.
-  if(sky) ripple(sky.context,t,rhythm.hits,fx.shock,sky.centerY)
-  else if(mirror) ripple(c,t,rhythm.hits,fx.shock,h/2)
+  if(!inTunnel && sky) ripple(sky.context,t,rhythm.hits,fx.shock,sky.centerY)
+  else if(!inTunnel && mirror) ripple(c,t,rhythm.hits,fx.shock,h/2)
   c.save()
   c.translate(w/2,h/2)
   if(fx.camera && fx.camera!=='Still'){
@@ -27,9 +28,9 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
     c.scale(view.scale,view.scale)
   }
   c.scale(zoom,zoom)
-  accents(c,t,rhythm,colors,fx,style==='Orbit')
+  if(!inTunnel) accents(c,t,rhythm,colors,fx,style==='Orbit')
   // A transparent embed can only refract its own glow and particles.
-  if(!sky && !mirror && (fx.glow || fx.particles)) {
+  if(!inTunnel && !sky && (fx.glow || fx.particles)) {
     c.save()
     c.setTransform(1,0,0,1,0,0)
     ripple(c,t,rhythm.hits,fx.shock,h/2)
@@ -41,7 +42,7 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   colors.forEach((color,i)=>gradient.addColorStop(i/2,color))
   c.fillStyle=c.strokeStyle=gradient
   const r=Math.min(w,h)*.46
-  if(style==='Inside the Bass') {
+  if(inTunnel) {
     tunnel(c,r,t,colors,amp,rhythm,fx)
   } else if(style==='3D Vinyl') {
     vinyl(c,r,t,colors,cover,amp,fx.hover)

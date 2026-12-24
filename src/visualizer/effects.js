@@ -1,4 +1,7 @@
-export const defaults={glow:.65,particles:.65,shock:.65,punch:.55,trails:.6,peaks:0}
+export const defaults={glow:.65,particles:.65,shock:.65,punch:.55,trails:.6,peaks:0,waveSpeed:.5,waveWidth:.5,twist:.5}
+
+export const waveRate=value=>.65+.7*value
+export const waveSpan=value=>.5+value
 
 export function settings(options={}) {
   const result={...defaults}

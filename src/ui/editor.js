@@ -1,7 +1,8 @@
-import {settings} from '../visualizer/effects.js'
+import {settings,waveRate,waveSpan} from '../visualizer/effects.js'
 
 export function editor(box,change) {
-  const names={shock:'Shockwaves',particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
+  const tunnelNames={waveSpeed:'Wave speed',waveWidth:'Wave width',twist:'Tunnel twist'}
+  const names={shock:'Shockwaves',...tunnelNames,particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
   box.innerHTML=Object.entries(names).map(([k,title])=>
     '<label>'+title+'<input type="range" min="0" max="1" step=".05" id="'+k+'"><output for="'+k+'"></output></label>'
   ).join('')+'<fieldset class="choices"><legend>Twin Peaks count</legend><div>'+
@@ -16,13 +17,22 @@ export function editor(box,change) {
     for(const k in names){
       const slider=box.querySelector('#'+k)
       slider.value=fx[k]
-      slider.nextSibling.value=Math.round(fx[k]*100)+'%'
-      slider.style.setProperty('--progress',slider.nextSibling.value)
+      const percent=Math.round(fx[k]*100)+'%'
+      const scale=k==='waveSpeed'?waveRate:k==='waveWidth'?waveSpan:null
+      slider.disabled=Boolean(scale && !fx.shock)
+      slider.nextSibling.value=scale?scale(fx[k]).toFixed(2)+'\u00d7':percent
+      slider.setAttribute('aria-valuetext',slider.nextSibling.value)
+      slider.style.setProperty('--progress',percent)
     }
     box.querySelector('[name=peaks][value="'+fx.peaks+'"]').checked=true
   }
   const twinControls=[box.querySelector('#trails').parentElement,box.querySelector('fieldset')]
   function setStyle(style){
+    const tunnel=style==='Inside the Bass'
+    for(const key in tunnelNames) box.querySelector('#'+key).parentElement.hidden=!tunnel
+    for(const [key,label] of Object.entries({shock:'Wave strength',particles:'Particles',glow:'Ambient glow'})){
+      box.querySelector('#'+key).parentElement.firstChild.nodeValue=tunnel?label:names[key]
+    }
     for(const control of twinControls) control.hidden=style!=='Twin Peaks'
   }
   function reset(){
@@ -30,6 +40,7 @@ export function editor(box,change) {
     change(read())
   }
   set({})
+  setStyle()
   box.oninput=()=>{const fx=read();set(fx);change(fx)}
   return {read,set,setStyle,reset}
 }
