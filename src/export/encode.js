@@ -41,11 +41,12 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
       const time=ctx.currentTime-start
       timeline.push({time,...freeze()})
     }:null,
-    async finish(progress){
+    async finish(progress,mark){
       const duration=await capture.finish()
       controller.signal.throwIfAborted()
       if(failed) throw Error('Audio capture interrupted')
       if(deferred){
+        mark('Rendering video')
         if(!timeline.length) throw Error('No visual frames captured')
         const count=Math.max(1,Math.round(duration*fps))
         const dissolve=loop?loopFrames(fps,count):null
@@ -61,6 +62,7 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
             const now=timeline[j],next=timeline[j+1]
             const mix=next && next.time>now.time?(t-now.time)/(next.time-now.time):0
             now.paint(c,next?.state,mix,1/fps)
+            mark('Rendering video')
             const timestamp=dissolve?await dissolve.frame(c,i):t
             if(timestamp===null) continue
             await videoSource.add(timestamp,1/fps)
@@ -71,6 +73,7 @@ export async function encode(stream,{ctx,analyser},format,width,height,fps,onErr
       }
       controller.signal.throwIfAborted()
       timeline.length=0
+      mark('Finalizing file')
       await output.finalize()
       controller.signal.throwIfAborted()
       if(!frames || (!loop && !packets)) throw Error('Incomplete recording')

@@ -1,3 +1,4 @@
+import {monitorRender} from './progress.js'
 import {captureSeconds} from './loop.js'
 import {setupCaptions} from '../lyrics/captions.js'
 import {releaseBackdrop} from '../visualizer/scenes.js'
@@ -192,14 +193,20 @@ export function outputs(audio,graph,redraw,lyrics) {
         const session=recorder
         let blob
         try {
-          blob=await session.finish(value=>{
+          blob=await monitorRender(session,value=>{
             if(session!==recorder || (bar.hasAttribute('value') && bar.value===value)) return
             bar.value=value
             percent.textContent=value+'%'
+          },stage=>{
+            if(session===recorder) title.textContent=stage
           })
         } catch(error) {
           if(session!==recorder) return
-          throw error
+          const stage=title.textContent
+          session.cancel()
+          const reason=error.message===stage+' stalled'?'stalled':'failed'
+          showExport('Export '+reason,stage)
+          return reset(stage+' '+reason+'. Keep this tab open and retry at 720p.')
         }
         if(session!==recorder) return
         const link=$('#save')
