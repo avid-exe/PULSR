@@ -148,7 +148,10 @@ try {fx.set(JSON.parse(recall('fx','{}')) || {})} catch {}
 let effects=fx.read()
 $('#resetFx').onclick=fx.reset
 const patterns=setupPatterns($('#patternControls'),bg,preference,render)
-const presetControls=[mode,size,bass,gain,bg,...patterns.inputs]
+const camera=$('#camera')
+preference(camera)
+camera.oninput=()=>render()
+const presetControls=[mode,size,bass,gain,bg,camera,...patterns.inputs]
 $('#preset').onclick=async()=>{
   const params=new URLSearchParams({preset:'1',...effects,palette:fixedPalette?manual:'auto',fallback:manual})
   for(const input of presetControls){
@@ -240,7 +243,7 @@ function render(dt=0) {
   if(photo) backdrop(background,photo,bg.value==='Blurred cover')
   const pattern=patterns.settings,motion=!reduced.matches
   const phase=(motion || pattern) ? drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true,pattern,motion) : 0
-  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),effects]
+  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,camera:motion?camera.value:'Still'}]
   const rhythm=beat(c,args[3],args[8])
   scene(c,...args,undefined,rhythm,skyView)
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)

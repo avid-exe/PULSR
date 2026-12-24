@@ -4,6 +4,7 @@ import {paint} from './ring.js'
 import {twinPeaks} from './twin.js'
 
 import {cassette,vinyl} from './analog.js'
+import {camera} from './camera.js'
 import {chrome} from './chrome.js'
 
 export {styles} from './styles.js'
@@ -18,6 +19,12 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   else if(mirror) ripple(c,t,rhythm.hits,fx.shock,h/2)
   c.save()
   c.translate(w/2,h/2)
+  if(fx.camera && fx.camera!=='Still'){
+    const view=camera(fx.camera,t,impact)
+    c.translate(view.x*w,view.y*h)
+    c.rotate(view.angle)
+    c.scale(view.scale,view.scale)
+  }
   c.scale(zoom,zoom)
   accents(c,t,rhythm,colors,fx,style==='Orbit')
   // A transparent embed can only refract its own glow and particles.

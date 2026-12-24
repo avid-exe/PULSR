@@ -86,7 +86,7 @@ export function outputs(audio,graph,redraw,lyrics) {
     if(surface.width!==width) surface.width=width
     if(surface.height!==height) surface.height=height
     if(live) stream ||= surface.captureStream(fps)
-    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container]')) radio.disabled=true
+    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container],[name=camera]')) radio.disabled=true
   }
   function release(){
     if(recorder || document.pictureInPictureElement===video || starting || busy) return
@@ -95,7 +95,7 @@ export function outputs(audio,graph,redraw,lyrics) {
     releaseBackdrop(c)
     releaseRipple(c)
     surface.width=surface.height=0
-    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container]')) radio.disabled=false
+    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container],[name=camera]')) radio.disabled=false
     video.srcObject=null
   }
   pip.disabled=!document.pictureInPictureEnabled || !surface.captureStream
