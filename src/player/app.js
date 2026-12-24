@@ -17,6 +17,7 @@ import {createSky} from '../visualizer/sky.js'
 import {artwork} from '../audio/cover.js'
 
 import {share} from '../live/share.js'
+import {setupPoster} from '../export/poster.js'
 import {outputs} from '../export/output.js'
 import {slidingPanel} from './panel.js'
 import {setupQueue} from './queue.js'
@@ -172,6 +173,12 @@ $('#preset').onclick=async()=>{
   }
 }
 let image,video,mediaId=0, currentFile, search, transition=0, fromColors=colors, toColors=colors
+let tags={},currentFrame
+setupPoster(()=>({
+  title:tags.title||$('#name').textContent,
+  artist:tags.artist||(!currentFile?'PULSR':''),
+  frame:currentFrame.map(v=>v instanceof Float32Array?v.slice():v)
+}))
 const samples=new Float32Array(512), shaped=new Float32Array(12)
 for(const control of [mode,size,bass,bg]) {
   preference(control)
@@ -244,6 +251,7 @@ function render(dt=0) {
   const pattern=patterns.settings,motion=!reduced.matches
   const phase=(motion || pattern) ? drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true,pattern,motion) : 0
   const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,camera:motion?camera.value:'Still'}]
+  currentFrame=args
   const rhythm=beat(c,args[3],args[8])
   scene(c,...args,undefined,rhythm,skyView)
   if(!audio.paused) broadcast(shaped,colors,mode.value,size.valueAsNumber,gain.valueAsNumber)
@@ -364,6 +372,7 @@ async function readCover(file,id) {
     const {embeddedCover}=await import('../audio/metadata.js')
     const data=await embeddedCover(file)
     if(id!==revision || controller.signal.aborted) return
+    tags={artist:data.artist,title:data.title}
     lyrics.tags(data)
     let blob=data.blob
     if(!blob && $('#lookup').checked) {
@@ -389,6 +398,7 @@ function load(file) {
     message.textContent='Choose an audio file. MP3, WAV or FLAC work well.'
     return
   }
+  tags={}
   currentFile=file
   lyrics.load(file)
   search?.abort()

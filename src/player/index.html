@@ -123,6 +123,7 @@
     <p class="rightsNote">Use lyrics you have the right to display. <a href="/about.html#rights" target="_blank" rel="noopener">Rights &amp; reporting</a></p>
   </section>
   <section id="outputs">
+    <div class="bar"><button id="shareCard">Create share card</button></div>
     <label>Frame<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
     <label>Camera<select id="camera"><option>Still</option><option>Drift</option><option>Dolly</option><option>Roll</option></select></label>
     <label>File type<select id="container"><option>MP4</option><option>MKV</option></select></label>
@@ -222,6 +223,13 @@
     <dt>Close panel or exit fullscreen</dt><dd>Esc</dd>
     <dt>Shortcuts</dt><dd>?</dd>
   </dl>
+</dialog>
+<dialog id="poster" aria-labelledby="posterTitle">
+  <div class="bar"><h2 id="posterTitle">Share card</h2><button class="dismiss" aria-label="Close card"></button></div>
+  <canvas aria-label="Now playing poster"></canvas>
+  <div class="bar"><button data-layout="post">Post · 4:5</button><button data-layout="story">Story · 9:16</button></div>
+  <div class="bar"><a>Download PNG</a><button id="sendPoster" hidden>Share</button></div>
+  <small role="status"></small>
 </dialog>
 <audio loop></audio>
 <script type="module" src="src/app.js"></script>
