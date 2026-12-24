@@ -106,6 +106,15 @@ export function setupLyrics(audio,studio){
   }
   new ResizeObserver(center).observe(list)
   const highlight=el('highlightWords')
+  const motionControls=[el('lyricMotion'),el('captionMotion')]
+  for(const input of motionControls) input.oninput=()=>{
+    for(const other of motionControls){
+      if(input===other) continue
+      other.value=input.value
+      other.dispatchEvent(new Event('change'))
+    }
+    audio.dispatchEvent(new Event('lyricschange'))
+  }
   const glowControls=[el('lyricGlow'),el('captionGlow')]
   function syncGlow(){
     const visible=highlight.checked && lines.some(row=>row.words)
@@ -182,7 +191,10 @@ export function setupLyrics(audio,studio){
   for(const event of ['timeupdate','seeking','seeked','pause','play']) audio.addEventListener(event,tick)
   audio.addEventListener('ended',display)
   audio.addEventListener('error',display)
-  show.onchange=display
+  show.onchange=()=>{
+    display()
+    audio.dispatchEvent(new Event('lyricschange'))
+  }
   function timing(value){
     delay=Math.max(-100,Math.min(100,value))
     offset.textContent=(delay>0?'+':'')+(delay/10).toFixed(1)+' s'
@@ -347,5 +359,5 @@ export function setupLyrics(audio,studio){
       open({local:true,item:{trackName:chosen.name,syncedLyrics}})
     }catch{if(id===version) status.textContent='Could not read this LRC file.'}
   }
-  return {load,tags,tick,snapshot:()=>({lines,delay:delay/10,highlight:highlight.checked,glow:glowControls[0].valueAsNumber})}
+  return {load,tags,tick,snapshot:()=>({lines,delay:delay/10,highlight:highlight.checked,style:motionControls[0].value,glow:glowControls[0].valueAsNumber})}
 }

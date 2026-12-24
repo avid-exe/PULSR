@@ -84,6 +84,7 @@ export function outputs(audio,graph,redraw,lyrics) {
   resize()
   let lastDraw=0
   function composite(draw,freeze,accent) {
+    captions.playback(accent)
     if(recorder?.capture){
       if(!busy) recorder.capture(()=>freeze(draw,overlay))
       return

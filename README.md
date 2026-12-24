@@ -37,6 +37,8 @@ Interaction references from Open UI include the [speed picker](https://github.co
 
 ### Lyrics
 
+**Lyrics in motion** is available in Lyrics and Record & export after loading timed lyrics. Classic keeps the original captions. Pulse accents the whole line on each word. Impact brings one word forward at a time. Echo trails the word with fading outlines. Turn off Highlight words to animate by line. Reduced motion keeps the text static between cues. The player and video use the same timing, font, glow and motion choice. The player keeps a minimum readable size on small screens. Video captions still require Include synced lyrics and the rights confirmation.
+
 The active word glows in the selected palette colour during playback and video export. Adjust **Word glow** in Lyrics or Record & export. Both sliders control the same setting. At 0% the colour remains and the glow disappears. At 50% you get the original glow.
 
 In **Record & export**, turn on **Include synced lyrics**. Choose one of 12 fonts or use **Upload font** next to the picker to add a TTF, OTF, WOFF or WOFF2 file up to 20 MB. Preview the result before recording. The nine bundled display fonts cover Latin text. Missing characters use system fonts. Check that your font license covers video use.

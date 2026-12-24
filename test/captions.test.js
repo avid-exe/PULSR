@@ -86,3 +86,34 @@ test('layout scales, wraps and stays within wide, square and vertical frames',()
     }
   }
 })
+
+test('Impact and Echo follow delayed word boundaries, gaps and reverse seeks',()=>{
+  const lines=parseLrc('[00:00]<00:00.25>One <00:00.75>Two\n[00:01.2]\n[00:02]After')
+  for(const style of ['Impact','Echo']){
+    const c=context(720,1280)
+    const stack=[]
+    c.save=()=>stack.push({shadowBlur:c.shadowBlur,fillStyle:c.fillStyle})
+    c.restore=()=>Object.assign(c,stack.pop())
+    c.fillText=function(text){this.draws.push({text,fill:this.fillStyle,blur:this.shadowBlur})}
+    const paint=captionPainter({lines,delay:.2,size:100,x:50,y:50,highlight:true,style,motion:false,glow:0})
+    for(const time of [.3,.45,.949,.95,1.4,2.2,.75]) paint(c,time,false,'#ff7700')
+    assert.deepEqual(c.draws.map(d=>d.text),['One','One','Two','After','One'])
+    assert.ok(c.draws.every(d=>d.fill==='#ff7700' && d.blur===0))
+  }
+})
+
+test('kinetic captions can animate full lines and freeze at the same media timestamp',()=>{
+  const lines=parseLrc('[00:00]<00:00>One <00:00.4>Two\n[00:01]')
+  for(const style of ['Pulse','Impact','Echo']){
+    const c=context(1280,720),scales=[],outlines=[]
+    c.translate=c.rotate=()=>{}
+    c.scale=x=>scales.push(x)
+    c.strokeText=text=>outlines.push(text)
+    const paint=captionPainter({lines,delay:0,size:100,x:50,y:50,highlight:false,style,motion:true})
+    for(const t of [.05,.05,.6]) paint(c,t)
+    assert.deepEqual(c.draws.map(d=>d.text),['One Two','One Two','One Two'])
+    assert.equal(scales[0],scales[1])
+    assert.notEqual(scales[0],scales[2])
+    assert.equal(outlines.length,style==='Echo'?9:3)
+  }
+})

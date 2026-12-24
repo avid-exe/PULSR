@@ -26,7 +26,7 @@ import {setupQueue} from './queue.js'
 
 const $ = selector => document.querySelector(selector)
 const audio = $('audio')
-const canvas = $('main canvas')
+const canvas = $('#visualizer')
 const sky = $('#sky')
 const background = sky.getContext('2d')
 let drawSky=createSky()

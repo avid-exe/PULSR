@@ -23,7 +23,8 @@
   <button id="full" aria-label="Fullscreen visualizer. Tap or press Escape to exit" title="Fullscreen (F) · Tap or Esc to exit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </header>
 <main>
-  <canvas aria-label="Audio visualizer"></canvas>
+  <canvas id="visualizer" aria-label="Audio visualizer"></canvas>
+  <canvas id="motionLyrics" aria-hidden="true" hidden></canvas>
   <div id="info">
     <small id="source">DEMO TRACK</small>
     <h2 id="name">Night Signal</h2>
@@ -109,6 +110,7 @@
       </div>
       <div id="lyricLines" tabindex="0" role="region" aria-label="Song lyrics"></div>
       <div id="lyricTiming">
+        <label>Lyrics in motion<select id="lyricMotion"><option>Classic</option><option>Pulse</option><option>Impact</option><option>Echo</option></select></label>
         <label>Show on player<input type="checkbox" id="showLyric" checked></label>
         <label id="wordOption"><span>Highlight words<small id="wordQuality"></small></span><input type="checkbox" id="highlightWords" checked></label>
         <label>Word glow<input id="lyricGlow" type="range" min="0" max="100" value="50"><output for="lyricGlow"></output></label>
@@ -157,6 +159,7 @@
         <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
       </div>
       <small id="fontStatus" role="status"></small>
+      <label>Lyrics in motion<select id="captionMotion"><option>Classic</option><option>Pulse</option><option>Impact</option><option>Echo</option></select></label>
       <label>Word glow<input id="captionGlow" type="range" min="0" max="100" value="50"><output for="captionGlow"></output></label>
       <label>Text size<input id="captionSize" type="range" min="50" max="200" step="5" value="100"><output for="captionSize"></output></label>
       <label>Horizontal<input id="captionX" type="range" min="0" max="100" value="50"><output for="captionX"></output></label>

@@ -1,4 +1,5 @@
 import {currentLine,wordIndex} from './words.js'
+import {motionFrame,moveCaption} from './motion.js'
 import {setupFonts,canvasFont} from './fonts.js'
 
 // The visualizer clock can stop under reduced motion. Captions always follow media time.
@@ -76,7 +77,9 @@ function wordClips(c,layout,cue){
 }
 
 // Measure only on cue changes. Each recording owns its immutable source and layout.
-export function captionPainter({lines,delay,size,x,y,motion,highlight,font,glow=50}){
+export function captionPainter({lines,delay,size,x,y,motion,highlight,font,glow=50,style='Classic'}){
+  const kinetic=style!=='Classic'
+  let lastWord
   let last,layout,width,height
   return (c,seconds,sample=false,accent='#fff')=>{
     const time=seconds-delay
@@ -85,16 +88,20 @@ export function captionPainter({lines,delay,size,x,y,motion,highlight,font,glow=
     const fallback=!cue?.text
     if(fallback && sample) cue=lines.slice(index+1).find(row=>row.text) || lines.find(row=>row.text)
     if(!cue?.text) return false
+    const frame=kinetic && motionFrame(cue,lines[index+1],time,style,highlight,fallback)
+    if(kinetic && !frame) return false
+    const solo=frame?.solo
     c.save()
-    if(cue!==last || width!==c.canvas.width || height!==c.canvas.height){
+    if(cue!==last || (solo && lastWord!==frame.index) || width!==c.canvas.width || height!==c.canvas.height){
       width=c.canvas.width
       height=c.canvas.height
       last=cue
-      layout=layoutCaption(c,cue.text,{size,x,y,font})
-      if(highlight && cue.words) layout.clips=wordClips(c,layout,cue)
+      lastWord=frame?.index
+      layout=layoutCaption(c,frame?.text??cue.text,{size:solo?size*2.6:size,x,y,font})
+      if(!solo && highlight && cue.words) layout.clips=wordClips(c,layout,cue)
     }
     const age=Math.max(0,time-cue.time)
-    const lift=motion && !fallback ? Math.max(0,1-age/.16)**3 : 0
+    const lift=motion && !solo && !fallback ? Math.max(0,1-age/.16)**3 : 0
     c.font=layout.font
     c.textAlign='center'
     c.textBaseline='middle'
@@ -107,10 +114,23 @@ export function captionPainter({lines,delay,size,x,y,motion,highlight,font,glow=
     c.shadowBlur=layout.px*.21
     c.shadowOffsetY=layout.px*.07
     c.globalAlpha=1-.32*lift
+    if(kinetic && motion) moveCaption(c,layout,frame,style,accent,(index+Math.max(0,frame.index))%2?1:-1,glow)
+    if(solo){
+      c.fillStyle=accent
+      c.shadowOffsetY=0
+      c.shadowColor=glow?accent:'transparent'
+      c.shadowBlur=layout.px*.55*glow/100
+    }
     const first=layout.y-(layout.rows.length-1)*layout.step/2+lift*layout.px*.22
     layout.rows.forEach((text,i)=>{
       const baseline=first+i*layout.step
-      c.strokeText(text,layout.x,baseline,layout.max)
+      if(solo){
+        c.save()
+        c.shadowColor='rgba(0,0,0,.9)'
+        c.shadowBlur=layout.px*.14
+        c.strokeText(text,layout.x,baseline,layout.max)
+        c.restore()
+      }else c.strokeText(text,layout.x,baseline,layout.max)
       c.fillText(text,layout.x,baseline,layout.max)
       const box=current?.[i]
       if(box){
@@ -158,10 +178,14 @@ export function setupCaptions(audio,lyrics,redraw){
   const studio=el('studio'),hint=el('captionHint')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const rights=el('lyricRights')
-  let locked=false,paint,last=-Infinity,source
-  function painter(){
-    if(!enabled.checked) return
-    return captionPainter({...lyrics.snapshot(),size:size.valueAsNumber,x:x.valueAsNumber,
+  const layer=el('motionLyrics'),live=layer.getContext('2d')
+  let minSize=0
+  let locked=false,paint,player,last=-Infinity,source
+  function painter(forPlayer=false){
+    if(!forPlayer && !enabled.checked) return
+    const source=lyrics.snapshot()
+    const minimum=source.style==='Pulse'?minSize:minSize*.63
+    return captionPainter({...source,size:forPlayer?Math.max(minimum,size.valueAsNumber):size.valueAsNumber,x:x.valueAsNumber,
       y:y.valueAsNumber,font:font.value,motion:!reduced.matches})
   }
   function update(){
@@ -170,10 +194,26 @@ export function setupCaptions(audio,lyrics,redraw){
       input.nextElementSibling.value=input.value+'%'
       input.setAttribute('aria-valuetext',input.value+'%')
     }
+    const previous=player
+    const {style,lines}=lyrics.snapshot()
+    player=style!=='Classic' && lines.length && el('showLyric').checked ? painter(true) : null
+    layer.hidden=!player
+    document.body.classList.toggle('kinetic',!!player)
     paint=painter()
     last=-Infinity
-    if(paint && !locked) redraw()
+    if((previous || player || paint) && !locked) redraw()
   }
+  new ResizeObserver(([entry])=>{
+    const {width,height}=entry.contentRect
+    const ratio=Math.min(devicePixelRatio,2)
+    layer.width=Math.round(width*ratio)
+    layer.height=Math.round(height*ratio)
+    if(!player || !width || !height) return
+    // Keep the player readable when the mobile Studio sheet takes up half the screen.
+    minSize=100*16/(.054*Math.min(width,height))
+    player=painter(true)
+    if(audio.paused) redraw()
+  }).observe(layer)
   function sync(){
     const {lines,highlight}=lyrics.snapshot()
     const available=!!lines.length
@@ -192,7 +232,9 @@ export function setupCaptions(audio,lyrics,redraw){
     if(!locked) update()
   }
   audio.addEventListener('lyricschange',sync)
-  audio.addEventListener('seeked',()=>{if(paint && audio.paused && !locked) redraw()})
+  reduced.addEventListener('change',update)
+  audio.addEventListener('seeked',()=>{if((paint || player) && audio.paused && !locked) redraw()})
+  for(const event of ['pause','ended','error']) audio.addEventListener(event,()=>{if(player) redraw()})
   enabled.onchange=()=>{
     sync()
     if(enabled.checked) controls.scrollIntoView({block:'nearest'})
@@ -201,6 +243,9 @@ export function setupCaptions(audio,lyrics,redraw){
   for(const input of sliders) input.oninput=update
   el('resetCaption').onclick=()=>{
     for(const input of sliders) input.value=input.defaultValue
+    el('captionMotion').value='Classic'
+    el('captionMotion').dispatchEvent(new Event('input'))
+    el('captionMotion').dispatchEvent(new Event('change'))
     font.reset()
     glow.value=glow.defaultValue
     glow.dispatchEvent(new Event('input'))
@@ -230,6 +275,11 @@ export function setupCaptions(audio,lyrics,redraw){
     },
     lock(value){locked=value;font.lock(value);sync()},
     painter,
+    playback(accent){
+      if(!player || !layer.width || !layer.height) return
+      live.clearRect(0,0,layer.width,layer.height)
+      if(!audio.ended && !audio.error) player(live,audio.currentTime,false,accent)
+    },
     resize(w,h){
       const scale=540/Math.max(w,h)
       canvas.width=Math.round(w*scale)
