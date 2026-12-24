@@ -20,14 +20,23 @@ function metal(c,angle,x=0,y=0){
   return g
 }
 
-export function vinyl(c,r,t,colors,cover,amp){
+export function vinyl(c,r,t,colors,cover,amp,{x=0,y=0,power=0,seed=0}={}){
+  const tilt=x*power, pitch=y*power
+  const drift=.04*Math.sin(t*.63+seed)*Math.sin(t*.29)
   const spin=t*tau*33.333/60
   c.scale(r/500,r/500)
-  c.rotate(-.18)
-  c.scale(1,.82+.035*Math.sin(.75*t))
+  c.rotate(-.18+drift+tilt*.32)
+  c.transform(1,tilt*.09,0,1,0,0)
+  c.scale(1,.79+.045*Math.sin(.75*t+seed)-.19*pitch)
   for(let i=28;i>=0;i-=4) circle(c,0,i,481,i===20?colors[0]:'#191a22')
-  circle(c,0,0,480,metal(c,.45+.09*Math.sin(spin)))
+  circle(c,0,0,480,metal(c,.45+.12*Math.sin(spin+seed)+tilt*1.1+.65*pitch+.24*power))
   circle(c,0,0,475,'#04050bba')
+  if(power){
+    const light=c.createRadialGradient(tilt*380,pitch*380,0,tilt*380,pitch*380,340)
+    light.addColorStop(0,'rgba(255,255,255,'+.36*power+')')
+    light.addColorStop(1,'#ffffff00')
+    circle(c,0,0,473,light)
+  }
   c.lineWidth=1.8
   for(let i=201;i<470;i+=4){
     c.strokeStyle=i%32===9?'#000000bf':'#00000066'

@@ -7,6 +7,12 @@ export function interpolate(a,b,mix){
     if(frame[i] && b.frame[i]) frame[i]=frame[i].map((v,k)=>lerp(v,b.frame[i][k]))
   }
   for(const i of [2,3,6,8]) frame[i]=lerp(frame[i],b.frame[i])
+  const pointer=a.frame[9]?.hover,other=b.frame[9]?.hover
+  if(pointer && other){
+    const hover={...pointer}
+    for(const key of ['x','y','power']) hover[key]=lerp(pointer[key],other[key])
+    frame[9]={...frame[9],hover}
+  }
   const bursts=a.bursts.map(hit=>{
     const next=b.bursts.find(n=>n.start===hit.start)
     return {...hit,power:lerp(hit.power,next?.power||0)}

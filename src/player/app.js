@@ -4,6 +4,7 @@ import {setupLyrics} from '../lyrics/lyrics.js'
 import {setupControls} from './controls.js'
 import {styleIcons,backgroundIcons} from '../ui/icons.js'
 import {interpolate} from '../export/interpolate.js'
+import {surfaceHover} from '../visualizer/hover.js'
 import {tapeKey} from '../visualizer/analog.js'
 import {beat} from '../visualizer/effects.js'
 import {setupStudio} from './studio.js'
@@ -141,6 +142,7 @@ const studio=$('#studio')
 const lyrics=setupLyrics(audio,studio)
 const composite=outputs(audio,prepareAudio,()=>render(),lyrics)
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
+const hover=surfaceHover(canvas,()=>mode.value,reduced,()=>{if(audio.paused) render()})
 const fx=editor($('#effects'),values=>{
   effects=values
   remember('fx',JSON.stringify(values))
@@ -251,7 +253,7 @@ function render(dt=0) {
   if(photo) backdrop(background,photo,bg.value==='Blurred cover')
   const pattern=patterns.settings,motion=!reduced.matches
   const phase=(motion || pattern) ? drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true,pattern,motion) : 0
-  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,tapeKey:audio.paused?(audio.currentTime?-1:1):0,camera:motion?camera.value:'Still'}]
+  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,hover:hover.sample(),tapeKey:audio.paused?(audio.currentTime?-1:1):0,camera:motion?camera.value:'Still'}]
   currentFrame=args
   const rhythm=beat(c,args[3],args[8])
   scene(c,...args,undefined,rhythm,skyView)

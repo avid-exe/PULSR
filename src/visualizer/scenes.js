@@ -41,9 +41,9 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   c.fillStyle=c.strokeStyle=gradient
   const r=Math.min(w,h)*.46
   if(style==='3D Vinyl') {
-    vinyl(c,r,t,colors,cover,amp)
+    vinyl(c,r,t,colors,cover,amp,fx.hover)
   } else if(style==='Liquid Chrome') {
-    chrome(c,r,t,colors,amp,impact)
+    chrome(c,r,t,colors,amp,impact,fx.hover)
   } else if(style==='Cassette') {
     cassette(c,r,t,colors,amp,fx.tapeKey)
   } else if(style==='Twin Peaks') {

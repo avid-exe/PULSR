@@ -17,3 +17,11 @@ test('output frames interpolate between irregular preview samples without moving
   assert.equal(a.bursts[0].power,0)
   assert.equal(interpolate(b,null,0),b)
 })
+
+test('export interpolates hover without changing the recorded endpoints',()=>{
+  const point=x=>({frame:[[],null,1,x,null,'Liquid Chrome',1,null,0,
+    {hover:{x,y:-x,power:x,seed:3}}],bursts:[]})
+  const a=point(0),b=point(1)
+  assert.deepEqual(interpolate(a,b,.25).frame[9].hover,{x:.25,y:-.25,power:.25,seed:3})
+  assert.equal(a.frame[9].hover.power,0)
+})

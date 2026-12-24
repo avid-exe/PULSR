@@ -1,3 +1,4 @@
+import {surfaceHover} from '../visualizer/hover.js'
 import {settings} from '../visualizer/effects.js'
 import {createMeter,createImpact} from '../audio/spectrum.js'
 import {scene} from '../visualizer/scenes.js'
@@ -22,7 +23,9 @@ export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, pa
   let colors=palette, cover, revision=0, disposed=false, visible=true
   let frame=0, last=0, received=-Infinity, clock=0, pending=false
 
+  const hover=surfaceHover(canvas,()=>variant,motion,()=>{if(!frame && visible) draw()})
   function draw() {
+    fx.hover=hover.sample()
     if(canvas.width && canvas.height) scene(c,levels,colors,sensitivity,clock,cover,variant,1,samples,motion.matches?0:impact,fx)
   }
   function schedule() {
@@ -102,6 +105,7 @@ export function createPulsr(canvas,{analyser, variant="Orbit", sensitivity=1, pa
     },
     destroy() {
       disposed=true
+      hover.destroy()
       releaseRipple(c)
       cancelAnimationFrame(frame)
       size.disconnect()
