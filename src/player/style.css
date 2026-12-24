@@ -590,3 +590,8 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 #poster [aria-pressed=true]{border-color:var(--accent)}
 #poster a{background:white;color:#111;line-height:var(--action-height);text-align:center;text-decoration:none}
 #poster a:not([href]){opacity:.5}
+
+#outputs.loopMode :is(.choices:has([name=aspect],[name=quality],[name=container]),.clipTimes,#clipRail,.clipSummary,#captionRow,#captionControls,#videoNote,#pip){display:none}
+#outputs.loopMode .bar:has(#record){grid-template-columns:1fr}
+#outputs #shareCard{margin-bottom:12px}
+#outputs .bar:has(#shareCard){margin-top:4px}

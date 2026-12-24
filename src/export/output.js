@@ -1,3 +1,4 @@
+import {captureSeconds} from './loop.js'
 import {setupCaptions} from '../lyrics/captions.js'
 import {releaseBackdrop} from '../visualizer/scenes.js'
 import {releaseRipple} from '../visualizer/ripple.js'
@@ -55,15 +56,29 @@ export function outputs(audio,graph,redraw,lyrics) {
     })
   }
   const aspect=$('#aspect'),quality=$('#quality'),container=$('#container')
+  const exportMode=$('#exportMode')
+  const looping=()=>exportMode.value==='Canvas'
   const captions=setupCaptions(audio,lyrics,redraw)
   let width,height,overlay
   function resize(){
+    if(looping()){
+      width=720
+      height=1280
+      fps=30
+      return
+    }
     const short=Number(quality.value),long=short*16/9
     fps=short===2160?30:60
     width=aspect.value==='wide'?long:short
     height=aspect.value==='vertical'?long:short
     captions.resize(width,height)
     $('#resolution').textContent=width+' × '+height+' · up to '+fps+' fps'
+  }
+  exportMode.oninput=()=>{
+    $('#outputs').classList.toggle('loopMode',looping())
+    $('#loopNote').hidden=!looping()
+    record.textContent=looping()?'Create loop':'Record video'
+    resize()
   }
   aspect.oninput=quality.oninput=resize
   resize()
@@ -74,7 +89,7 @@ export function outputs(audio,graph,redraw,lyrics) {
       return
     }
     const now=performance.now()
-    captions.preview(draw,now,accent)
+    if(!looping()) captions.preview(draw,now,accent)
     if(!stream || now-lastDraw<1000/fps-2) return
     lastDraw=now
     c.fillStyle='#0a0a0a'
@@ -86,7 +101,7 @@ export function outputs(audio,graph,redraw,lyrics) {
     if(surface.width!==width) surface.width=width
     if(surface.height!==height) surface.height=height
     if(live) stream ||= surface.captureStream(fps)
-    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container],[name=camera]')) radio.disabled=true
+    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container],[name=camera],[name=exportMode]')) radio.disabled=true
   }
   function release(){
     if(recorder || document.pictureInPictureElement===video || starting || busy) return
@@ -95,7 +110,7 @@ export function outputs(audio,graph,redraw,lyrics) {
     releaseBackdrop(c)
     releaseRipple(c)
     surface.width=surface.height=0
-    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container],[name=camera]')) radio.disabled=false
+    for(const radio of document.querySelectorAll('[name=aspect],[name=quality],[name=container],[name=camera],[name=exportMode]')) radio.disabled=false
     video.srcObject=null
   }
   pip.disabled=!document.pictureInPictureEnabled || !surface.captureStream
@@ -136,7 +151,7 @@ export function outputs(audio,graph,redraw,lyrics) {
     hideClock()
     if(text===failed && $('#save').hidden) showExport('Export failed','Try 720p in Studio')
     status.textContent=text
-    record.textContent='Record video'
+    record.textContent=looping()?'Create loop':'Record video'
     record.disabled=busy=false
     recorder=null
     overlay=undefined
@@ -144,17 +159,27 @@ export function outputs(audio,graph,redraw,lyrics) {
     document.body.classList.remove('recording')
     release()
   }
-  const failed='Could not encode both tracks. Try 720p in a current desktop browser.'
+  const failed='Could not encode the video. Try 720p in a current desktop browser.'
   if(!surface.captureStream || !window.VideoEncoder || !window.AudioEncoder){
     record.disabled=true
     status.textContent='Recording needs a browser with WebCodecs audio and video support.'
   }
   record.onclick=async()=>{
     if(busy) return
-    if(!recorder && !captions.authorized()) return
+    const loop=looping()
+    if(!recorder && !loop && !captions.authorized()) return
+    if(!recorder && loop && ($('#backdrop').value==='Custom video' || document.pictureInPictureElement===video)){
+      status.textContent='For a loop, close the floating player and choose a still or reactive background.'
+      return
+    }
+    for(const radio of document.querySelectorAll('[name=exportMode]')) radio.disabled=true
     busy=record.disabled=true
     try {
       if(recorder) {
+        if(loop && !recorder.complete){
+          recorder.cancel()
+          return reset('Loop cancelled')
+        }
         hideClock()
         document.body.classList.remove('recording')
         status.textContent=''
@@ -189,8 +214,10 @@ export function outputs(audio,graph,redraw,lyrics) {
         reset('')
         return
       }
-      const start=clipTime(from.value,audio.ended?0:audio.currentTime)
-      const end=clipTime(to.value,null)
+      const span=captureSeconds*audio.playbackRate
+      if(loop && audio.duration<span) return reset('Choose a longer track or reduce playback speed.')
+      const start=loop?Math.min(audio.ended?0:audio.currentTime,audio.duration-span):clipTime(from.value,audio.ended?0:audio.currentTime)
+      const end=loop?null:clipTime(to.value,null)
       if(audio.error) return reset('Audio unavailable. Choose another track.')
       if(!Number.isFinite(audio.duration)) return reset('Wait for the track to load.')
       if(!(start>=0 && start<audio.duration)) return reset('Choose a start time within this track.')
@@ -199,8 +226,9 @@ export function outputs(audio,graph,redraw,lyrics) {
       const src=audio.src
       const {ctx,analyser}=graph()
       const deferred=$('#backdrop').value!=='Custom video' && document.pictureInPictureElement!==video
-      overlay=captions.painter()
+      overlay=loop?undefined:captions.painter()
       lockMedia(true)
+      if(loop) $('#seek').disabled=true
       status.textContent='Preparing encoder…'
       audio.pause()
       await ctx.resume()
@@ -220,17 +248,18 @@ export function outputs(audio,graph,redraw,lyrics) {
       const {encode}=await import('./encode.js')
       if(src!==audio.src || audio.error) return reset('Track changed or unavailable.')
       let error=false,limitReached=false
-      recorder=await encode(deferred?surface:stream,{ctx,analyser},container.value,
+      recorder=await encode(deferred?surface:stream,{ctx,analyser},loop?'MP4':container.value,
         surface.width,surface.height,fps,session=>{
           error=true
           if(session===recorder){
             session.cancel()
             if(!busy) reset(failed)
           }
-        },end===null?null:(end-start)/audio.playbackRate,()=>{
+        },loop?captureSeconds:end===null?null:(end-start)/audio.playbackRate,()=>{
           limitReached=true
+          if(loop && recorder) recorder.complete=true
           if(!busy && recorder && audio.src===src) audio.pause()
-        })
+        },loop)
       if(!error && src===audio.src) await audio.play()
       if(error || audio.paused || audio.src!==src){
         recorder.cancel()
@@ -240,17 +269,17 @@ export function outputs(audio,graph,redraw,lyrics) {
       $('#save').hidden=true
       showExport('')
       document.body.classList.add('recording')
-      status.textContent=recorder.ext==='mkv' && container.value==='MP4'
+      status.textContent=loop?'Capturing a silent loop…':recorder.ext==='mkv' && container.value==='MP4'
         ? 'MP4 unavailable here. Recording MKV with track audio.'
         : 'Recording '+container.value+' with track audio, even when muted'
       clock.hidden=false
       clock.textContent='0:00'
       const began=ctx.currentTime
       timer=setInterval(()=>clock.textContent=clockText(ctx.currentTime-began),200)
-      record.textContent='Stop recording'
+      record.textContent=loop?'Cancel loop':'Stop recording'
       busy=record.disabled=false
       redraw()
-      if(limitReached) audio.pause()
+      if(limitReached){recorder.complete=true;audio.pause()}
     } catch {
       recorder?.cancel()
       reset(failed)

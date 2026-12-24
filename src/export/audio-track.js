@@ -13,6 +13,8 @@ export function captureAudio(ctx,analyser,source,onError,duration,onLimit){
   const stopped=new Promise(resolve=>resolveStop=resolve)
   function write(channels,last){
     const length=channels[0].length
+    // Silent Canvas exports use the worklet as a sample-accurate clock only.
+    if(!source){frames+=length;return}
     const buffer=ctx.createBuffer(2,length,ctx.sampleRate)
     const fade=Math.round(ctx.sampleRate*.005)
     for(let c=0;c<2;c++){
@@ -51,7 +53,7 @@ export function captureAudio(ctx,analyser,source,onError,duration,onLimit){
       await writing
       disconnect()
       if(!frames) throw Error('No captured audio')
-      source.close()
+      source?.close()
       return frames/ctx.sampleRate
     }
   }

@@ -12,6 +12,12 @@ Press **?** to see shortcuts. Hover or drag on the seek bar to preview a time. D
 
 Drag a queue row by its grip or focus the grip and use Up and Down. The three-dot menu also lets you move or remove tracks. Turn shuffle off to restore the order. Moving a track manually makes that order the new queue.
 
+In **Record & export**, select **Create share card** for a local PNG poster with your track title, artwork or visualizer, and palette. Choose Post (1080 × 1350) or Story (1080 × 1920). Supported devices can share the file directly.
+
+**Camera** applies Still, Drift, Dolly or Roll to the visualizer in the player and exports. Reduced motion keeps the camera still. In Cassette, use the deck keys to skip back five seconds, pause, play, stop or skip ahead five seconds.
+
+**Canvas** captures 6.4 seconds at the playhead to create a silent six-second vertical loop (720 × 1280, 30 fps) with a 0.4-second dissolve. Near the end of a track, the start moves back to fit. Keep the tab visible. Close picture-in-picture and use a still or reactive background. Switch back to Video for clip markers, custom video backgrounds, lyrics and audio.
+
 In Record & export, drag the two clip handles or enter timestamps. Select **Preview** to hear the selection. The size estimate uses the target bitrate and playback speed. With no end selected it assumes the rest of the track. The actual output depends on the encoder and scene. Select the red timer in the header to stop recording from outside Studio.
 
 Select **1×** beside the colour controls to change playback speed. Drag the ruler in 0.05× steps and release to change speed, or choose a preset. On supported browsers pitch follows speed by default for smoother music playback. Enable **Keep original pitch** for vocals in the original key. This uses browser time stretching, which can introduce artifacts, particularly at extreme speeds. The preference is saved on this device and applies to previews and exports. Recording uses the selected speed and keeps Start and End in track time. The active queue row shows five live audio bands.

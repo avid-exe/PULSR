@@ -124,6 +124,8 @@
   </section>
   <section id="outputs">
     <div class="bar"><button id="shareCard">Create share card</button></div>
+    <label>Mode<select id="exportMode"><option>Video</option><option>Canvas</option></select></label>
+    <p id="loopNote" hidden>Silent 6-second loop · 9:16 · 720p. Capture starts at the playhead. Keep this tab visible for 6.4 seconds.</p>
     <label>Frame<select id="aspect"><option value="wide">16:9 Wide</option><option value="vertical">9:16 Vertical</option><option value="square">1:1 Square</option></select></label>
     <label>Camera<select id="camera"><option>Still</option><option>Drift</option><option>Dolly</option><option>Roll</option></select></label>
     <label>File type<select id="container"><option>MP4</option><option>MKV</option></select></label>
@@ -164,7 +166,7 @@
     </div>
     <p class="rightsNote">Check your rights to the music, recording and visuals before exporting. <a href="/about.html#rights" target="_blank" rel="noopener">Learn more</a></p>
     <div class="bar"><button id="record">Record video</button><button id="pip">Picture-in-picture</button></div>
-    <p><span id="resolution"></span> · Audio included even when muted. Keep the tab visible. Pause to finish.</p>
+    <p id="videoNote"><span id="resolution"></span> · Audio included even when muted. Keep the tab visible. Pause to finish.</p>
     <small id="outputStatus" role="status"></small>
     <div id="exportCard" aria-live="polite" hidden>
       <div class="exportText" id="exportMessage">
