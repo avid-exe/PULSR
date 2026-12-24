@@ -47,7 +47,7 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   c.fillStyle=c.strokeStyle=gradient
   const r=Math.min(w,h)*.46
   if(cosmic) {
-    cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null))
+    cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null),sky?.mobile)
   } else if(immersive) {
     tunnel(c,r,t,colors,amp,rhythm,fx)
   } else if(style==='3D Vinyl') {

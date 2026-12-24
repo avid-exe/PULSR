@@ -181,7 +181,7 @@ $('#preset').onclick=async()=>{
   }
 }
 let image,video,mediaId=0, currentFile, search, transition=0, fromColors=colors, toColors=colors
-let tags={},currentFrame
+let tags={},currentFrame,waitingForCover=false
 setupPoster(()=>({
   title:tags.title||$('#name').textContent,
   artist:tags.artist||(!currentFile?'PULSR':''),
@@ -190,7 +190,7 @@ setupPoster(()=>({
 const samples=new Float32Array(512), shaped=new Float32Array(12)
 for(const control of [mode,size,bass,bg]) {
   preference(control)
-  control.oninput=()=>{ updateMedia();render() }
+  control.oninput=()=>{ updateMedia();if(control===mode) resizeSurface();render() }
 }
 function updateMedia(){
   document.body.classList.toggle('tunnel',mode.value==='Inside the Bass'||cosmicStyles.includes(mode.value))
@@ -243,6 +243,9 @@ function updateMeter(){
 }
 function render(dt=0) {
   updateMeter()
+  // Keep the previous frame briefly instead of painting a temporary preset
+  // while the new embedded cover decodes. Audio never waits on this.
+  if(waitingForCover) return
   const mix=Math.min(1,(performance.now()-transition)/540)
   colors=mix>=1 ? toColors : toColors.map((end,i)=>'#'+[1,3,5].map(j=>{
     const a=parseInt(fromColors[i].slice(j,j+2),16),b=parseInt(end.slice(j,j+2),16)
@@ -296,9 +299,13 @@ reduced.onchange=()=>{
   background.clearRect(0,0,sky.width,sky.height)
   render()
 }
-const resize=new ResizeObserver(()=>{
-  const scale=Math.min(devicePixelRatio,2)
+function resizeSurface(){
   const w=sky.clientWidth,h=sky.clientHeight
+  // Keep preview cost tied to the viewport, independent of export resolution.
+  skyView.mobile=cosmicStyles.includes(mode.value) && (Math.min(w,h)<=600 || matchMedia('(pointer:coarse)').matches)
+  const scale=skyView.mobile
+    ? Math.min(devicePixelRatio,1.4,Math.sqrt(800000/Math.max(1,w*h)))
+    : Math.min(devicePixelRatio,2)
   const cw=Math.round(canvas.clientWidth*scale),ch=Math.round(canvas.clientHeight*scale)
   if(sky.width!==w) sky.width=w
   if(sky.height!==h) sky.height=h
@@ -311,6 +318,9 @@ const resize=new ResizeObserver(()=>{
   skyView.focusY=area?(area.top+area.height/2)/h:.5
   if(canvas.width!==cw) canvas.width=cw
   if(canvas.height!==ch) canvas.height=ch
+}
+const resize=new ResizeObserver(()=>{
+  resizeSurface()
   render()
 })
 resize.observe(canvas)
@@ -391,6 +401,7 @@ async function readCover(file,id) {
     tags={artist:data.artist,title:data.title}
     lyrics.tags(data)
     let blob=data.blob
+    if(!blob) finishCoverWait()
     if(!blob && $('#lookup').checked) {
       $('#match').textContent='Looking for cover...'
       blob=await lookup(data,AbortSignal.any ? AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]) : controller.signal)
@@ -404,10 +415,20 @@ async function readCover(file,id) {
     coverColors=result.palette
     auto.style.setProperty('--cover','url('+result.thumbnail+')')
     auto.hidden=false
-    if(!fixedPalette) choose(auto,coverColors)
+    waitingForCover=false
+    if(!fixedPalette) choose(auto,coverColors,true,true)
+    else render()
   } catch {
     if(!controller.signal.aborted) $('#match').textContent='Artwork unavailable'
+  } finally {
+    if(id===revision && !controller.signal.aborted) finishCoverWait()
   }
+}
+function finishCoverWait(){
+  if(!waitingForCover) return
+  waitingForCover=false
+  setTheme(toColors)
+  render()
 }
 function load(file) {
   timeOffset=0
@@ -420,9 +441,15 @@ function load(file) {
   lyrics.load(file)
   search?.abort()
   $('#match').textContent=''
-  if(revision && !reduced.matches) canvas.animate([{opacity:.25},{opacity:1}],{duration:480,easing:'ease-out'})
+  if(revision && !reduced.matches && (!file || fixedPalette)) canvas.animate([{opacity:.25},{opacity:1}],{duration:480,easing:'ease-out'})
   if(revision && !reduced.matches) $('#name').animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280})
   revision++
+  waitingForCover=Boolean(file && !fixedPalette)
+  if(file){
+    const id=revision
+    readCover(file,id)
+    if(waitingForCover) setTimeout(()=>{if(id===revision) finishCoverWait()},100)
+  }
   releaseBackdrop(background)
   cover=coverColors=null
   auto.hidden=true
@@ -451,16 +478,13 @@ function load(file) {
   impact=0
   drawSky=createSky()
   choose(presets[manual],palettes[manual],Boolean(file || fixedPalette))
-  if(file) {
-    start()
-    readCover(file,revision)
-  }
+  if(file) start()
 }
 function sync() {
   updateMeter()
   updateMedia()
   const paused=audio.paused
-  if(!paused) setTheme(toColors)
+  if(!paused && !waitingForCover) setTheme(toColors)
   play.setAttribute('aria-label',paused ? 'Play' : 'Pause')
   play.classList.toggle('playing',!paused)
   if(!CSS.supports('d','path("M0 0Z")')){
@@ -522,13 +546,13 @@ function setTheme(palette){
   if(palette) root.style.setProperty('--accent',palette[0])
   else root.style.removeProperty('--accent')
 }
-function choose(button,palette,active=true) {
+function choose(button,palette,active=true,instant=false) {
   $('#colors [aria-pressed=true]').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   fromColors=colors
   toColors=palette
-  transition=audio.paused || reduced.matches ? -1000 : performance.now()
-  setTheme(active?palette:null)
+  transition=instant || audio.paused || reduced.matches ? -1000 : performance.now()
+  if(!waitingForCover) setTheme(active?palette:null)
   render()
 }
 let fixedPalette=false

@@ -49,12 +49,14 @@ export async function artwork(blob) {
   const cover=document.createElement('canvas')
   cover.width=cover.height=Math.min(side,768)
   const ctx=cover.getContext('2d')
-  ctx.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,cover.width,cover.height)
-  image.close()
   const sample=document.createElement('canvas')
   sample.width=sample.height=48
-  const small=sample.getContext('2d')
-  small.drawImage(cover,0,0,48,48)
+  // Sample directly from decoded pixels, avoiding a full canvas readback.
+  const small=sample.getContext('2d',{willReadFrequently:true})
+  const x=(image.width-side)/2,y=(image.height-side)/2
+  small.drawImage(image,x,y,side,side,0,0,48,48)
+  ctx.drawImage(image,x,y,side,side,0,0,cover.width,cover.height)
+  image.close()
   const palette=paletteFromPixels(small.getImageData(0,0,48,48).data)
   if(palette) return {cover,palette,thumbnail:sample.toDataURL()}
 }

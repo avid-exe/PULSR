@@ -71,10 +71,10 @@ function wormhole(c,v){
   const opacity=v.opacity
   const bend=fx.gravity*(.44+.34*bass)
   const bx=px*.62+bend*cos(clock*.89),by=py*.56+bend*sin(clock*1.13)
-  const rows=r<170?28:54,cols=r<170?32:64
+  const rows=v.mobile?34:r<170?28:54,cols=v.mobile?40:r<170?32:64
   const last=new Float32Array(cols*2)
   bloom(c,bx,by,.82,palette[1],opacity*.29*fx.glow)
-  c.lineJoin='round'
+  c.lineJoin='bevel'
   for(let i=0;i<=rows;i++){
     const z=(i+(clock*13-Math.floor(clock*13)))/rows
     const radius=.028*exp(z*5.55)
@@ -129,17 +129,17 @@ function blackHole(c,v,zoom){
   }
   circle(c,core,palette[2],.009,.95)
   circle(c,core,'white',.003,.94)
-  const lanes=r<180?56:128
+  const lanes=v.mobile?72:r<180?56:128
   for(let j=0;j<lanes;j++){
     const {a,q,s}=dust[j]
     const f=j/lanes
     const d=core*(1.1+4.8*f*f)
     const energy=bands[j%12]
-    const phase=a+clock*.55/(d**1.5)
+    const phase=a+clock*.55/(d*Math.sqrt(d))
     const height=tilt*d*(1+.16*energy)+.035*(q-.5)
     const wrap=(1+.12*energy)*core*fx.distortion*1.55
     c.beginPath()
-    const steps=r<180?36:68
+    const steps=v.mobile?44:r<180?36:68
     for(let n=0;n<=steps;n++){
       const theta=phase+n/steps*(1.4+s*4.7)
       const x=d*cos(theta),y=sin(theta)
@@ -160,15 +160,16 @@ function horizon(c,v){
   c.rotate(clock*.1)
   stars(c,v,(.15+fx.distortion*2.2)*(1+approach+boost),core)
   bloom(c,0,0,core*3.6,palette[2],.48*fx.glow)
-  for(let i=0;i<38;i++){
+  const stride=v.mobile?2:1
+  for(let i=0;i<38;i+=stride){
     const d=core*(1+i*.008)
-    circle(c,d,palette[Math.floor(i/13)],.006,.6*(1-i/38)**4)
+    circle(c,d,palette[Math.floor(i/13)],.006*stride,.6*(1-i/38)**4)
   }
   circle(c,core,'#010103',0,1)
   circle(c,core,'white',.003,.85)
 }
 
-export function cosmos(c,r,t,palette,amp,rhythm,fx,style,background){
+export function cosmos(c,r,t,palette,amp,rhythm,fx,style,background,mobile=false){
   if(!r) return
   const bands=Array.from({length:12},(_,i)=>amp(i))
   const bass=(bands[0]+bands[1]+bands[2])/3
@@ -179,8 +180,8 @@ export function cosmos(c,r,t,palette,amp,rhythm,fx,style,background){
   const boost=age>=0?exp(-age*2.6):0
   const warp=style==='Wormhole'||dive>0
   const clock=t*fx.travelSpeed*1.6+(fx.timeOffset??0)
-  const v={palette,bands,bass,fx,r,px,py,boost,clock,age,dust,stars,bloom,circle,
-    density:fx.particles*Math.min(1,r/280),extent:Math.hypot(c.canvas.width,c.canvas.height)/r}
+  const v={mobile,palette,bands,bass,fx,r,px,py,boost,clock,age,dust,stars,bloom,circle,
+    density:fx.particles*(mobile?.62:Math.min(1,r/280)),extent:Math.hypot(c.canvas.width,c.canvas.height)/r}
   const dx=.24*px+.22*sin(t*.39)*fx.drift,dy=.22*py+.16*cos(t*.51)*fx.drift
   c.scale(r,r)
   c.translate(dx,dy)

@@ -24,6 +24,7 @@ export function supernova(c,v){
     c.stroke()
   }
   // Project a spherical shell of ejecta. Its outer edge slows as it expands.
+  const tail=exp(-flight*1.5)
   const burst=flight<3.6
   const reach=(.38+fx.gravity*2.4)*(burst?1-exp(-flight*1.8):.32+.05*sin(clock))
   c.rotate(clock*.17)
@@ -37,7 +38,7 @@ export function supernova(c,v){
       const theta=a+fx.distortion*.3*sin(clock*2+z*10+a*4)
       const d=radius+reach*(.12+.88*q)*Math.sqrt(1-(z*2-1)**2)
       const x=d*(cos(theta)+px*.31*z),y=d*(sin(theta)+py*.31*z)
-      const length=1+(.015+.42*s)*exp(-flight*1.5)+.006
+      const length=1.006+(.015+.42*s)*tail
       c.moveTo(x,y)
       c.lineTo(x*length,y*length)
     }
@@ -62,22 +63,31 @@ export function ocean(c,v){
   disk.addColorStop(1,palette[0])
   circle(c,sun,disk,0,.95)
   c.restore()
-  const w=Math.min(extent,c.canvas.width/r*.64+1),rows=r<170?40:88
+  // Bound wave sampling to the visible water, including rotated cameras.
+  const m=c.getTransform().inverse()
+  const w=c.canvas.width,h=c.canvas.height
+  const halfWidth=(Math.abs(m.a)*w+Math.abs(m.c)*h)/2
+  const center=m.a*w/2+m.c*h/2+m.e
+  const left=center-halfWidth-.04,right=center+halfWidth+.04
+  const bottom=m.f+Math.max(0,m.b*w)+Math.max(0,m.d*h)
+  const rows=v.mobile?54:r<170?40:88
+  const scroll=clock*7-Math.floor(clock*7)
   const water=c.createLinearGradient(0,0,0,1.4)
   water.addColorStop(0,palette[1])
   water.addColorStop(.42,'#080d1a')
   water.addColorStop(1,'#020308')
   c.fillStyle=water
   c.globalAlpha=.64
-  c.fillRect(-w,0,2*w,extent)
+  c.fillRect(left,0,right-left,Math.max(0,bottom))
   c.globalCompositeOperation='lighter'
   for(let j=0;j<rows;j++){
-    const f=(j+(clock*7)%1)/rows
+    const f=(j+scroll)/rows
     const depth=.005+f*f*extent*.65
-    const step=(.014+.016*f)*Math.max(1,280/r)
+    const step=(.014+.016*f)*Math.max(v.mobile?1.45:1,280/r)
     const phase=clock*2.3-depth*17
     const energy=bands[11-Math.floor(12*f)]
     const height=fx.gravity*(.018+.18*f)*(.23+energy+.33*bass)
+    if(depth-2.2*height>bottom) continue
     const reflection=.10+.33*depth
     const offset=px*.4+.12*depth*sin(phase*3)
     const grad=c.createLinearGradient(offset-reflection,0,offset+reflection,0)
@@ -90,7 +100,7 @@ export function ocean(c,v){
     c.globalAlpha=(.22+.36*energy)*clamp(f*12)
     c.lineWidth=Math.max(.85/r,.002+f*.006)
     c.beginPath()
-    for(let x=-w;x<w;x+=step){
+    for(let x=left;x<right;x+=step){
       const p=x/(depth+.38)
       const ripple=sin(phase*1.7+12*p)+.45*sin(26*p-phase*2.7)
       const y=depth+height*(.68*sin(p*4+phase)+fx.distortion*ripple*.52)
@@ -166,7 +176,7 @@ export function nebula(c,v){
     c.globalAlpha=.31+.28*bands[i]
     c.drawImage(textures[i%3],-size*.67,-size*.44,size*1.34,size*.88)
     c.restore()
-    bloom(c,x,y,size*.42,palette[i%3],.09*fx.glow)
+    if(!v.mobile || i%2===0) bloom(c,x,y,size*.42,palette[i%3],(v.mobile?.18:.09)*fx.glow)
   }
   stars(c,v)
   for(let i=0;i<42*v.density;i++){
