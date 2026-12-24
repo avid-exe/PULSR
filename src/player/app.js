@@ -188,6 +188,7 @@ for(const control of [mode,size,bass,bg]) {
   control.oninput=()=>{ updateMedia();render() }
 }
 function updateMedia(){
+  document.body.classList.toggle('tunnel',mode.value==='Inside the Bass')
   fx.setStyle(mode.value)
   patterns.sync()
   if(bg.value!=='Blurred cover') releaseBackdrop(background)
