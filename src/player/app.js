@@ -4,6 +4,7 @@ import {setupLyrics} from '../lyrics/lyrics.js'
 import {setupControls} from './controls.js'
 import {styleIcons,backgroundIcons} from '../ui/icons.js'
 import {interpolate} from '../export/interpolate.js'
+import {tapeKey} from '../visualizer/analog.js'
 import {beat} from '../visualizer/effects.js'
 import {setupStudio} from './studio.js'
 import {snapshot} from '../visualizer/twin.js'
@@ -250,7 +251,7 @@ function render(dt=0) {
   if(photo) backdrop(background,photo,bg.value==='Blurred cover')
   const pattern=patterns.settings,motion=!reduced.matches
   const phase=(motion || pattern) ? drawSky(background,shaped,colors,gain.valueAsNumber,dt,skyView.centerY,true,pattern,motion) : 0
-  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,camera:motion?camera.value:'Still'}]
+  const args=[shaped,colors,gain.valueAsNumber,reduced.matches?0:audio.currentTime,cover,mode.value,size.valueAsNumber,samples,reduced.matches?0:Math.min(1,impact*bass.valueAsNumber),{...effects,tapeKey:audio.paused?(audio.currentTime?-1:1):0,camera:motion?camera.value:'Still'}]
   currentFrame=args
   const rhythm=beat(c,args[3],args[8])
   scene(c,...args,undefined,rhythm,skyView)
@@ -453,6 +454,7 @@ function sync() {
     :paused && !currentFile?'Press play or drop an audio file':''
   cancelAnimationFrame(frame)
   if(!paused) frame=requestAnimationFrame(animate)
+  else if(mode.value==='Cassette') render()
 }
 function time(seconds) {
   return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
@@ -470,6 +472,23 @@ audio.ontimeupdate=()=>{
   $('#now').textContent=time(audio.currentTime)
 }
 seek.oninput=()=>{if(Number.isFinite(audio.duration)) audio.currentTime=Number(seek.value)}
+function cassetteButton(event){
+  if(mode.value!=='Cassette' || immersive() || seek.disabled) return
+  const rect=canvas.getBoundingClientRect()
+  return tapeKey(c,(event.clientX-rect.left)*canvas.width/rect.width,(event.clientY-rect.top)*canvas.height/rect.height)
+}
+canvas.onpointermove=event=>{canvas.style.cursor=cassetteButton(event)===undefined?'':'pointer'}
+canvas.onclick=event=>{
+  const key=cassetteButton(event)
+  if(key===undefined) return
+  if(key===0) return start()
+  if(Math.abs(key)===1) audio.pause()
+  if(key===1) audio.currentTime=0
+  if(Math.abs(key)===2 && Number.isFinite(audio.duration)){
+    audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+key*2.5))
+  }
+  render()
+}
 play.onclick=()=>audio.paused ? start() : audio.pause()
 volume.oninput=()=>{muted=false; applyVolume()}
 $('#mute').onclick=()=>{

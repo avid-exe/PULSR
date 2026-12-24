@@ -45,7 +45,7 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   } else if(style==='Liquid Chrome') {
     chrome(c,r,t,colors,amp,impact)
   } else if(style==='Cassette') {
-    cassette(c,r,t,colors,amp)
+    cassette(c,r,t,colors,amp,fx.tapeKey)
   } else if(style==='Twin Peaks') {
     twinPeaks(c,amp,t,colors,cover,impact,fx,mirror)
   } else if(style==='Spectrum') {

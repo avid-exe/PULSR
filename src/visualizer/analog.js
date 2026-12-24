@@ -26,7 +26,7 @@ export function vinyl(c,r,t,colors,cover,amp){
   c.rotate(-.18)
   c.scale(1,.82+.035*Math.sin(.75*t))
   for(let i=28;i>=0;i-=4) circle(c,0,i,481,i===20?colors[0]:'#191a22')
-  circle(c,0,0,480,metal(.45+.09*Math.sin(spin)))
+  circle(c,0,0,480,metal(c,.45+.09*Math.sin(spin)))
   circle(c,0,0,475,'#04050bba')
   c.lineWidth=1.8
   for(let i=201;i<470;i+=4){
@@ -47,12 +47,21 @@ export function vinyl(c,r,t,colors,cover,amp){
   c.rotate(spin)
   circle(c,0,0,193,colors[0])
   label(c,184,colors,cover)
-  circle(c,0,0,19,metal(-spin))
+  circle(c,0,0,19,metal(c,-spin))
   circle(c,0,0,10,'#080809')
 }
 
-export function cassette(c,r,t,colors,amp){
+const transforms=new WeakMap()
+export function tapeKey(c,x,y){
+  const transform=transforms.get(c)
+  if(!transform) return
+  const p=transform.transformPoint({x,y})
+  if(Math.abs(p.x)<=290 && p.y>=188 && p.y<=290) return Math.round(p.x/116)
+}
+
+export function cassette(c,r,t,colors,amp,active=0){
   c.scale(r/510,r/510)
+  transforms.set(c,c.getTransform().inverse())
   const body=c.createLinearGradient(0,-310,0,310)
   ;['#666870','#24252a','#0e0f12','#393a40','#0a0a0a'].forEach((v,i)=>body.addColorStop(i/4,v))
   rect(c,-480,-303,960,617,38,'#09090b')
@@ -75,7 +84,7 @@ export function cassette(c,r,t,colors,amp){
   for(const side of [-1,1]){
     const x=side*280
     circle(c,x,18,89,'#050506')
-    circle(c,x,18,70,metal(t,x,18))
+    circle(c,x,18,70,metal(c,t,x,18))
     circle(c,x,18,56,'#141419')
     c.save()
     c.translate(x,18)
@@ -86,15 +95,15 @@ export function cassette(c,r,t,colors,amp){
     }
     c.restore()
     for(const y of [-282,271]){
-      circle(c,side*449,y,14,metal(0,side*449,y))
+      circle(c,side*449,y,14,metal(c,0,side*449,y))
       rect(c,side*449-9,y-2,18,4,2,'#111')
     }
   }
   for(let i=-2;i<=2;i++){
-    const down=i===0?9:0
+    const down=i===active?9:0
     rect(c,i*116-54,196,108,83,8,'#08090b')
-    rect(c,i*116-52,199+down,104,65,6,i===0?colors[0]:'#46484d')
-    c.fillStyle=i===0?'#141419':'#efeee6'
+    rect(c,i*116-52,199+down,104,65,6,i===active?colors[0]:'#46484d')
+    c.fillStyle=i===active?'#141419':'#efeee6'
     c.font='bold 28px sans-serif'
     c.textAlign='center'
     c.fillText(['◀◀','Ⅱ','▶','■','▶▶'][i+2],116*i,242+down)
