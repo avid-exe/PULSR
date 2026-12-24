@@ -1,5 +1,6 @@
 :root{--choice-height:26px;--action-height:32px;--row-height:34px}
-@media(any-pointer:coarse){:root{--choice-height:30px;--action-height:36px;--row-height:40px}}
+/* Touch layouts trade a little panel space for comfortable 44px targets. */
+@media(any-pointer:coarse){:root{--choice-height:44px;--action-height:44px;--row-height:44px}}
 #effects>label{display:grid;grid-template-columns:minmax(104px,1fr) minmax(60px,1fr) 42px;gap:8px;align-items:center;font:13px system-ui;min-height:var(--row-height)}
 #effects>label:has(input:disabled){opacity:.45}
 #effects>[hidden]{display:none}
@@ -20,6 +21,7 @@ fieldset.choices{border:0;min-width:0;padding:0;margin:0 0 16px}
 .choices div{display:flex;flex-wrap:wrap;gap:2px;background:#0a0a0a;border:1px solid #ffffff17;padding:2px;border-radius:9px}
 .choices div label{position:relative;display:block;flex:1;min-width:max-content;min-height:0;margin:0;cursor:pointer}
 .choices label input{position:absolute;inset:-3px 0;opacity:0;width:100%;height:calc(100% + 6px);margin:0;cursor:pointer}
+@media(any-pointer:coarse){.choices label input{inset:0;height:100%}}
 .choices label span{pointer-events:none;display:block;white-space:nowrap;padding:0 8px;font:500 13px/var(--choice-height) system-ui;text-align:center;color:#b9b9b9;border-radius:6px}
 .choices input:checked+span{background:#2b2b2b;color:#f3f3f3;box-shadow:inset 0 0 0 1px #b1b1b155}
 .choices input:focus-visible+span{outline:2px solid #c2c2c2;outline-offset:1px}

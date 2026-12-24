@@ -76,11 +76,22 @@ export function setupStudio(studio,updateMeter){
   desktop.addEventListener('change',placeQueue)
   placeQueue()
   toggle.onclick=()=>open(selected)
+  // The canvas is the only outside surface that dismisses Studio. Transport,
+  // settings and header taps keep it open, and a drag that started anywhere
+  // else (a slider thumb, the gain rail) must never count as an outside tap.
+  let pressTarget=null
+  const onCanvas=target=>target instanceof Element && target.closest('main')!==null
+  document.addEventListener('pointerdown',event=>{pressTarget=event.target},true)
+  document.addEventListener('pointercancel',()=>{pressTarget=null},true)
   document.addEventListener('click',event=>{
     if(!studio.open) return
     const path=event.composedPath()
     if(path.some(node=>node instanceof HTMLDialogElement && node.matches(':modal'))) return
-    if(!path.includes(studio) && !path.includes(rail) && !path.includes(toggle)) close()
+    if(path.includes(studio) || path.includes(rail) || path.includes(toggle)) return
+    const started=pressTarget
+    pressTarget=null
+    if(!onCanvas(event.target) || (started && !onCanvas(started))) return
+    close()
   },true)
   studio.addEventListener('close',sync)
   sync()

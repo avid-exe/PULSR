@@ -251,8 +251,15 @@ export function setupQueue(load,notify) {
     queue.showModal()
     panel.enter()
   }
+  // Only a tap that starts and ends on the backdrop dismisses the queue;
+  // releasing a drag that began inside the panel keeps it open.
+  let backdropPress=false
+  queue.addEventListener('pointerdown',event=>{backdropPress=event.target===queue},true)
+  queue.addEventListener('pointercancel',()=>{backdropPress=false},true)
   queue.onclick=event=>{
-    if(event.target!==queue) return
+    const started=backdropPress
+    backdropPress=false
+    if(event.target!==queue || !started) return
     const {left,right,top,bottom}=queue.getBoundingClientRect()
     const {clientX:x,clientY:y}=event
     if(x<left || x>right || y<top || y>bottom) panel.close()

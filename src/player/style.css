@@ -1,17 +1,17 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:dark;--accent:#ededed}
-body{background:#0a0a0a;color:#f7f7f7;margin:0;font:14px system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+body{background:#0a0a0a;color:#f7f7f7;margin:0;font:14px system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,footer,.settings,.transport,h1,button,label,#colors{display:flex;align-items:center}
 header{padding:24px 4vw;gap:16px}
 h1{margin:0 auto 0 0;gap:10px;font-size:19px;letter-spacing:3px;font-weight:850}
 h1 img{width:30px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;justify-content:center;min-height:40px;min-width:36px;border-radius:50%;touch-action:manipulation}
-button:hover{background:#ffffff12}
+@media(hover:hover){button:hover{background:#ffffff12}}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:20px}
 #open{gap:9px;padding:0 17px;background:#ffffff08;border:1px solid #ffffff26;border-radius:40px;font-size:13px;font-weight:500}
-#open:hover{background:#ffffff18}
+@media(hover:hover){#open:hover{background:#ffffff18}}
 main{text-align:center;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;contain:size;align-self:center}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:-1;min-height:0}
@@ -29,7 +29,7 @@ label{gap:12px;color:#bebebe;font-size:13px;font-weight:500}
 #colors button[aria-pressed=true]:before{outline:1px solid #efefef;outline-offset:4px}
 #colors #auto:before{background:var(--cover) center/cover;width:20px;height:20px}
 #play{background:#f4f4f4;color:#111111;width:48px;height:48px;flex:none}
-#play:hover{background:white}
+@media(hover:hover){#play:hover{background:white}}
 #play svg{fill:currentColor}
 time{font:500 14px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#e7e7e7;white-space:nowrap}
 #end{color:#b2b2b2}
@@ -93,7 +93,7 @@ body.drag{outline:3px dashed var(--accent);outline-offset:-8px}
   #info{text-align:left}
   #volume{display:none}
 }
-body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:none}
+body.immersive{display:block;overflow:hidden;height:100dvh;min-height:0;cursor:none;padding:0}
 .immersive :is(header,footer,#info){display:none}
 .immersive main{height:100%;grid-template-rows:100%;place-items:center;touch-action:manipulation}
 .immersive #visualizer{width:82%;height:70%}
@@ -113,7 +113,7 @@ dialog .bar,dialog label,dialog li{display:flex;align-items:center;justify-conte
 dialog .bar{margin-bottom:8px}
 dialog button,dialog select,dialog a{padding:0 8px;border-radius:8px;font:500 13px system-ui;color:inherit}
 dialog button:not([data-close],li button),dialog select{background:#262626;border:1px solid #ffffff12;min-height:var(--action-height)}
-dialog button:not(:disabled):hover{background:#323232}
+@media(hover:hover){dialog button:not(:disabled):hover{background:#323232}}
 dialog button:focus-visible{outline:2px solid #c2c2c2;outline-offset:2px}
 dialog > .bar:first-child{position:sticky;top:0;z-index:2;background:transparent;padding:6px 0;margin-bottom:0}
 dialog .dismiss{display:grid;place-items:center;min-width:40px;color:#dedede;border-radius:50%}
@@ -166,7 +166,7 @@ header{position:relative}
 }
 #outputs #exportCard{margin-top:12px}
 header #exportCard{
-  position:absolute;top:100%;right:4vw;z-index:3;
+  position:absolute;top:100%;right:max(4vw, env(safe-area-inset-right));z-index:3;
   width:min(262px,92vw);box-shadow:0 8px 24px #0004
 }
 .exportText{min-width:0;flex:1;display:grid;gap:2px}
@@ -182,18 +182,21 @@ header #exportCard{
 #save{display:flex;align-items:center;flex:1;gap:10px;padding:5px;
   color:inherit;text-decoration:none;border-radius:9px}
 .downloadIcon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff0e;border:1px solid #ffffff17}
-#save:hover,#save:focus-visible{background:#ffffff08}
-#save:is(:hover,:focus-visible) .downloadIcon{background:#eeeeee;color:#111111}
+#save:focus-visible{background:#ffffff08}
+#save:focus-visible .downloadIcon{background:#eeeeee;color:#111111}
+@media(hover:hover){#save:hover{background:#ffffff08}#save:hover .downloadIcon{background:#eeeeee;color:#111111}}
 #save svg{width:17px}
 header #exportCard:has(#cancelExport:not([hidden])){width:min(328px,94vw)}
 #cancelExport{height:32px;padding:0 10px;font-size:12px;font-weight:500;border:1px solid #ffffff24;border-radius:8px;background:#ffffff0d}
-#cancelExport:hover{background:#ffffff1c}
 #hideExport{color:#acacac;min-width:40px}
 #hideExport svg{width:15px}
-#hideExport:hover{color:white}
+@media(hover:hover){
+  #cancelExport:hover{background:#ffffff1c}
+  #hideExport:hover{color:white}
+}
 dialog #hideExport{display:none}
 dialog a.credits{color:#ababab;font-size:12px;text-decoration:none}
-dialog a.credits:hover{text-decoration:underline}
+@media(hover:hover){dialog a.credits:hover{text-decoration:underline}}
 .recording #studioButton{color:#a0a0a0}
 .recording #studioButton::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 dialog a{display:inline-block;padding:8px 0;color:var(--accent)}
@@ -249,7 +252,8 @@ dialog li button:not(:first-child){padding-inline:6px}
   background:#131313e8;border:1px solid #ffffff18;box-shadow:0 6px 24px #0002
 }
 #tools button{position:relative;width:40px;height:40px;border-radius:11px;color:#bdbdbd}
-#tools button:is(:hover,:focus-visible){color:white}
+#tools button:focus-visible{color:white}
+@media(hover:hover){#tools button:hover{color:white}}
 #tools button[aria-expanded=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,#181818)}
 #tools svg{width:20px;stroke-width:1.6}
 #tools [data-tool=outputs]{margin-top:10px}
@@ -276,7 +280,7 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 #queueBody li button:first-child{min-width:0}
 #tools [data-tool=playlistPanel]{display:none}
 :is(#studio,#queue) button:not(.dismiss,li button){background:#ffffff0d}
-:is(#studio,#queue) button:not(.dismiss,:disabled):hover{background:#ffffff1c}
+@media(hover:hover){:is(#studio,#queue) button:not(.dismiss,:disabled):hover{background:#ffffff1c}}
 #studio h2{font-size:16px}
 #studio section{padding:12px 0 8px}
 #studio #more .bar{margin:12px 0 0}
@@ -343,28 +347,27 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
   body:has(#studio[open]) header #exportCard{top:90%}
 }
 @media(max-height:559px) and (min-width:540px){
-  body:has(#studio[open]){--dock:clamp(268px,47vw,318px);grid-template-rows:auto minmax(0,1fr) auto;padding-right:calc(var(--dock) + 16px)}
+  body:has(#studio[open]){--dock:clamp(268px,47vw,318px);grid-template-rows:auto minmax(0,1fr) auto;padding-right:calc(var(--dock) + 16px + env(safe-area-inset-right))}
   body:has(#studio[open]) main{grid-template-columns:100%}
-  body:has(#studio[open]) #tools,#studio[open]{position:fixed;right:8px;left:auto;width:var(--dock);top:6px}
-  #studio[open]{--slide-offset:translateX(32px);top:54px;height:calc(100dvh - 66px);max-height:calc(100dvh - 66px)}
+  body:has(#studio[open]) #tools,#studio[open]{position:fixed;right:calc(8px + env(safe-area-inset-right));left:auto;width:var(--dock);top:calc(6px + env(safe-area-inset-top))}
+  #studio[open]{--slide-offset:translateX(32px);top:calc(54px + env(safe-area-inset-top));height:calc(100dvh - 66px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 66px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
   body:has(#studio[open]) header{gap:0;padding-inline:8px}
   body:has(#studio[open]) h1{font-size:14px;letter-spacing:1px;gap:4px}
-  body:has(#studio[open]) #open{white-space:nowrap;font-size:12px;padding:0 8px}
+  body:has(#studio[open]) #open{white-space:nowrap;font-size:12px;padding:0 8px;margin-inline:0}
   body:has(#studio[open]) #open svg{display:none}
-  body:has(#studio[open]) .transport{gap:6px}
   body:has(#studio[open]) #gain{width:58px}
   body:has(#studio[open]) #colors button{min-width:28px}
   body:has(#studio[open]) .settings{gap:6px}
   body:has(#studio[open]) footer{width:96%}
   body:has(#studio[open]) .transport{gap:3px}
   body:has(#studio[open]) .settings label{font-size:0;gap:0}
-  body:has(#studio[open]) .skip{min-width:30px}
+  body:has(#studio[open]) .skip{min-width:44px}
   body:has(#studio[open]) time{font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference){
   #tools button::after{transition:opacity .12s}
   #tools button svg{transition:scale .15s}
-  #tools button:hover svg{scale:1.09}
+  @media(hover:hover){#tools button:hover svg{scale:1.09}}
   #studio[open] section:not([hidden]){animation:tool-enter .18s ease-out}
   @keyframes tool-enter{from{opacity:.3;translate:12px 0}to{opacity:1;translate:0 0}}
 }
@@ -372,7 +375,7 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 #studio[data-tool=playlistPanel] #studioMeter{display:none}
 .trackWave{display:inline-flex;vertical-align:middle;align-items:center;height:16px;gap:2px;margin-right:9px}
 #speedButton{margin-left:auto;height:36px;min-width:46px;font:600 13px system-ui;font-variant-numeric:tabular-nums;border-radius:10px}
-#speedButton:hover{background:#ffffff10}
+@media(hover:hover){#speedButton:hover{background:#ffffff10}}
 #speedButton:disabled{opacity:.5}
 #speedPanel{--slide-offset:translateY(44px);margin:auto auto 5dvh;width:min(382px,94vw);background:#141414b8;backdrop-filter:blur(24px);--pad:16px}
 #speedPanel h2{font-size:16px}
@@ -466,7 +469,8 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
 .patternControls .bar{margin:4px 0 12px}
 :is(#studio,#queue){backdrop-filter:blur(16px) brightness(.67);border-color:#ffffff28}
 :is(#studio,#queue) .bar button:not(.dismiss){min-height:var(--action-height);border-radius:8px;font-size:12px}
-#tools button[aria-expanded=true],#tools button:hover{color:var(--accent)}
+#tools button[aria-expanded=true]{color:var(--accent)}
+@media(hover:hover){#tools button:hover{color:var(--accent)}}
 body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 .buttonHint{position:fixed;bottom:auto;inset-inline-start:auto;max-width:min(260px,90vw);white-space:normal;text-align:center;overflow-wrap:anywhere;box-shadow:0 3px 12px #0005}
 .choices label:has(.selectionSlide) span{background:transparent!important;box-shadow:none!important}
@@ -544,7 +548,7 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 #lyricMatches span{display:block;font:12px/1.5 system-ui;color:#bbb}
 #lyricLines{position:relative;max-height:clamp(132px,calc(100dvh - 533px),44vh);overflow:auto;scrollbar-width:thin;padding:8px 4px;margin-top:12px;white-space:pre-line;font:500 15px/1.65 system-ui;color:#ccc;overflow-wrap:anywhere;border-block:1px solid #ffffff14}
 #studio #lyricLines button{display:block;width:100%;text-align:start;font:550 16px/1.4 system-ui;padding:7px 5px;background:none;border:0;color:#aaa;overflow-wrap:anywhere}
-#studio #lyricLines button:hover{color:white;background:#ffffff08}
+@media(hover:hover){#studio #lyricLines button:hover{color:white;background:#ffffff08}}
 #studio #lyricLines button[aria-current]{color:var(--accent);font-weight:700}
 #lyricTiming label{font-size:13px}
 #lyricTiming .bar{margin:0}
@@ -563,7 +567,9 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
   body #studio[open][data-tool=lyrics]{height:min(45dvh,410px);max-height:45dvh}
 }
 
-#studio:is([data-tool=outputs],[data-tool=lyrics])>.bar:first-child{background:#0d0d10;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad)}
+/* Keep the panel heading readable while a long tool scrolls beneath it. */
+#studio>.bar:first-child{background:#0d0d10;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad)}
+#queue>.bar:first-child{background:#141414f2;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);box-shadow:0 1px 0 #ffffff12}
 #captionRow,.captionInfo{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #captionRow{margin-top:12px;border-top:1px solid #ffffff14;padding-top:6px}
 #captionRow label{flex:1}
@@ -588,7 +594,7 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 
 .fontPicker{display:flex;align-items:center;gap:6px;margin:6px 0}
 .fontPicker label{margin-right:auto;padding-right:10px}
-#captionFont{min-width:0;width:58%;height:var(--action-height);background:#19191c;color:#eee}
+#captionFont{min-width:0;flex:1;width:auto;height:var(--action-height);background:#19191c;color:#eee}
 .fontPicker button{width:34px;min-width:34px;padding:0}
 .fontPicker svg{width:16px}
 #fontStatus{margin:0 0 6px;font-size:11px;color:#aaa;overflow-wrap:anywhere}
@@ -616,3 +622,68 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 #lyricTiming .choices div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 #lyricTiming .choices label{min-width:0}
 #lyricTiming .choices span{padding:0;font-size:12px}
+
+/* Touch sizing: keep artwork compact and grow the tappable label around it. */
+@media(any-pointer:coarse){
+  input[type=range]{height:44px}
+  header button{min-width:44px;min-height:44px}
+  h1 a{margin-block:-10px;padding-block:10px}
+  footer button{min-height:44px}
+  .settings #colors button{min-width:36px}
+  #mute,.transport .skip{min-width:44px}
+  dialog .dismiss{min-width:44px;min-height:44px}
+  #tools button{width:44px;height:44px}
+  #studio #art .choices label span{height:var(--choice-height)}
+  #queueBody .bar:has(#add){grid-template-columns:1fr 44px 44px}
+  #songs li button{min-height:44px}
+  #songs li .grip{width:40px}
+  #songs .moreSong{width:44px}
+  #songs .songActions{inset:2px 48px 2px 0}
+  #clipRail{height:44px;margin-inline:24px}
+  #clipRail [role=slider]{width:40px}
+  #clipStart,#clipEnd{min-height:44px;font-size:16px}
+  dialog select,dialog input[type=text],dialog input[readonly],#lyricSearch input[type=text]{font-size:16px}
+  #lyricSearch input[type=text]{min-height:44px}
+  #studio #lyricLines button{min-height:44px;padding-block:10px}
+  .fontPicker button{width:44px;min-width:44px;min-height:44px}
+  #speedPanel .rates button{min-height:44px}
+  #cancelExport{min-height:44px}
+  #hideExport{min-width:44px;min-height:44px}
+  dialog .bar a,dialog a.credits{display:inline-flex;align-items:center;min-height:44px}
+  .rightsNote a{padding-block:13px;margin-block:-13px;line-height:18px}
+}
+@media(max-width:600px){
+  #open{margin-inline:0}
+}
+@media(max-width:345px){
+  .transport:has(.skip:not([hidden])){gap:2px}
+}
+/* The colour row has room for full targets from 346px; short side-dock
+   layouts trade those widths back so the canvas stays usable. */
+@media(any-pointer:coarse) and (min-width:346px){
+  .settings #colors button{min-width:40px}
+}
+@media(any-pointer:coarse) and (min-width:390px){
+  .settings #colors button{min-width:44px}
+}
+@media(max-height:559px) and (min-width:540px){
+  body:has(#studio[open]) .settings #colors button{min-width:28px}
+}
+@media(max-height:559px) and (min-width:560px){
+  body:has(#studio[open]) .settings #colors button{min-width:32px}
+}
+@media(max-height:559px) and (min-width:620px){
+  body:has(#studio[open]) .settings #colors button{min-width:36px}
+}
+@media(max-height:559px) and (min-width:640px){
+  body:has(#studio[open]) .settings #colors button{min-width:40px}
+}
+@media(max-height:559px) and (min-width:700px){
+  body:has(#studio[open]) .settings #colors button{min-width:44px}
+}
+@media(min-width:540px) and (max-width:589px) and (max-height:559px){
+  body:has(#studio[open]) header button{min-width:36px}
+}
+@media(min-width:540px) and (max-width:559px) and (max-height:559px){
+  body:has(#studio[open]) .transport .skip{min-width:34px}
+}

@@ -67,8 +67,13 @@ speedButton.onclick=()=>{
   speedSlide.enter()
   speed.focus({preventScroll:true})
 }
+let speedBackdropPress=false
+speedPanel.addEventListener('pointerdown',event=>{speedBackdropPress=event.target===speedPanel},true)
+speedPanel.addEventListener('pointercancel',()=>{speedBackdropPress=false},true)
 speedPanel.onclick=e=>{
-  if(e.target!==speedPanel) return
+  const started=speedBackdropPress
+  speedBackdropPress=false
+  if(e.target!==speedPanel || !started) return
   const r=speedPanel.getBoundingClientRect()
   if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) speedSlide.close()
 }
