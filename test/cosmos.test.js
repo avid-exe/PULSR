@@ -38,7 +38,7 @@ test('dives enter and return smoothly, can be disabled and preserve drop time in
   assert.equal(middle.frame[3],2.25)
 })
 
-test('Black Hole kicks the disk on transients without moving the core or shifting orbital phase',()=>{
+test('Black Hole pulses the core and disk on transients with a steady camera',()=>{
   function sample(bass,dive=undefined,pulse=0,boom=1){
     const paths=[],scales=[],light=[]
     const noop=()=>{}
@@ -63,7 +63,11 @@ test('Black Hole kicks the disk on transients without moving the core or shiftin
   assert.notDeepEqual(hit.light,quiet.light)
   const kick=sample(1,0,1)
   assert.deepEqual(kick.scales,[330])
-  assert.equal(kick.radius,quiet.radius)
+  assert.ok(kick.radius>quiet.radius*1.3 && kick.radius<quiet.radius*1.4)
+  const half=sample(1,0,1,.5)
+  assert.ok(half.radius>quiet.radius && half.radius<kick.radius)
+  assert.equal(sample(1,0,.5).radius,half.radius)
+  assert.equal(sample(1,0,1,0).radius,quiet.radius)
   assert.ok(Math.abs(kick.paths[0][0])>Math.abs(hit.paths[0][0]))
   assert.deepEqual(sample(1,0,1,0).paths,hit.paths)
   assert.deepEqual(sample(1,1).scales,[330])
