@@ -146,37 +146,52 @@ function accretion(c,v,core){
   }
 }
 
-function blackHole(c,v){
-  const {clock,fx,palette,core,bands,py,px,r}=v
+// A short pressure wave travels through the existing lanes, even after
+// the core settles. Overlapping hits never stack into a large displacement.
+function diskWave(t,hits,f){
+  let wave=0
+  for(const hit of hits){
+    const offset=(t-hit.start-.085-.24*f*f)/.085
+    if(Math.abs(offset)<1) wave=Math.max(wave,hit.power*(1-offset*offset)**2)
+  }
+  return wave
+}
+
+function blackHole(c,v,t,hits=[]){
+  const {clock,fx,palette,core,bands,py,px,r,boom}=v
+  const radius=core*(1+.14*boom)
   c.rotate(-.16+.21*sin(clock*.43)*fx.drift+.35*px)
   const tilt=.18+.09*cos(clock*.67)*fx.drift+py*.1
   stars(c,v,0,core)
-  accretion(c,v,core)
-  bloom(c,0,0,core*2.7,palette[0],.45*fx.glow)
+  accretion(c,v,radius)
+  bloom(c,0,0,radius*2.7,palette[0],(.45+.16*boom)*fx.glow)
   // Back half of the disk wraps over the silhouette. The near half
   // crosses in front of it. Inner orbits turn faster than outer lanes.
   c.save()
   c.scale(1,tilt)
   bloom(c,0,0,1.9,palette[1],.52*fx.glow)
   c.restore()
-  circle(c,core,'#010104',0,1)
+  circle(c,radius,'#010104',0,1)
   c.globalCompositeOperation='lighter'
   for(let i=8;i>=1;i--){
-    circle(c,core*(1+i*.015),palette[1],core*i*.043,fx.glow*.048)
+    circle(c,radius*(1+i*.015),palette[1],radius*i*.043,fx.glow*(.048+.026*boom))
   }
-  circle(c,core,palette[2],.009,.95)
-  circle(c,core,'white',.003,.94)
+  circle(c,radius,palette[2],.009,.95)
+  circle(c,radius,'white',.003,.94)
   const lanes=v.mobile?72:r<180?56:128
   for(let j=0;j<lanes;j++){
     const {a,q,s}=dust[j]
     const f=j/lanes
-    const d=core*(1.1+4.8*f*f)
+    const rest=core*(1.1+4.8*f*f)
+    const wave=fx.boom ? diskWave(t,hits,f)*fx.boom : 0
+    const lift=boom*(1-f)**2
+    const d=rest+core*(.16*lift+.19*wave)
     const energy=bands[j%12]
     // The fixed core keeps the original orbital speed independent of bass.
-    const phase=a+clock*.55/(d*Math.sqrt(d))
+    const phase=a+clock*.55/(rest*Math.sqrt(rest))
     const response=energy*fx.boom/.8
-    const height=tilt*d*(1+.16*response)+.035*(q-.5)
-    const wrap=(1+.12*response)*core*fx.distortion*1.55
+    const height=tilt*d*(1+.16*response+.16*wave)+.035*(q-.5)
+    const wrap=(1+.12*response+.14*lift)*core*fx.distortion*1.55
     c.beginPath()
     const steps=v.mobile?44:r<180?36:68
     for(let n=0;n<=steps;n++){
@@ -187,7 +202,7 @@ function blackHole(c,v){
     }
     c.strokeStyle=j%11===0?'white':palette[f<.24?2:f<.6?0:1]
     c.globalAlpha=(.095+.36*q)*(.54+.46*energy)*(1-.76*f)
-    c.lineWidth=Math.max(.65/r,.002+s*.008)
+    c.lineWidth=Math.max(.65/r,.002+s*.008)*(1+.4*wave)
     c.stroke()
   }
 }
@@ -234,7 +249,7 @@ export function cosmos(c,r,t,palette,amp,rhythm,fx,style,background,mobile=false
   }
   if(style==='Black Hole' && dive<1){
     c.save()
-    blackHole(c,v)
+    blackHole(c,v,t,rhythm.hits)
     c.restore()
   }
   if(warp){

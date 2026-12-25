@@ -32,7 +32,7 @@ Select a scene in **Visualizer**, then open **Beat effects**. Move the mouse to 
 | Scene | Music response | Controls |
 | --- | --- | --- |
 | Wormhole | Bass curves a moving mesh. Strong attacks accelerate the stars. | Bend and warp |
-| Black Hole | A tilted disk bends the background. Frequency bands bend the disk around a fixed dark core. Particles spiral into the core and the background twists around it. Dolly and Roll apply zoom to the stars only. Optional dives blend into a wormhole and back. | Bass punch, gravity, lensing and dive duration |
+| Black Hole | A tilted disk bends the background. Bass hits pulse the dark core and send a wave through the disk without zooming the camera. Particles spiral into the core and the background twists around it. Dolly and Roll apply zoom to the stars only. Optional dives blend into a wormhole and back. | Bass punch, gravity, lensing and dive duration |
 | Supernova | The star contracts on a strong attack and ejects a shell of particles. | Blast radius and turbulence |
 | Event Horizon | Starlight stretches toward a growing dark core. | Gravity and star stretch |
 | Cosmic Ocean | Different bands move rows of water under a reflected sun. | Wave height and choppiness |

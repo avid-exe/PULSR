@@ -38,8 +38,8 @@ test('dives enter and return smoothly, can be disabled and preserve drop time in
   assert.equal(middle.frame[3],2.25)
 })
 
-test('Black Hole bends disk lanes with the bands while the core and camera stay fixed',()=>{
-  function sample(bass,dive=undefined,pulse=0,boom=1){
+test('Black Hole pulses on attacks and sends a wave through the disk without camera zoom',()=>{
+  function sample(bass,dive=undefined,pulse=0,boom=1,hits=[]){
     const paths=[],scales=[],light=[]
     const noop=()=>{}
     let radius
@@ -52,7 +52,7 @@ test('Black Hole bends disk lanes with the bands while the core and camera stay 
       stroke(){light.push(this.globalAlpha)}
     }
     const fx=settings({glow:0,particles:0,dive,boom})
-    cosmos(c,330,180,['red','blue','green'],()=>bass,{drop:179.8,pulse},fx,'Black Hole')
+    cosmos(c,330,180,['red','blue','green'],()=>bass,{drop:179.8,pulse,hits},fx,'Black Hole')
     return {radius,scales,paths,light}
   }
   const quiet=sample(0),hit=sample(1)
@@ -62,15 +62,16 @@ test('Black Hole bends disk lanes with the bands while the core and camera stay 
   assert.notDeepEqual(hit.light,quiet.light)
   const kick=sample(1,0,1)
   assert.deepEqual(kick.scales,[330])
-  assert.equal(kick.radius,quiet.radius)
-  assert.deepEqual(kick.paths,hit.paths)
-  assert.deepEqual(sample(1,0,1,0).paths,quiet.paths)
-  const half=sample(1,0,1,.5)
-  for(const [i,[x,y]] of quiet.paths.entries()){
-    assert.equal(kick.paths[i][0],x)
-    assert.ok(Math.abs(half.paths[i][1]-(kick.paths[i][1]+y)/2)<1e-10)
-  }
-  assert.notDeepEqual(kick.paths,quiet.paths)
+  assert.ok(kick.radius>quiet.radius*1.1 && kick.radius<quiet.radius*1.15)
+  assert.equal(sample(1,0,1,.5).radius, sample(1,0,.5).radius)
+  const late=[{start:179.7,power:1}]
+  const tail=sample(1,0,0,1,late)
+  assert.equal(tail.radius,quiet.radius)
+  assert.deepEqual(tail.paths[0],hit.paths[0])
+  assert.notDeepEqual(tail.paths.at(-1),hit.paths.at(-1))
+  assert.deepEqual(sample(1,0,1,0,late).paths,quiet.paths)
+  assert.equal(sample(1,0,1,0,late).radius,quiet.radius)
+  assert.deepEqual(sample(1,0,0,1,[{start:179.5,power:1}]).paths,hit.paths)
   assert.deepEqual(sample(1,1).scales,[330])
 })
 
