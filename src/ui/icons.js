@@ -13,7 +13,6 @@ export const styleIcons={
   'Director Mode':'M3 10h18v10H3zM3 10l-1-4 18-4 1 4zM7 5l3 3m3-4 3 3M10 13l5 2-5 2z',
   'Infinite City':'M2 21h20M3 20V9h5v11M8 20V4h7v16m0-9h6v9M11 8h1m-1 4h1m-1 4h1M11 4V1',
   Ferrofluid:'M12 2l2 6 6-4-3 6 5 2-6 2 3 6-5-4-2 6-2-6-6 4 3-6-5-2 5-2-3-6 6 4z',
-  'Cover Burst':'M3 4h10v7h7v9H3zM4 17l5-5 5 5M7 8h.3M17 3v3h3V3zM21 8h1M15 8h.5',
 
   Wormhole:'M2 4Q12 9 22 4M2 20Q12 15 22 20M3 4C13 10 13 14 3 20M21 4C11 10 11 14 21 20M8 8Q12 10 16 8M8 16Q12 14 16 16',
   'Black Hole':'M6 11a6 6 0 0 1 11-3M18 13a6 6 0 0 1-11 3M5 12C-9 21 32 9 19 10M2 16l20-8',

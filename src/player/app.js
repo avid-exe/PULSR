@@ -51,7 +51,8 @@ function recall(key,fallback) {
   try { return localStorage.getItem('pulsr.'+key) ?? fallback } catch {return fallback}
 }
 function preference(input) {
-  input.value=recall(input.id,input.value)
+  const saved=recall(input.id,input.value)
+  if(!input.options || Array.from(input.options).some(option=>option.value===saved)) input.value=saved
   input.addEventListener('input',()=>remember(input.id,input.value))
 }
 preference(gain)

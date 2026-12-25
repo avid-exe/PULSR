@@ -1,14 +1,14 @@
 import {cosmos} from './cosmos.js'
 import {city} from './city.js'
-import {coverBurst,ferrofluid} from './materials.js'
+import {ferrofluid} from './materials.js'
 
 // Decisions use media seconds. Each cut replaces the entire shot object so
 // previously captured frames keep their original outgoing and incoming scene.
-export function direct(last,t,amp,rhythm,fx,hasCover){
+export function direct(last,t,amp,rhythm,fx){
   const bass=(amp(0)+amp(1)+amp(2))/3
   const energy=(bass*2+amp(4)+amp(6)+amp(9))/5
   if(!last || t<last.start || !t){
-    return {style:hasCover?'Cover Burst':'Nebula',start:t}
+    return {style:'Nebula',start:t}
   }
   const age=t-last.start
   const interval=11-8*fx.pace
@@ -18,7 +18,6 @@ export function direct(last,t,amp,rhythm,fx,hasCover){
   const calm=['Cosmic Ocean','Nebula']
   const drive=['Infinite City','Ferrofluid']
   const peak=['Wormhole','Supernova','Event Horizon']
-  if(hasCover) drive.push('Cover Burst')
   const pool=drop || bass>.78?peak:energy<.26?calm:drive
   const candidates=pool.filter(name=>name!==last.style)
   const index=Math.floor((t*.41+amp(8)*3)%candidates.length)
@@ -43,12 +42,11 @@ function buffer(c){
   return layer
 }
 
-export function cinema(c,r,t,colors,amp,rhythm,fx,style,mobile,cover){
+export function cinema(c,r,t,colors,amp,rhythm,fx,style,mobile){
   if(!r) return
   function paint(ctx,name){
     if(name==='Infinite City') city(ctx,r,t,colors,amp,rhythm,fx,mobile)
     else if(name==='Ferrofluid') ferrofluid(ctx,r,t,colors,amp,rhythm,fx,mobile)
-    else if(name==='Cover Burst') coverBurst(ctx,r,t,colors,cover,rhythm,fx,mobile)
     else cosmos(ctx,r,t,colors,amp,rhythm,fx,name,null,mobile)
   }
   if(style!=='Director Mode') return paint(c,style)

@@ -49,10 +49,10 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   c.fillStyle=c.strokeStyle=gradient
   const r=Math.min(w,h)*.46
   if(style==='Director Mode'){
-    if(!mirror || !rhythm.shot) rhythm.shot=direct(rhythm.shot,t,amp,rhythm,fx,!!cover)
+    if(!mirror || !rhythm.shot) rhythm.shot=direct(rhythm.shot,t,amp,rhythm,fx)
   }else if(!mirror) rhythm.shot=null
   if(cinematic){
-    cinema(c,r,t,colors,amp,rhythm,fx,style,sky?.mobile,cover)
+    cinema(c,r,t,colors,amp,rhythm,fx,style,sky?.mobile)
   } else if(cosmic) {
     cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null),sky?.mobile)
   } else if(immersive) {

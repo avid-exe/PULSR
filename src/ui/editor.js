@@ -39,7 +39,6 @@ export function editor(box,change) {
     const labels={
       'Infinite City':['Tower height','Street width'],
       Ferrofluid:['Spike height','Spikes'],
-      'Cover Burst':['Scatter','Swirl'],
       'Director Mode':['Intensity','Distortion'],
       Wormhole:['Bend','Warp'],
       'Black Hole':['Gravity','Lensing'],
@@ -51,8 +50,6 @@ export function editor(box,change) {
     for(const key in space){
       const row=box.querySelector('#'+key).parentElement
       row.hidden=!cosmic || (key==='dive' && style!=='Black Hole')
-      if(key==='travelSpeed') row.firstChild.nodeValue=style==='Cover Burst'?'Particle speed':space.travelSpeed
-      if(key==='drift') row.firstChild.nodeValue=style==='Cover Burst'?'Parallax':space.drift
       if(cosmic && key==='gravity') row.firstChild.nodeValue=labels[style][0]
       if(cosmic && key==='distortion') row.firstChild.nodeValue=labels[style][1]
     }
