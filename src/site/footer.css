@@ -51,16 +51,13 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
 .footerTop{display:grid;grid-template-columns:1fr 2.1fr;gap:32px}
 .footerTop nav{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
 .siteFooter h2{margin:0 0 12px;color:#fafafa;font:600 14px/1.5 system-ui}
-.siteFooter a{
+.siteFooter a:where(:not(.brand)){
   display:flex;align-items:center;gap:6px;width:fit-content;text-decoration:none;
   padding:4px 0;color:#afafaf;letter-spacing:-.012em
 }
 .siteFooter a:is(:hover,:focus-visible){color:white;text-decoration:none}
-.siteFooter .brand{font-size:22px;line-height:1;font-weight:800;letter-spacing:.16em;padding:0;gap:10px;color:white}
-.footerWave{display:flex;align-items:center;gap:3px;height:26px}
-.footerWave i{background:currentColor;border-radius:3px;height:8px;width:3px}
-.footerWave i:nth-child(even){height:18px}
-.footerWave i:nth-child(3){height:26px}
+.siteFooter .brand{width:fit-content;text-decoration:none}
+.footerWave{overflow:visible}
 .footerBase a{border-radius:6px;padding:6px 10px}
 .footerBase a{margin-right:-10px}
 .footerBase a:is(:hover,:focus-visible){background:#ffffff14}
@@ -139,10 +136,7 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
 .light canvas[data-style=Particles]{filter:brightness(.62) saturate(1.5) drop-shadow(0 0 #32236e)}
 .light pre{background:#eee;color:#222}
 @media(max-width:480px){
-  body>header,header .brand{gap:8px}
-  header .brand{font-size:14px;letter-spacing:1px}
-  header .brand img{width:22px}
-  body>header{font-size:12px}
+  body>header{gap:8px;font-size:12px}
   .exampleTitle{flex-wrap:wrap}
 }
 @media(max-width:980px){
@@ -180,14 +174,14 @@ body>header a:not(.brand):is(:hover,:focus-visible)::after{scale:1}
   :is(.open,#listen,.copy,#resetFx,.footerBase a):active{translate:0 1px;scale:.98;opacity:1}
   :is(.open,.copy,#resetFx):active{box-shadow:inset 0 1px 3px #0003,0 0 0 2px var(--halo)}
   .footerLogo{overflow:visible}
-  #brandShape rect{transform-box:fill-box;transform-origin:center}
-  .siteFooter .brand:is(:hover,:focus-visible) i,.footerLogo:hover #brandShape rect{
+  .footerWave path,#brandShape rect{transform-box:fill-box;transform-origin:center}
+  .siteFooter .brand:is(:hover,:focus-visible) path,.footerLogo:hover #brandShape rect{
     animation:wave .55s ease-in-out var(--delay,0s) alternate infinite
   }
-  :is(.footerWave i,#brandShape rect):nth-child(2){--delay:-.18s}
-  :is(.footerWave i,#brandShape rect):nth-child(3){--delay:-.36s}
-  :is(.footerWave i,#brandShape rect):nth-child(4){--delay:-.12s}
-  :is(.footerWave i,#brandShape rect):nth-child(5){--delay:-.29s}
+  :is(.footerWave path,#brandShape rect):nth-child(2){--delay:-.18s}
+  :is(.footerWave path,#brandShape rect):nth-child(3){--delay:-.36s}
+  :is(.footerWave path,#brandShape rect):nth-child(4){--delay:-.12s}
+  :is(.footerWave path,#brandShape rect):nth-child(5){--delay:-.29s}
   @keyframes wave{from{scale:1 .45}to{scale:1 1.25}}
   .arrived:not(.siteFooter){animation:slide-in .52s ease-out var(--entry-delay,0ms) backwards}
   .siteFooter.arrived :is(.footerIntro,nav>div,.footerNote,.footerBase){animation:slide-in .52s ease-out backwards}

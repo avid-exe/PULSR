@@ -1,3 +1,11 @@
+/* Shared player and site wordmark. */
+.brand{display:flex;align-items:center;gap:10px;font:850 19px/normal system-ui,sans-serif;letter-spacing:3px;color:#f7f7f7}
+.brand :is(img,.footerWave){width:30px;flex:none}
+@media(max-width:600px){
+  .brand{font-size:14px;letter-spacing:2px;gap:4px}
+  .brand :is(img,.footerWave){width:24px}
+}
+
 :root{--choice-height:26px;--action-height:32px;--row-height:34px}
 /* Touch layouts trade a little panel space for comfortable 44px targets. */
 @media(any-pointer:coarse){:root{--choice-height:44px;--action-height:44px;--row-height:44px}}

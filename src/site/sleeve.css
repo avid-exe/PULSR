@@ -7,7 +7,7 @@ a:hover,button:hover{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 header,.brand,.deck,.stamp,.open{display:flex;align-items:center}
 header{gap:28px;border-bottom:1px solid var(--line);padding:24px 0;font-size:14px}
-.brand{margin-right:auto;gap:8px;font-size:18px;font-weight:600;letter-spacing:2px}
+header .brand{margin-right:auto}
 main{display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(36px,6vw,88px);align-items:center;padding:clamp(32px,6vh,72px) 0}
 .record{min-width:0;order:1}
 .print{padding:0 12px;position:relative;isolation:isolate}
@@ -38,7 +38,6 @@ h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 12px}
 #variants svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;width:28px}
 @media(max-width:740px){
   header{gap:16px;font-size:13px;padding:16px 0}
-  .brand{font-size:15px}
   main{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding:24px 0}
   .record{width:min(100%,400px);margin:auto;order:0}
   main article{display:contents}

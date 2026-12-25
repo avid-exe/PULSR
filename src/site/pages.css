@@ -1,9 +1,9 @@
 *{box-sizing:border-box}
 :root{--page-bg:#0a0a0a;color-scheme:dark;font:16px/1.55 system-ui;background:var(--page-bg);color:#f8f8f8}
 body{width:min(1080px,90%);margin:auto}
-header,.brand,section,label,#variants{display:flex;align-items:center;gap:24px}
+header,section,label,#variants{display:flex;align-items:center;gap:24px}
 header{padding:28px 0;font-size:14px}
-.brand{margin-right:auto;font-weight:800;letter-spacing:2px;gap:8px}
+header .brand{margin-right:auto}
 a{color:#dbdbdb;text-decoration:none}
 a:hover{color:white;text-decoration:underline}
 h1{font-size:clamp(44px,6vw,82px);letter-spacing:-.06em;line-height:1;margin:16px 0 24px;font-weight:600}
@@ -29,7 +29,7 @@ summary{cursor:pointer;color:#d1d1d1;font-size:14px;padding:8px 0}
 label{justify-content:space-between;margin-bottom:20px;gap:8px}
 input{accent-color:#a4a4a4;min-width:0}
 .builder{margin-bottom:24px}
-@media(max-width:760px){section{flex-direction:column;padding:20px 0}header,.brand{gap:10px}
+@media(max-width:760px){section{flex-direction:column;padding:20px 0}header{gap:10px}
 .preview,.builder article{width:100%}.features{display:block}.builder{padding:16px}
 canvas{max-width:340px}input{width:110px}header{font-size:13px}}
 

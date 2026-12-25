@@ -4,8 +4,7 @@
 body{background:#0a0a0a;color:#f7f7f7;margin:0;font:14px system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,footer,.settings,.transport,h1,button,label,#colors{display:flex;align-items:center}
 header{padding:24px 4vw;gap:16px}
-h1{margin:0 auto 0 0;gap:10px;font-size:19px;letter-spacing:3px;font-weight:850}
-h1 img{width:30px}
+h1{margin:0 auto 0 0}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;justify-content:center;min-height:40px;min-width:36px;border-radius:50%;touch-action:manipulation}
 @media(hover:hover){button:hover{background:#ffffff12}}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
@@ -62,8 +61,6 @@ input[type=range]::-moz-range-thumb{
 body.drag{outline:3px dashed var(--accent);outline-offset:-8px}
 @media(max-width:600px){
   header{padding:16px;gap:7px}
-  h1{font-size:16px;gap:7px}
-  h1 img{width:24px}
   #open{padding:0 12px}
   .transport,.settings,label{gap:8px}
   #volume{display:none}
@@ -149,7 +146,6 @@ dialog :disabled{opacity:.35;cursor:default}
   .transport{gap:8px}
   .transport:has(.skip:not([hidden])){gap:4px}
   .skip{min-width:24px}
-  h1{font-size:14px;letter-spacing:2px;gap:4px}
   dialog{--pad:12px}
   dialog .bar button{padding:0 4px;font-size:12px}
 }
