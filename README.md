@@ -32,13 +32,13 @@ Select a scene in **Visualizer**, then open **Beat effects**. Move the mouse to 
 | Scene | Music response | Controls |
 | --- | --- | --- |
 | Wormhole | Bass curves a moving mesh. Strong attacks accelerate the stars. | Bend and warp |
-| Black Hole | A tilted disk bends the background. Strong attacks take the camera through a wormhole and back. | Gravity, lensing and dive duration |
+| Black Hole | A tilted disk bends the background. Bass lights the disk without resizing it. Dolly and Roll apply zoom to the stars only. Optional dives blend into a wormhole and back. | Gravity, lensing and dive duration |
 | Supernova | The star contracts on a strong attack and ejects a shell of particles. | Blast radius and turbulence |
 | Event Horizon | Starlight stretches toward a growing dark core. | Gravity and star stretch |
 | Cosmic Ocean | Different bands move rows of water under a reflected sun. | Wave height and choppiness |
 | Nebula | Twelve translucent cloud layers respond to individual frequency bands. | Cloud depth and turbulence |
 
-Travel speed, camera motion, particles and glow are shared across the six scenes. Set **Dive on drops** to zero to stay in orbit. Larger values keep the camera in the wormhole longer. Drops are estimated from bass attacks after the first 1.6 seconds with a seven-second cooldown. Preset links include these settings. The embed options are `gravity`, `distortion`, `travelSpeed`, `drift`, `particles`, `glow` and `dive`, each from 0 to 1.
+Travel speed, camera motion, particles and glow are shared across the six scenes. **Dive on drops** is off by default. Raise it to enable wormhole transitions. Larger values keep the camera in the wormhole longer. Drops are estimated from bass attacks after the first 1.6 seconds with a seven-second cooldown. Preset links include these settings. The embed options are `gravity`, `distortion`, `travelSpeed`, `drift`, `particles`, `glow` and `dive`, each from 0 to 1.
 
 **Camera** applies Still, Drift, Dolly or Roll to the visualizer in the player and exports. Reduced motion keeps the camera still. In Cassette, use the deck keys to skip back five seconds, pause, play, stop or skip ahead five seconds.
 

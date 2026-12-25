@@ -156,10 +156,15 @@ const fx=editor($('#effects'),values=>{
   // Keep the current pose when changing travel speed late in a song.
   timeOffset+=audio.currentTime*(effects.travelSpeed-values.travelSpeed)*1.6
   effects=values
-  remember('fx',JSON.stringify(values))
+  remember('fx',JSON.stringify({...values,version:2}))
   render()
 })
-try {fx.set(JSON.parse(recall('fx','{}')) || {})} catch {}
+try {
+  const saved=JSON.parse(recall('fx','{}')) || {}
+  // Older saves included 65% even when only an unrelated slider changed.
+  if(!saved.version && saved.dive===.65) delete saved.dive
+  fx.set(saved)
+} catch {}
 let effects=fx.read()
 $('#resetFx').onclick=fx.reset
 const patterns=setupPatterns($('#patternControls'),bg,preference,render)

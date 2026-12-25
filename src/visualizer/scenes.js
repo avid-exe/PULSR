@@ -27,11 +27,14 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   c.save()
   if((cosmic || cinematic) && sky) c.translate(w*(sky.focusX??.5),h*(sky.focusY??.5))
   else c.translate(w/2,h/2)
+  let starScale=1
   if(fx.camera && fx.camera!=='Still'){
     const view=camera(fx.camera,t,impact)
     c.translate(view.x*w,view.y*h)
     c.rotate(view.angle)
-    c.scale(view.scale,view.scale)
+    // Keep the singularity framed. Dolly and Roll affect star depth only.
+    if(style==='Black Hole') starScale=view.scale
+    else c.scale(view.scale,view.scale)
   }
   c.scale(zoom,zoom)
   if(!immersive) accents(c,t,rhythm,colors,fx,style==='Orbit')
@@ -54,7 +57,7 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   if(cinematic){
     cinema(c,r,t,colors,amp,rhythm,fx,style,sky?.mobile)
   } else if(cosmic) {
-    cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null),sky?.mobile)
+    cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null),sky?.mobile,starScale)
   } else if(immersive) {
     tunnel(c,r,t,colors,amp,rhythm,fx)
   } else if(style==='3D Vinyl') {
