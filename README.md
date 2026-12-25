@@ -2,7 +2,7 @@
 
 Play a track and watch its frequencies move a ring of light. Bass sits at the bottom, mids fill the sides and treble reaches the top.
 
-[Open PULSR](https://pulsr-visualizer.vercel.app/) · [npm package](https://www.npmjs.com/package/pulsr-visualizer)
+[Open PULSR](https://pulsr-visualizer.vercel.app/) · [npm package](https://www.npmjs.com/package/pulsr-visualizer) · [@pulsrvisuals on X](https://x.com/pulsrvisuals)
 
 Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape** to return.
 
