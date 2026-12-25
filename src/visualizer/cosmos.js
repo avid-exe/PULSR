@@ -108,17 +108,54 @@ function wormhole(c,v){
   stars(c,v,.22+boost*1.9)
 }
 
+// The same trajectory drives the head and tail. Radius decreases faster
+// near the horizon, and the angular velocity rises as the orbit tightens.
+export function infall(u,core,reach,angle,gravity,warp){
+  const remaining=1-u
+  const radius=core*.96+reach*remaining**(1-.43*gravity)
+  const turn=angle-(.32+gravity*.94+warp*.48)*Math.log(.08+remaining)
+  return [radius*cos(turn),radius*sin(turn)]
+}
+
+function accretion(c,v,core){
+  const {clock,density,fx,palette,r,boom,starScale}=v
+  if(!density) return
+  const count=Math.floor(1350*density)
+  c.lineCap='round'
+  // Batch the trails by colour and weight instead of stroking per star.
+  for(let k=0;k<9;k++){
+    const group=Math.floor(k/3)
+    c.strokeStyle=palette[k%3]
+    c.globalAlpha=.28+.22*group+.13*boom
+    c.lineWidth=Math.max(.75/r,.002+group*.0016)
+    c.beginPath()
+    for(let i=k;i<count;i+=9){
+      const {a,z,q,s}=dust[i]
+      const progress=clock*(.12+.18*q)+z
+      const u=progress-Math.floor(progress)
+      const reach=(.55+2.15*s)*starScale
+      const angle=a+Math.floor(progress)*2.4
+      const tail=(.002+.008*q+.012*boom)*(1+.7*u)
+      const [x,y]=infall(u,core,reach,angle,fx.gravity,fx.distortion)
+      const [tx,ty]=infall(Math.max(0,u-tail),core,reach,angle,fx.gravity,fx.distortion)
+      c.moveTo(tx,ty)
+      c.lineTo(x,y)
+    }
+    c.stroke()
+  }
+}
+
 function blackHole(c,v){
-  const {clock,fx,palette,bass,bands,py,px,r}=v
+  const {clock,fx,palette,bass,bands,py,px,r,boom}=v
   const core=.21+.21*fx.gravity
   c.rotate(-.16+.21*sin(clock*.43)*fx.drift+.35*px)
   const tilt=.18+.09*cos(clock*.67)*fx.drift+py*.1
-  stars(c,v,0,core)
-  bloom(c,0,0,core*2.7,palette[0],(.36+.13*bass)*fx.glow)
+  accretion(c,v,core)
+  bloom(c,0,0,core*2.7,palette[0],(.36+.13*bass+.22*boom)*fx.glow)
   // Back half of the disk wraps over the silhouette. The near half
   // crosses in front of it. Inner orbits turn faster than outer lanes.
   c.save()
-  c.scale(1,tilt)
+  c.scale(1,tilt*(1+.42*boom))
   bloom(c,0,0,1.9,palette[1],.52*fx.glow)
   c.restore()
   circle(c,core,'#010104',0,1)
@@ -133,24 +170,28 @@ function blackHole(c,v){
     const {a,q,s}=dust[j]
     const f=j/lanes
     const orbit=1.1+4.8*f*f
-    const d=core*orbit
+    // Push the hot inner lanes harder than the outer disk. Keep both
+    // the horizon and the orbital clock independent of displacement.
+    const kick=boom*(1-.8*f)
+    const d=core*(orbit+kick*.37)
     const energy=bands[j%12]
     // Use a fixed orbital rate. Multiplying song time by a changing
     // radius makes even a tiny change in bass or gravity skip revolutions.
     const phase=a+clock*2.9/(orbit*Math.sqrt(orbit))
-    const height=tilt*d*1.08+.035*(q-.5)
-    const wrap=core*fx.distortion*1.64
+    const height=tilt*d*(1.08+.62*kick)+.035*(q-.5)
+    const wrap=core*fx.distortion*(1.64+.45*kick)
     c.beginPath()
     const steps=v.mobile?44:r<180?36:68
     for(let n=0;n<=steps;n++){
       const theta=phase+n/steps*(1.4+s*4.7)
-      const x=d*cos(theta),y=sin(theta)
+      const wave=.5+.28*sin(5*theta+clock)+.22*cos(7*theta-clock)
+      const x=(d+core*kick*wave*.27)*cos(theta),y=sin(theta)
       const arch=y<0 ? wrap*y*exp(-x*x/(core*core*1.6)) : 0
-      c.lineTo(x,y*height+arch+.005*sin(theta*9+phase))
+      c.lineTo(x,y*(height+core*kick*wave*.21)+arch+.005*sin(theta*9+phase))
     }
     c.strokeStyle=j%11===0?'white':palette[f<.24?2:f<.6?0:1]
     c.globalAlpha=(.095+.36*q)*(.54+.46*energy)*(1-.76*f)
-    c.lineWidth=Math.max(.65/r,.002+s*.008)
+    c.lineWidth=Math.max(.65/r,.002+s*.008)*(1+.62*kick)
     c.stroke()
   }
 }
@@ -182,7 +223,9 @@ export function cosmos(c,r,t,palette,amp,rhythm,fx,style,background,mobile=false
   const boost=age>=0?exp(-age*2.6):0
   const warp=style==='Wormhole'||dive>0
   const clock=t*fx.travelSpeed*1.6+(fx.timeOffset??0)
-  const v={mobile,starScale,palette,bands,bass,fx,r,px,py,boost,clock,age,dust,stars,bloom,circle,
+  const hole=style==='Black Hole'
+  const boom=hole?(rhythm.pulse??0)*fx.boom:0
+  const v={mobile,boom,starScale,palette,bands,bass,fx,r,px,py,boost,clock,age,dust,stars,bloom,circle,
     density:fx.particles*(mobile?.62:Math.min(1,r/280)),extent:Math.hypot(c.canvas.width,c.canvas.height)/r}
   const dx=.24*px+.22*sin(t*.39)*fx.drift,dy=.22*py+.16*cos(t*.51)*fx.drift
   c.scale(r,r)
@@ -190,7 +233,7 @@ export function cosmos(c,r,t,palette,amp,rhythm,fx,style,background,mobile=false
   if(background && (style==='Black Hole'||style==='Event Horizon') && dive<1 && fx.distortion){
     const m=c.getTransform()
     const sx=background.canvas.width/c.canvas.width,sy=background.canvas.height/c.canvas.height
-    lens(background,m.e*sx,m.f*sy,Math.hypot(m.a,m.b)*sx*(.21+.21*fx.gravity),fx.distortion*(1-dive))
+    lens(background,m.e*sx,m.f*sy,Math.hypot(m.a,m.b)*sx*(.21+.21*fx.gravity),fx.distortion*(1-dive),hole?.65+boom*.85:0)
   }
   if(style==='Black Hole' && dive<1){
     c.save()

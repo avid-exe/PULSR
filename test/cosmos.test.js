@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {beat,settings} from '../src/visualizer/effects.js'
-import {cosmos,passage} from '../src/visualizer/cosmos.js'
+import {cosmos,infall,passage} from '../src/visualizer/cosmos.js'
 import {cosmicStyles,styles} from '../src/visualizer/styles.js'
 import {interpolate} from '../src/export/interpolate.js'
 
@@ -38,8 +38,8 @@ test('dives enter and return smoothly, can be disabled and preserve drop time in
   assert.equal(middle.frame[3],2.25)
 })
 
-test('Black Hole keeps the same core and orbital paths on late bass hits',()=>{
-  function sample(bass,dive=undefined){
+test('Black Hole kicks the disk on transients without moving the core or shifting orbital phase',()=>{
+  function sample(bass,dive=undefined,pulse=0,boom=1){
     const paths=[],scales=[],light=[]
     const noop=()=>{}
     let radius
@@ -51,8 +51,8 @@ test('Black Hole keeps the same core and orbital paths on late bass hits',()=>{
       beginPath:noop,moveTo:noop,lineTo(x,y){paths.push([x,y])},
       stroke(){light.push(this.globalAlpha)}
     }
-    const fx=settings({glow:0,particles:0,dive})
-    cosmos(c,330,180,['red','blue','green'],()=>bass,{drop:179.8},fx,'Black Hole')
+    const fx=settings({glow:0,particles:0,dive,boom})
+    cosmos(c,330,180,['red','blue','green'],()=>bass,{drop:179.8,pulse},fx,'Black Hole')
     return {radius,scales,paths,light}
   }
   const quiet=sample(0),hit=sample(1)
@@ -61,5 +61,20 @@ test('Black Hole keeps the same core and orbital paths on late bass hits',()=>{
   assert.deepEqual(hit.scales,[330])
   assert.deepEqual(hit.paths,quiet.paths)
   assert.notDeepEqual(hit.light,quiet.light)
+  const kick=sample(1,0,1)
+  assert.deepEqual(kick.scales,[330])
+  assert.equal(kick.radius,quiet.radius)
+  assert.ok(Math.abs(kick.paths[0][0])>Math.abs(hit.paths[0][0]))
+  assert.deepEqual(sample(1,0,1,0).paths,hit.paths)
   assert.deepEqual(sample(1,1).scales,[330])
+})
+
+test('particles gain speed and curve inward until hidden by the horizon',()=>{
+  const core=.33
+  const at=(u,warp=.8)=>infall(u,core,1.2,.3,.75,warp)
+  const radius=u=>Math.hypot(...at(u))
+  for(let i=1;i<=100;i++) assert.ok(radius(i/100)<radius((i-1)/100))
+  assert.ok(radius(1)<core)
+  assert.ok(radius(.9)-radius(1)>radius(0)-radius(.1))
+  assert.notDeepEqual(at(.9,0),at(.9,1))
 })

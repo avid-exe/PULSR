@@ -43,16 +43,16 @@ export function ripple(c,t,hits,strength,centerY){
 }
 
 // Inverse radial mapping of the background behind the accretion disk.
-export function lens(c,x,y,r,strength){
+export function lens(c,x,y,r,strength,twist=0){
   if(!strength || !r) return
   const {width:w,height:h}=c.canvas
   refract(c,(px,py)=>{
     const d2=((px-x)**2+(py-y)**2)/(r*r)
     return -strength*Math.min(1,1.25/(.25+d2))*Math.max(0,1-d2/36)**2
-  },x,y)
+  },x,y,twist)
 }
 
-function refract(c,field,centerX,centerY){
+function refract(c,field,centerX,centerY,twist=0){
   const {width:w,height:h}=c.canvas
   let surface=surfaces.get(c)
   if(!surface || surface.w!==w || surface.h!==h){
@@ -70,8 +70,19 @@ function refract(c,field,centerX,centerY){
   const v=surface.vertices
   for(let k=0;k<v.length;k+=4){
     const x=v[k],y=v[k+1],shift=field(x*w,y*h)
-    v[k+2]=x+(x-centerX/w)*shift
-    v[k+3]=y+(y-centerY/h)*shift
+    const dx=x-centerX/w,dy=y-centerY/h
+    if(twist && shift){
+      // Rotate texture coordinates in pixel space so the warp stays round
+      // in portrait exports. Keep the outer boundary pinned to the frame.
+      const edge=Math.min(1,Math.min(x,1-x,y,1-y)*12)
+      const a=twist*shift*edge
+      const co=Math.cos(a)*(1+shift),si=Math.sin(a)*(1+shift)
+      v[k+2]=Math.max(0,Math.min(.999999,centerX/w+dx*co-dy*si*h/w))
+      v[k+3]=Math.max(0,Math.min(.999999,centerY/h+dy*co+dx*si*w/h))
+    }else{
+      v[k+2]=x+dx*shift
+      v[k+3]=y+dy*shift
+    }
   }
   surface.draw(c,v)
 }

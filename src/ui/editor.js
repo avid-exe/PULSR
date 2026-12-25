@@ -5,7 +5,7 @@ export function editor(box,change) {
   const tunnelNames={waveSpeed:'Wave speed',waveWidth:'Wave width',twist:'Tunnel twist'}
   const space={gravity:'Gravity',travelSpeed:'Travel speed',distortion:'Distortion',drift:'Camera motion',dive:'Dive on drops'}
   const cuts={pace:'Cut frequency',blend:'Transition time'}
-  const names={...cuts,...space,shock:'Shockwaves',...tunnelNames,particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
+  const names={boom:'Bass punch',...cuts,...space,shock:'Shockwaves',...tunnelNames,particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
   box.innerHTML=Object.entries(names).map(([k,title])=>
     '<label>'+title+'<input type="range" min="0" max="1" step=".05" id="'+k+'"><output for="'+k+'"></output></label>'
   ).join('')+'<fieldset class="choices"><legend>Twin Peaks count</legend><div>'+
@@ -31,6 +31,7 @@ export function editor(box,change) {
   }
   const twinControls=[box.querySelector('#trails').parentElement,box.querySelector('fieldset')]
   function setStyle(style){
+    box.querySelector('#boom').parentElement.hidden=style!=='Black Hole'
     const director=style==='Director Mode'
     const cinematic=cinemaStyles.includes(style)
     const cosmic=cosmicStyles.includes(style)||cinematic
