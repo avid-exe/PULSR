@@ -6,8 +6,8 @@ import {cosmicStyles,styles} from '../src/visualizer/styles.js'
 import {interpolate} from '../src/export/interpolate.js'
 
 test('space styles append to live IDs and accept bounded preset controls',()=>{
-  assert.deepEqual(styles.slice(9),cosmicStyles)
-  assert.equal(new Set(styles).size,15)
+  assert.deepEqual(styles.slice(9,15),cosmicStyles)
+  assert.equal(new Set(styles).size,styles.length)
   const fx=settings({gravity:5,travelSpeed:0,drift:-1,dive:0,distortion:.2})
   assert.deepEqual([fx.gravity,fx.travelSpeed,fx.drift,fx.dive,fx.distortion],[1,0,0,0,.2])
 })

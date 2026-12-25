@@ -1,10 +1,11 @@
-import {cosmicStyles} from '../visualizer/styles.js'
+import {cinemaStyles,cosmicStyles} from '../visualizer/styles.js'
 import {settings,waveRate,waveSpan} from '../visualizer/effects.js'
 
 export function editor(box,change) {
   const tunnelNames={waveSpeed:'Wave speed',waveWidth:'Wave width',twist:'Tunnel twist'}
   const space={gravity:'Gravity',travelSpeed:'Travel speed',distortion:'Distortion',drift:'Camera motion',dive:'Dive on drops'}
-  const names={...space,shock:'Shockwaves',...tunnelNames,particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
+  const cuts={pace:'Cut frequency',blend:'Transition time'}
+  const names={...cuts,...space,shock:'Shockwaves',...tunnelNames,particles:'Particle bursts',glow:'Glow',punch:'Camera punch',trails:'Peak trails'}
   box.innerHTML=Object.entries(names).map(([k,title])=>
     '<label>'+title+'<input type="range" min="0" max="1" step=".05" id="'+k+'"><output for="'+k+'"></output></label>'
   ).join('')+'<fieldset class="choices"><legend>Twin Peaks count</legend><div>'+
@@ -30,9 +31,16 @@ export function editor(box,change) {
   }
   const twinControls=[box.querySelector('#trails').parentElement,box.querySelector('fieldset')]
   function setStyle(style){
-    const cosmic=cosmicStyles.includes(style)
+    const director=style==='Director Mode'
+    const cinematic=cinemaStyles.includes(style)
+    const cosmic=cosmicStyles.includes(style)||cinematic
+    for(const key in cuts) box.querySelector('#'+key).parentElement.hidden=!director
     const tunnel=style==='Inside the Bass'
     const labels={
+      'Infinite City':['Tower height','Street width'],
+      Ferrofluid:['Spike height','Spikes'],
+      'Cover Burst':['Scatter','Swirl'],
+      'Director Mode':['Intensity','Distortion'],
       Wormhole:['Bend','Warp'],
       'Black Hole':['Gravity','Lensing'],
       Supernova:['Blast radius','Turbulence'],
@@ -43,6 +51,8 @@ export function editor(box,change) {
     for(const key in space){
       const row=box.querySelector('#'+key).parentElement
       row.hidden=!cosmic || (key==='dive' && style!=='Black Hole')
+      if(key==='travelSpeed') row.firstChild.nodeValue=style==='Cover Burst'?'Particle speed':space.travelSpeed
+      if(key==='drift') row.firstChild.nodeValue=style==='Cover Burst'?'Parallax':space.drift
       if(cosmic && key==='gravity') row.firstChild.nodeValue=labels[style][0]
       if(cosmic && key==='distortion') row.firstChild.nodeValue=labels[style][1]
     }

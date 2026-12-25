@@ -4,7 +4,7 @@ import {setupLyrics} from '../lyrics/lyrics.js'
 import {setupControls} from './controls.js'
 import {styleIcons,backgroundIcons} from '../ui/icons.js'
 import {interpolate} from '../export/interpolate.js'
-import {cosmicStyles} from '../visualizer/styles.js'
+import {immersiveStyles} from '../visualizer/styles.js'
 import {surfaceHover} from '../visualizer/hover.js'
 import {tapeKey} from '../visualizer/analog.js'
 import {beat} from '../visualizer/effects.js'
@@ -148,7 +148,7 @@ const studio=$('#studio')
 const lyrics=setupLyrics(audio,studio)
 const composite=outputs(audio,prepareAudio,()=>render(),lyrics)
 const mode=$('#style'), size=$('#size'), bass=$('#bass'), bg=$('#backdrop')
-for(const name of cosmicStyles) mode.add(new Option(name,name))
+for(const name of immersiveStyles) mode.add(new Option(name,name))
 const hover=surfaceHover(canvas,()=>mode.value,reduced,()=>{if(audio.paused) render()},window)
 let timeOffset=0
 const fx=editor($('#effects'),values=>{
@@ -198,7 +198,7 @@ for(const control of [mode,size,bass,bg]) {
   control.oninput=()=>{ updateMedia();if(control===mode) resizeSurface();render() }
 }
 function updateMedia(){
-  document.body.classList.toggle('tunnel',mode.value==='Inside the Bass'||cosmicStyles.includes(mode.value))
+  document.body.classList.toggle('tunnel',mode.value==='Inside the Bass'||immersiveStyles.includes(mode.value))
   fx.setStyle(mode.value)
   patterns.sync()
   if(bg.value!=='Blurred cover') releaseBackdrop(background)
@@ -291,7 +291,7 @@ function render(dt=0) {
     const frame=args.slice()
     frame[0]=shaped.slice()
     frame[7]=mode.value==='Waveform'?samples.slice():null
-    const state={frame,sourceTime:audio.currentTime,phase:phase ?? 0,bursts:snapshot(c),rhythm:{drop:rhythm.drop,hits:rhythm.hits,pulse:rhythm.pulse}}
+    const state={frame,sourceTime:audio.currentTime,phase:phase ?? 0,bursts:snapshot(c),rhythm:{shot:rhythm.shot,drop:rhythm.drop,hits:rhythm.hits,pulse:rhythm.pulse}}
     return {state,paint(target,next,mix,step){
       const sample=interpolate(state,next,mix)
       draw(target,sample.frame,sample,step)
@@ -307,7 +307,7 @@ reduced.onchange=()=>{
 function resizeSurface(){
   const w=sky.clientWidth,h=sky.clientHeight
   // Keep preview cost tied to the viewport, independent of export resolution.
-  skyView.mobile=cosmicStyles.includes(mode.value) && (Math.min(w,h)<=600 || matchMedia('(pointer:coarse)').matches)
+  skyView.mobile=immersiveStyles.includes(mode.value) && (Math.min(w,h)<=600 || matchMedia('(pointer:coarse)').matches)
   const scale=skyView.mobile
     ? Math.min(devicePixelRatio,1.4,Math.sqrt(800000/Math.max(1,w*h)))
     : Math.min(devicePixelRatio,2)

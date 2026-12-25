@@ -5,7 +5,8 @@ import {twinPeaks} from './twin.js'
 
 import {cassette,vinyl} from './analog.js'
 import {camera} from './camera.js'
-import {cosmicStyles} from './styles.js'
+import {cinema,direct} from './director.js'
+import {cinemaStyles,cosmicStyles} from './styles.js'
 import {cosmos} from './cosmos.js'
 import {tunnel} from './tunnel.js'
 import {chrome} from './chrome.js'
@@ -17,13 +18,14 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   // Orbit's outer ticks already reach 98% of the canvas at rest.
   const room=style==='Orbit' ? 1-.08*fx.punch : 1
   const cosmic=cosmicStyles.includes(style)
-  const immersive=style==='Inside the Bass'||cosmic
+  const cinematic=cinemaStyles.includes(style)
+  const immersive=style==='Inside the Bass'||cosmic||cinematic
   const zoom=immersive ? size : size*room*(1+.10*fx.punch*rhythm.pulse)
   // The player has a separate background. Exports already have one on the target.
   if(!immersive && sky) ripple(sky.context,t,rhythm.hits,fx.shock,sky.centerY)
   else if(!immersive && mirror) ripple(c,t,rhythm.hits,fx.shock,h/2)
   c.save()
-  if(cosmic && sky) c.translate(w*(sky.focusX??.5),h*(sky.focusY??.5))
+  if((cosmic || cinematic) && sky) c.translate(w*(sky.focusX??.5),h*(sky.focusY??.5))
   else c.translate(w/2,h/2)
   if(fx.camera && fx.camera!=='Still'){
     const view=camera(fx.camera,t,impact)
@@ -46,7 +48,12 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
   colors.forEach((color,i)=>gradient.addColorStop(i/2,color))
   c.fillStyle=c.strokeStyle=gradient
   const r=Math.min(w,h)*.46
-  if(cosmic) {
+  if(style==='Director Mode'){
+    if(!mirror || !rhythm.shot) rhythm.shot=direct(rhythm.shot,t,amp,rhythm,fx,!!cover)
+  }else if(!mirror) rhythm.shot=null
+  if(cinematic){
+    cinema(c,r,t,colors,amp,rhythm,fx,style,sky?.mobile,cover)
+  } else if(cosmic) {
     cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null),sky?.mobile)
   } else if(immersive) {
     tunnel(c,r,t,colors,amp,rhythm,fx)
