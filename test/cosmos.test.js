@@ -38,7 +38,7 @@ test('dives enter and return smoothly, can be disabled and preserve drop time in
   assert.equal(middle.frame[3],2.25)
 })
 
-test('Black Hole pulses the core and disk on transients with a steady camera',()=>{
+test('Black Hole bends disk lanes with the bands while the core and camera stay fixed',()=>{
   function sample(bass,dive=undefined,pulse=0,boom=1){
     const paths=[],scales=[],light=[]
     const noop=()=>{}
@@ -59,17 +59,18 @@ test('Black Hole pulses the core and disk on transients with a steady camera',()
   assert.equal(settings().dive,0)
   assert.equal(hit.radius,quiet.radius)
   assert.deepEqual(hit.scales,[330])
-  assert.deepEqual(hit.paths,quiet.paths)
   assert.notDeepEqual(hit.light,quiet.light)
   const kick=sample(1,0,1)
   assert.deepEqual(kick.scales,[330])
-  assert.ok(kick.radius>quiet.radius*1.3 && kick.radius<quiet.radius*1.4)
+  assert.equal(kick.radius,quiet.radius)
+  assert.deepEqual(kick.paths,hit.paths)
+  assert.deepEqual(sample(1,0,1,0).paths,quiet.paths)
   const half=sample(1,0,1,.5)
-  assert.ok(half.radius>quiet.radius && half.radius<kick.radius)
-  assert.equal(sample(1,0,.5).radius,half.radius)
-  assert.equal(sample(1,0,1,0).radius,quiet.radius)
-  assert.ok(Math.abs(kick.paths[0][0])>Math.abs(hit.paths[0][0]))
-  assert.deepEqual(sample(1,0,1,0).paths,hit.paths)
+  for(const [i,[x,y]] of quiet.paths.entries()){
+    assert.equal(kick.paths[i][0],x)
+    assert.ok(Math.abs(half.paths[i][1]-(kick.paths[i][1]+y)/2)<1e-10)
+  }
+  assert.notDeepEqual(kick.paths,quiet.paths)
   assert.deepEqual(sample(1,1).scales,[330])
 })
 

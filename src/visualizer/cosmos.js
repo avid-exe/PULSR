@@ -133,7 +133,7 @@ function accretion(c,v,core){
       const {a,z,q,s}=dust[i]
       const progress=clock*(.12+.18*q)+z
       const u=progress-Math.floor(progress)
-      const reach=(.55+2.15*s)*starScale*(1+.09*boom)
+      const reach=(.55+2.15*s)*starScale
       const angle=a+Math.floor(progress)*2.4
       const tail=(.002+.008*q+.012*boom)*(1+.7*u)
       const [x,y]=infall(u,core,reach,angle,fx.gravity,fx.distortion)
@@ -146,15 +146,15 @@ function accretion(c,v,core){
 }
 
 function blackHole(c,v){
-  const {clock,fx,palette,bass,bands,py,px,r,boom,core}=v
+  const {clock,fx,palette,core,bands,py,px,r}=v
   c.rotate(-.16+.21*sin(clock*.43)*fx.drift+.35*px)
   const tilt=.18+.09*cos(clock*.67)*fx.drift+py*.1
   accretion(c,v,core)
-  bloom(c,0,0,core*2.7,palette[0],(.36+.13*bass+.22*boom)*fx.glow)
+  bloom(c,0,0,core*2.7,palette[0],.45*fx.glow)
   // Back half of the disk wraps over the silhouette. The near half
   // crosses in front of it. Inner orbits turn faster than outer lanes.
   c.save()
-  c.scale(1,tilt*(1+.42*boom))
+  c.scale(1,tilt)
   bloom(c,0,0,1.9,palette[1],.52*fx.glow)
   c.restore()
   circle(c,core,'#010104',0,1)
@@ -169,28 +169,24 @@ function blackHole(c,v){
     const {a,q,s}=dust[j]
     const f=j/lanes
     const orbit=1.1+4.8*f*f
-    // Push the hot inner lanes harder than the outer disk. Keep both
-    // the horizon and the orbital clock independent of displacement.
-    const kick=boom*(1-.8*f)
-    const d=core*orbit*(1-.12*f*boom)
+    const d=core*orbit
     const energy=bands[j%12]
-    // Use a fixed orbital rate. Multiplying song time by a changing
-    // radius makes even a tiny change in bass or gravity skip revolutions.
+    // Keep the orbital phase continuous when gravity changes mid-song.
     const phase=a+clock*2.9/(orbit*Math.sqrt(orbit))
-    const height=tilt*d*(1.08+.24*kick)+.035*(q-.5)
-    const wrap=core*fx.distortion*(1.64+.16*kick)
+    const response=energy*fx.boom
+    const height=tilt*d*(1+.16*response)+.035*(q-.5)
+    const wrap=(1+.12*response)*core*fx.distortion*1.55
     c.beginPath()
     const steps=v.mobile?44:r<180?36:68
     for(let n=0;n<=steps;n++){
       const theta=phase+n/steps*(1.4+s*4.7)
-      const wave=.5+.28*sin(5*theta+clock)+.22*cos(7*theta-clock)
-      const x=(d+core*kick*wave*.13)*cos(theta),y=sin(theta)
+      const x=d*cos(theta),y=sin(theta)
       const arch=y<0 ? wrap*y*exp(-x*x/(core*core*1.6)) : 0
-      c.lineTo(x,y*(height+core*kick*wave*.21)+arch+.005*sin(theta*9+phase))
+      c.lineTo(x,y*height+arch+.005*sin(theta*9+phase))
     }
     c.strokeStyle=j%11===0?'white':palette[f<.24?2:f<.6?0:1]
     c.globalAlpha=(.095+.36*q)*(.54+.46*energy)*(1-.76*f)
-    c.lineWidth=Math.max(.65/r,.002+s*.008)*(1+.62*kick)
+    c.lineWidth=Math.max(.65/r,.002+s*.008)
     c.stroke()
   }
 }
@@ -224,8 +220,7 @@ export function cosmos(c,r,t,palette,amp,rhythm,fx,style,background,mobile=false
   const clock=t*fx.travelSpeed*1.6+(fx.timeOffset??0)
   const hole=style==='Black Hole'
   const boom=hole?(rhythm.pulse??0)*fx.boom:0
-  // Pulse the matter and its lens together, leaving the camera and orbit clock alone.
-  const core=(.21+.21*fx.gravity)*(1+.35*boom)
+  const core=.21+.21*fx.gravity
   const v={mobile,core,boom,starScale,palette,bands,bass,fx,r,px,py,boost,clock,age,dust,stars,bloom,circle,
     density:fx.particles*(mobile?.62:Math.min(1,r/280)),extent:Math.hypot(c.canvas.width,c.canvas.height)/r}
   const dx=.24*px+.22*sin(t*.39)*fx.drift,dy=.22*py+.16*cos(t*.51)*fx.drift
