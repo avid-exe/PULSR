@@ -120,7 +120,8 @@ export function infall(u,core,reach,angle,gravity,warp){
 function accretion(c,v,core){
   const {clock,density,fx,palette,r,boom,starScale}=v
   if(!density) return
-  const count=Math.floor(1350*density)
+  // Reserve the rest of the particle budget for the original star field.
+  const count=Math.floor(510*density)
   c.lineCap='round'
   // Batch the trails by colour and weight instead of stroking per star.
   for(let k=0;k<9;k++){
@@ -149,6 +150,7 @@ function blackHole(c,v){
   const {clock,fx,palette,core,bands,py,px,r}=v
   c.rotate(-.16+.21*sin(clock*.43)*fx.drift+.35*px)
   const tilt=.18+.09*cos(clock*.67)*fx.drift+py*.1
+  stars(c,v,0,core)
   accretion(c,v,core)
   bloom(c,0,0,core*2.7,palette[0],.45*fx.glow)
   // Back half of the disk wraps over the silhouette. The near half
@@ -168,12 +170,11 @@ function blackHole(c,v){
   for(let j=0;j<lanes;j++){
     const {a,q,s}=dust[j]
     const f=j/lanes
-    const orbit=1.1+4.8*f*f
-    const d=core*orbit
+    const d=core*(1.1+4.8*f*f)
     const energy=bands[j%12]
-    // Keep the orbital phase continuous when gravity changes mid-song.
-    const phase=a+clock*2.9/(orbit*Math.sqrt(orbit))
-    const response=energy*fx.boom
+    // The fixed core keeps the original orbital speed independent of bass.
+    const phase=a+clock*.55/(d*Math.sqrt(d))
+    const response=energy*fx.boom/.8
     const height=tilt*d*(1+.16*response)+.035*(q-.5)
     const wrap=(1+.12*response)*core*fx.distortion*1.55
     c.beginPath()
