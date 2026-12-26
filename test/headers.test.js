@@ -15,6 +15,19 @@ test('pages restrict framing and script execution while the public widget suppor
   assert.equal(value('/pulsr.js','Access-Control-Allow-Origin'),'*')
 })
 
+test('only public widget modules permit arbitrary origins',()=>{
+  const restricted=headers.find(rule=>rule.source.startsWith('/((?!'))
+  const matcher=new RegExp('^'+restricted.source+'$')
+  assert.equal(value(restricted.source,'Access-Control-Allow-Origin'),'https://pulsr-visualizer.vercel.app')
+  for(const path of ['/','/index.html','/about.html','/developers.html','/watch.html','/src/app.js','/api/live','/pulsr.js.map']){
+    assert.ok(matcher.test(path),path)
+  }
+  for(const path of ['/pulsr.js','/react.js']){
+    assert.ok(!matcher.test(path))
+    assert.equal(value(path,'Access-Control-Allow-Origin'),'*')
+  }
+})
+
 test('page templates and shared fragments use external scripts and styles',()=>{
   for(const path of ['player/index.html','live/watch.html','site/about.html','site/developers.html','site/brands.svg','site/footer.html']){
     assert.doesNotMatch(read('src/'+path),/<style\b|<script\b(?![^>]*\bsrc=)|\s(?:style|on\w+)\s*=/i,path)
