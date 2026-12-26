@@ -45,7 +45,7 @@ for(const page of ['about.html','developers.html']){
 for(const [directory,files] of Object.entries({
   public:['app.webmanifest','icon.svg','film-preview.jpg','film-preview.mp4','pulsr-film.mp4'],
   'src/player':['index.html','style.css'],
-  'src/live':['watch.html'],
+  'src/live':['watch.html','watch.css'],
   'src/export':['capture.js'],
   'src/ui':['controls.css'],
   'src/site':['footer.css','pages.css','sleeve.css','theme.js']

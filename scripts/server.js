@@ -5,12 +5,20 @@ import {createReadStream} from 'node:fs'
 
 
 const port = Number(process.env.PORT || 4180)
+const config = JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'))
 const types = {html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml',png:'image/png',webmanifest:'application/manifest+json'}
 types.woff2='font/woff2'
 types.txt='text/plain; charset=utf-8'
 attach(http.createServer(async (req, res) => {
   const path = req.url.split('?')[0]
   const file = path === '/' ? '/index.html' : path
+  for(const rule of config.headers){
+    if(rule.source!=='/(.*)' && rule.source!==file) continue
+    for(const {key,value} of rule.headers){
+      const local=value.replace('wss://pulsr-visualizer.vercel.app',`ws://127.0.0.1:${port} ws://localhost:${port}`)
+      res.setHeader(key,local)
+    }
+  }
   if(file==='/pulsr-film.mp4'||file==='/film-preview.mp4'){
     const url=new URL('../dist'+file,import.meta.url)
     const info=await stat(url).catch(()=>null)

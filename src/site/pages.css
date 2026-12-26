@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+.brandSymbols{position:absolute}
 :root{--page-bg:#0a0a0a;color-scheme:dark;font:16px/1.55 system-ui;background:var(--page-bg);color:#f8f8f8}
 body{width:min(1080px,90%);margin:auto}
 header,section,label,#variants{display:flex;align-items:center;gap:24px}

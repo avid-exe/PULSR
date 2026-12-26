@@ -1,0 +1,5 @@
+body{margin:0;background:#0a0a0a;color:white;font:16px system-ui}
+canvas{display:block;width:100vw;height:100dvh}
+p{position:fixed;top:45%;width:100%;text-align:center}
+.obs{background:transparent}
+.obs p{display:none}
