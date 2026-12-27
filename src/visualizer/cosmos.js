@@ -67,45 +67,104 @@ function stars(c,v,stretch=0,core=0){
 }
 
 function wormhole(c,v){
-  const {clock,palette,bass,fx,r,bands,px,py,boost}=v
-  const opacity=v.opacity
-  const bend=fx.gravity*(.44+.34*bass)
-  const bx=px*.62+bend*cos(clock*.89),by=py*.56+bend*sin(clock*1.13)
-  const rows=v.mobile?34:r<170?28:54,cols=v.mobile?40:r<170?32:64
-  const last=new Float32Array(cols*2)
-  bloom(c,bx,by,.82,palette[1],opacity*.29*fx.glow)
-  c.lineJoin='bevel'
-  for(let i=0;i<=rows;i++){
-    const z=(i+(clock*13-Math.floor(clock*13)))/rows
-    const radius=.028*exp(z*5.55)
-    const curve=1/(1+radius*radius*3)
-    const x=curve*(bx+.42*bend*sin(radius*5))
-    const y=curve*(by+.37*bend*(cos(radius*5)-1))
-    const twist=z*3.8+clock*.29+fx.distortion*sin(z*8-clock)
-    const shade=smooth(z*4)*smooth((1-z)*6)
-    const band=((rows+Math.floor(clock*13)-i)%12+12)%12
-    c.strokeStyle=palette[Math.floor(band/4)]
-    c.globalAlpha=opacity*shade*(.22+.36*bands[band]+.17*fx.glow)
-    c.lineWidth=Math.max(.65/r,.0015+radius*.003)
-    c.beginPath()
-    let firstX,firstY
-    for(let j=0;j<cols;j++){
-      const theta=tau*j/cols+twist
-      const d=radius*(1+fx.distortion*(.11+.13*bands[band])*sin(3*theta+z*13+clock))
-      const u=x+cos(theta)*d,w=y+sin(theta)*d
-      if(!j){firstX=u;firstY=w;c.moveTo(u,w)}
-      else c.lineTo(u,w)
-      if(i && j%2===0){
-        c.lineTo(last[j*2],last[j*2+1])
-        c.moveTo(u,w)
-      }
-      last[j*2]=u
-      last[j*2+1]=w
+  const {clock,palette,bass,fx,r,bands,px,py,boost,opacity,mobile}=v
+  const bend=fx.gravity*(.56+.23*bass)
+  const bx=px*.48+bend*cos(clock*.62),by=py*.46+bend*sin(clock*.81)
+  const throat=.125+.025*bass
+  const glow=fx.glow
+  const steps=mobile?48:72
+  const strands=mobile?76:128
+  const reach=Math.max(3,v.extent*.7)
+  const depth=Math.log(reach/throat)
+  // Project a bent tube. The distant mouth follows the bend while the
+  // near walls sweep past the camera, even on tall export frames.
+  function section(z){
+    const d=throat*exp(z*depth)
+    const curve=1/(1+2*d*d)
+    const wave=sin(18*z-clock*5)
+    return {
+      x:curve*(bx+bend*.49*sin(d*3.6)),
+      y:curve*(by+bend*.44*(cos(d*3.6)-1)),
+      radius:d*(1+wave*fx.distortion*(.035+bass*.045)),
+      twist:2.9*(1-exp(-z*3))+.24*clock+fx.distortion*.19*wave,
+      phase:z*9-clock*1.3
     }
-    c.lineTo(firstX,firstY)
+  }
+  const sections=Array.from({length:steps+1},(_,i)=>section(i/steps))
+  const mouth=sections[0]
+  bloom(c,mouth.x,mouth.y,1.45,palette[0],opacity*.34*glow)
+  bloom(c,mouth.x,mouth.y,.55,palette[2],opacity*.47*glow)
+  // Use the same surface for the flowing ribbons, wave fronts and streaks.
+  function point(s,a,move=false){
+    const theta=a+s.twist
+    const d=s.radius*(1+fx.distortion*(.08*sin(3*theta+s.phase)+.035*cos(5*theta-s.phase)))
+    const x=s.x+d*cos(theta),y=s.y+d*sin(theta)
+    if(move)c.moveTo(x,y)
+    else c.lineTo(x,y)
+  }
+  c.lineJoin='round'
+  c.lineCap='round'
+  for(let j=0;j<strands;j++){
+    const {a,q,s}=dust[j],band=bands[j%12]
+    const width=.003+q**4*.12
+    const angle=a+.17*sin(clock*.47+q*6)
+    c.beginPath()
+    for(let i=0;i<=steps;i++)point(sections[i],angle,i===0)
+    for(let i=steps;i>=0;i--)point(sections[i],angle+width)
+    c.closePath()
+    c.fillStyle=palette[j%3]
+    c.globalAlpha=opacity*(.025+.13*(1-q)**2+.06*band)*(mobile?1.4:1)
+    c.fill()
+    if(s>.68){
+      c.beginPath()
+      for(let i=0;i<=steps;i++)point(sections[i],angle,i===0)
+      c.strokeStyle=palette[j%3]
+      c.globalAlpha=opacity*(.13+.2*band+.12*glow)
+      c.lineWidth=Math.max(.7/r,.002)
+      c.stroke()
+    }
+  }
+  const sides=mobile?64:96
+  for(let i=steps-1;i>=0;i--){
+    const z=i/steps
+    const crest=(.5+.5*cos(29*z-clock*6))**6
+    c.beginPath()
+    for(let j=0;j<=sides;j++)point(sections[i],tau*j/sides,j===0)
+    c.closePath()
+    c.strokeStyle=palette[2]
+    c.lineWidth=.003+.024*sections[i].radius
+    c.globalAlpha=opacity*(.04+crest*(.18+.24*bass+.13*boost))*(1-z)
+    c.stroke()
+    if(!i){
+      c.globalCompositeOperation='source-over'
+      const portal=c.createRadialGradient(mouth.x,mouth.y,0,mouth.x,mouth.y,mouth.radius*1.15)
+      portal.addColorStop(0,'#02020a')
+      portal.addColorStop(.62,'#09091d')
+      portal.addColorStop(1,palette[0])
+      c.fillStyle=portal
+      c.globalAlpha=opacity
+      c.fill()
+      c.globalCompositeOperation='lighter'
+      c.strokeStyle='#fff'
+      c.globalAlpha=opacity*.85
+      c.lineWidth=Math.max(1/r,.005)
+      c.stroke()
+    }
+  }
+  c.strokeStyle='#fff'
+  c.lineWidth=Math.max(.8/r,.003)
+  // Sparse by default, with more headroom at the top of the density slider.
+  const count=Math.floor(84*v.density*fx.particles)
+  for(let j=0;j<count;j++){
+    const {a,z,q}=dust[j+300]
+    const travel=z+clock*(.28+.1*q)
+    const t=travel-Math.floor(travel)
+    c.beginPath()
+    point(section(t),a,true)
+    point(section(t+.012+.04*boost),a)
+    c.globalAlpha=opacity*.58*sin(t*Math.PI)
     c.stroke()
   }
-  stars(c,v,.22+boost*1.9)
 }
 
 // The same trajectory drives the head and tail. Radius decreases faster

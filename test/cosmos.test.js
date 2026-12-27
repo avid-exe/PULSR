@@ -48,7 +48,8 @@ test('Black Hole pulses on attacks and sends a wave through the disk without cam
       translate:noop,rotate:noop,save:noop,restore:noop,fill:noop,
       scale(x,y){if(x===y) scales.push(x)},
       arc(x,y,r){radius=r},
-      beginPath:noop,moveTo:noop,lineTo(x,y){paths.push([x,y])},
+      beginPath:noop,closePath:noop,moveTo:noop,lineTo(x,y){paths.push([x,y])},
+      createRadialGradient:()=>({addColorStop:noop}),
       stroke(){light.push(this.globalAlpha)}
     }
     const fx=settings({glow:0,particles:0,dive,boom})
@@ -73,6 +74,30 @@ test('Black Hole pulses on attacks and sends a wave through the disk without cam
   assert.equal(sample(1,0,1,0,late).radius,quiet.radius)
   assert.deepEqual(sample(1,0,0,1,[{start:179.5,power:1}]).paths,hit.paths)
   assert.deepEqual(sample(1,1).scales,[330])
+})
+
+test('Wormhole keeps default streaks sparse and preserves the walls at zero particles',()=>{
+  function sample(mobile,particles){
+    let segments=0,streaks=0,walls=0
+    const noop=()=>{}
+    const c={
+      canvas:{width:720,height:1280},scale:noop,translate:noop,fill:noop,fillRect:noop,
+      createRadialGradient:()=>({addColorStop:noop}),
+      beginPath(){segments=0},closePath:noop,moveTo:noop,
+      lineTo(x,y){assert.ok(Number.isFinite(x+y));segments++},
+      stroke(){if(segments===1) streaks++;else walls++}
+    }
+    cosmos(c,330,2,['red','blue','green'],()=>.5,{},settings({particles}),'Wormhole',null,mobile)
+    return {streaks,walls}
+  }
+  for(const mobile of [true,false]){
+    const off=sample(mobile,0),normal=sample(mobile),high=sample(mobile,1)
+    assert.equal(off.streaks,0)
+    assert.ok(off.walls>0)
+    assert.equal(off.walls,normal.walls)
+    assert.ok(normal.streaks>0 && normal.streaks<=(mobile?24:40))
+    assert.ok(high.streaks>normal.streaks)
+  }
 })
 
 test('particles gain speed and curve inward until hidden by the horizon',()=>{
