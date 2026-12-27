@@ -61,6 +61,7 @@ export function vinyl(c,r,t,colors,cover,amp,{x=0,y=0,power=0,seed=0}={}){
 }
 
 const transforms=new WeakMap()
+export function mapTapeKeys(c,project){transforms.set(c,project)}
 export function tapeKey(c,x,y){
   const transform=transforms.get(c)
   if(!transform) return
@@ -68,7 +69,7 @@ export function tapeKey(c,x,y){
   if(Math.abs(p.x)<=290 && p.y>=188 && p.y<=290) return Math.round(p.x/116)
 }
 
-export function cassette(c,r,t,colors,amp,active=0){
+export function cassette(c,r,t,colors,amp,active=0,faceOnly=false){
   c.scale(r/510,r/510)
   transforms.set(c,c.getTransform().inverse())
   const body=c.createLinearGradient(0,-310,0,310)
@@ -93,21 +94,24 @@ export function cassette(c,r,t,colors,amp,active=0){
   for(const side of [-1,1]){
     const x=side*280
     circle(c,x,18,89,'#050506')
-    circle(c,x,18,70,metal(c,t,x,18))
-    circle(c,x,18,56,'#141419')
-    c.save()
-    c.translate(x,18)
-    c.rotate(t*(side===1?2.1:2.5))
-    for(let i=0;i<6;i++){
-      rect(c,-9,-60,18,23,2,'#efeee6')
-      c.rotate(tau/6)
+    if(!faceOnly){
+      circle(c,x,18,70,metal(c,t,x,18))
+      circle(c,x,18,56,'#141419')
+      c.save()
+      c.translate(x,18)
+      c.rotate(t*(side===1?2.1:2.5))
+      for(let i=0;i<6;i++){
+        rect(c,-9,-60,18,23,2,'#efeee6')
+        c.rotate(tau/6)
+      }
+      c.restore()
     }
-    c.restore()
     for(const y of [-282,271]){
       circle(c,side*449,y,14,metal(c,0,side*449,y))
       rect(c,side*449-9,y-2,18,4,2,'#111')
     }
   }
+  if(faceOnly)return
   for(let i=-2;i<=2;i++){
     const down=i===active?9:0
     rect(c,i*116-54,196,108,83,8,'#08090b')
