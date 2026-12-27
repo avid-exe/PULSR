@@ -224,7 +224,7 @@ export function setupLyrics(audio,studio){
     title.value=tags.title
     artist.value=tags.artist
     if(file && cache.has(file)) return open(cache.get(file))
-    page('search',file?'':'Night Signal is instrumental. Open a song or enter a title to search.')
+    page('search',file?'':'Night Signal is instrumental. Try another title.')
   }
   function tags(data){
     if(edited) return

@@ -240,16 +240,19 @@ $('#lookup').onchange=()=>{
   remember('lookup',$('#lookup').checked)
   if(currentFile) readCover(currentFile,revision)
 }
-const meterBars=$('#studioMeter').children
+const studioMeter=$('#studioMeter')
+for(let i=0;i<12;i++) studioMeter.append(document.createElement('i'))
+const meterBars=Array.from(studioMeter.children)
 function updateMeter(){
   if(!studio.open && !$('#queue').open) return
   const queueActive=$('#queue').open || studio.dataset.tool==='playlistPanel'
-  const bars=queueActive?$('#songs .trackWave')?.children:null
-  for(let i=0;i<meterBars.length;i++){
-    const level=audio.paused || reduced.matches?0:levels[i*2]
+  const bars=queueActive?$('#songs .trackWave')?.children:meterBars
+  if(!bars) return
+  const playing=!audio.paused && !reduced.matches
+  for(let i=0;i<bars.length;i++){
+    const level=playing?levels[Math.floor(i*12/bars.length)]:0
     const scale='scaleY('+(.16+.84*level).toFixed(2)+')'
-    if(bars) bars[i].style.transform=scale
-    else meterBars[i].style.transform=scale
+    if(bars[i].style.transform!==scale) bars[i].style.transform=scale
   }
 }
 function render(dt=0) {

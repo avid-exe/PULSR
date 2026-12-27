@@ -14,14 +14,30 @@ const tools=[
 export function setupStudio(studio,updateMeter){
   const rail=document.querySelector('#tools')
   const toggle=document.querySelector('#studioButton')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const marker=document.createElement('i')
+  marker.className='toolMarker'
+  marker.setAttribute('aria-hidden','true')
   let selected='options'
   const panel=slidingPanel(studio)
   const {close}=panel
   function sync(){
+    const previous=marker.isConnected && !reduced.matches && studio.open && marker.getBoundingClientRect()
     toggle.setAttribute('aria-expanded',studio.open)
     for(const button of rail.children){
-      button.setAttribute('aria-expanded',studio.open && button.dataset.tool===selected)
+      const active=studio.open && button.dataset.tool===selected
+      button.setAttribute('aria-expanded',active)
+      if(active && marker.parentElement!==button){
+        for(const animation of marker.getAnimations()) animation.cancel()
+        button.append(marker)
+        if(previous){
+          const next=marker.getBoundingClientRect()
+          marker.animate([{transform:`translate(${previous.x-next.x}px,${previous.y-next.y}px)`},
+            {transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.8,.2,1)'})
+        }
+      }
     }
+    if(!studio.open) marker.remove()
   }
   function open(id){
     const entering=!studio.open || panel.closing
