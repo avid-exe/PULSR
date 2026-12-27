@@ -1,5 +1,4 @@
 import * as T from 'three'
-import {label} from '../ring.js'
 
 const studio=`
   varying vec3 v,N;
@@ -71,50 +70,5 @@ export function matter({name,scene,material,u}){
       }
     }
     return ()=>{}
-  }
-  if(name!=='3D Vinyl')return
-  const deck=new T.Group()
-  scene.add(deck)
-  const face=material(`
-    varying vec2 p;
-    void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
-  `,`
-    varying vec2 p;
-    void main(){
-      float r=length(p),theta=atan(p.y,p.x);
-      float light=theta+.43+pointer.x+.12*sin(time*3.49);
-      float reflection=pow(abs(cos(light)),8.)+.22*pow(abs(sin(light*2.)),6.);
-      float grooves=sin(755.*r)*.095+.77+.085*cos(54.*r);
-      vec3 col=(vec3(.012)+vec3(.43,.45,.5)*reflection)*grooves;
-      if(r>.963)col+=a*.21;
-      float ticks=fract((theta-time*3.49)*96./tau);
-      int bin=int(mod(floor((theta-time*3.49)*96./tau),12.));
-      if(r>.884&&r<.897+.04*bands[bin]&&ticks<.38)col+=mix(a,vec3(1.),.33);
-      gl_FragColor=vec4(col,1.);
-      #include <colorspace_fragment>
-    }`)
-  const record=new T.Mesh(new T.CircleGeometry(.98,160),face)
-  record.position.z=.036
-  const side=new T.Mesh(new T.CylinderGeometry(.98,.98,.07,160),new T.MeshBasicMaterial({color:0x282935}))
-  side.rotation.x=Math.PI/2
-  const art=document.createElement('canvas')
-  art.width=art.height=512
-  const ctx=art.getContext('2d')
-  const map=new T.CanvasTexture(art)
-  map.colorSpace=T.SRGBColorSpace
-  const sticker=new T.Mesh(new T.CircleGeometry(.38,96),new T.MeshBasicMaterial({map}))
-  sticker.position.z=.039
-  const pin=new T.Mesh(new T.SphereGeometry(.037,24,12),new T.MeshNormalMaterial())
-  pin.position.z=.045
-  deck.add(record,side,sticker,pin)
-  let last,key
-  return (t,fx,rhythm,cover,colors)=>{
-    const palette=cover?'':colors.join()
-    if(cover!==last||palette!==key){
-      ctx.save();ctx.translate(256,256);label(ctx,256,colors,cover);ctx.restore()
-      map.needsUpdate=true;last=cover;key=palette
-    }
-    deck.rotation.set(-.67+.31*u.pointer.value.y+.06*Math.sin(t*.71),u.pointer.value.x*.37,.19)
-    sticker.rotation.z=-t*3.49066
   }
 }

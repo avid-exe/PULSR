@@ -4,5 +4,5 @@ export const cinemaStyles=['Infinite City','Ferrofluid','Director Mode']
 export const immersiveStyles=[...cosmicStyles,...cinemaStyles]
 export const styles=['Orbit','Waveform','Spectrum','Particles','Twin Peaks','3D Vinyl','Liquid Chrome','Cassette','Inside the Bass',...immersiveStyles]
 
-export const threeStyles=new Set([...cinemaStyles,'3D Vinyl','Liquid Chrome','Cassette','Inside the Bass',
+export const threeStyles=new Set([...cinemaStyles,'Liquid Chrome','Cassette','Inside the Bass',
   'Wormhole','Event Horizon','Cosmic Ocean','Nebula'])
