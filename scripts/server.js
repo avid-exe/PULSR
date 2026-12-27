@@ -39,7 +39,7 @@ attach(http.createServer(async (req, res) => {
     const preview=await readFile(new URL('../dist/film-preview.jpg',import.meta.url)).catch(()=>null)
     if(preview) return res.writeHead(200,{'Content-Type':'image/jpeg'}).end(preview)
   }
-  if (/^\/((watch|about|developers)\.html|pulsr\.js|app\.webmanifest|sw\.js|(192|512)\.png|index\.html|icon\.svg|src\/[a-z-]+\.(js|css)|fonts\/[a-z-]+\.woff2|font-licenses\.txt)$/.test(file)) {
+  if (/^\/((watch|about|developers)\.html|(pulsr|react)\.js|app\.webmanifest|sw\.js|(192|512)\.png|index\.html|icon\.svg|src\/[a-z-]+\.(js|css)|fonts\/[a-z-]+\.woff2|font-licenses\.txt|(encoder|metadata)-notices\.txt)$/.test(file)) {
     try {
       const data = await readFile(new URL('../dist' + file, import.meta.url))
       res.writeHead(200, {'Content-Type': types[file.split('.').pop()] + '; charset=utf-8'})

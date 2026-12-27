@@ -4,6 +4,8 @@
   "description": "Canvas music visualizer for audio players, portfolios and live 12-band feeds",
   "repository": "github:avid-exe/PULSR",
   "author": "avid-exe",
+  "license": "MIT",
+  "bugs": "https://github.com/avid-exe/PULSR/issues",
   "homepage": "https://pulsr-visualizer.vercel.app",
   "exports": {
     ".": "./dist/pulsr.js",
@@ -21,7 +23,7 @@
     "dev": "npm start",
     "prestart": "npm run build",
     "start": "node scripts/server.js",
-    "test": "node --test"
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=20"

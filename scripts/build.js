@@ -12,8 +12,21 @@ const fontLicenses=await Promise.all(bundledFonts.map(async ([id,name,weight])=>
 }))
 await writeFile('dist/font-licenses.txt',fontLicenses.join('\n\n'))
 const options={bundle:true,format:'esm',minify:true,legalComments:'inline'}
-await build({...options,entryPoints:['src/audio/metadata.js'],outfile:'dist/src/metadata.js'})
-await build({...options,entryPoints:['src/embed/embed.js'],outfile:'dist/pulsr.js'})
+const metadata=await build({...options,entryPoints:['src/audio/metadata.js'],outfile:'dist/src/metadata.js',metafile:true})
+// Include the licences for transitive packages that actually ship in the metadata reader.
+const packages=new Set(Object.keys(metadata.metafile.inputs)
+  .map(path=>path.match(/^.*node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0]).filter(Boolean))
+const metadataLicenses=await Promise.all([...packages].sort().map(async dir=>{
+  const {name,version}=JSON.parse(await readFile(dir+'/package.json','utf8'))
+  const text=await readFile(dir+'/LICENSE','utf8').catch(error=>{
+    if(error.code!=='ENOENT') throw error
+    return readFile(dir+'/LICENSE.txt','utf8')
+  })
+  return name+' '+version+'\n'+text
+}))
+await writeFile('dist/metadata-notices.txt',metadataLicenses.join('\n\n'))
+const licenseBanner='/*! PULSR\n'+(await readFile('LICENSE','utf8')).trim()+'\n*/\n'
+await build({...options,entryPoints:['src/embed/embed.js'],outfile:'dist/pulsr.js',banner:{js:licenseBanner}})
 await build({...options,entryPoints:['src/audio/demo-worker.js'],outfile:'dist/src/demo-worker.js'})
 await build({...options,entryPoints:['src/export/encode.js'],outfile:'dist/src/encode.js'})
 await build({...options,entryPoints:['src/lyrics/lyricsfile.js'],outfile:'dist/src/lyricsfile.js',
@@ -62,19 +75,20 @@ for(const px of [192,512]) {
 await writeFile('dist/sw.js',(await readFile('public/sw.js','utf8')).replace('__REV__',process.env.VERCEL_GIT_COMMIT_SHA || Date.now())
   .replace('__FONTS__',JSON.stringify(bundledFonts.map(([id])=>'/fonts/'+id+'.woff2')))
   .replace('__MODULES__',JSON.stringify(Object.values(modules))))
-await copyFile('src/embed/react.js','dist/react.js')
+await writeFile('dist/react.js',licenseBanner+await readFile('src/embed/react.js','utf8'))
 const notices=['mediabunny/LICENSE','@mediabunny/aac-encoder/README.md',
   '@mediabunny/aac-encoder/licenses/ffmpeg/LICENSE.md','@mediabunny/aac-encoder/licenses/ffmpeg/COPYING.LGPLv2.1']
 await writeFile('dist/encoder-notices.txt',[
   'Mediabunny and AAC encoder sources: https://github.com/Vanilagy/mediabunny/tree/v1.66.8',
   ...await Promise.all(notices.map(file=>readFile('node_modules/'+file,'utf8')))
 ].join('\n\n'))
-const {name,version,description,author,repository,homepage}=JSON.parse(await readFile('package.json'))
+const {name,version,description,author,repository,homepage,license,bugs}=JSON.parse(await readFile('package.json'))
 await mkdir('package',{recursive:true})
 await writeFile('package/package.json',JSON.stringify({
-  name,version,description,author,repository,homepage,type:'module',sideEffects:false,
+  name,version,description,author,repository,homepage,license,bugs,type:'module',sideEffects:false,
   exports:{'.':'./pulsr.js','./react':'./react.js'},files:['pulsr.js','react.js'],
   peerDependencies:{react:'>=18'},peerDependenciesMeta:{react:{optional:true}}
 },null,2))
 for(const file of ['pulsr.js','react.js']) await copyFile('dist/'+file,'package/'+file)
 await copyFile('README.md','package/README.md')
+await copyFile('LICENSE','package/LICENSE')
