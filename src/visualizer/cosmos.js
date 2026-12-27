@@ -186,7 +186,7 @@ function accretion(c,v,core){
   for(let k=0;k<9;k++){
     const group=Math.floor(k/3)
     c.strokeStyle=palette[k%3]
-    c.globalAlpha=.28+.22*group+.13*boom
+    c.globalAlpha=(v.opacity??1)*(.28+.22*group+.13*boom)
     c.lineWidth=Math.max(.75/r,.002+group*.0016)
     c.beginPath()
     for(let i=k;i<count;i+=9){
@@ -216,27 +216,31 @@ function diskWave(t,hits,f){
   return wave
 }
 
-function blackHole(c,v,t,hits=[]){
+export function blackHole(c,v,t,hits=[],layer='all'){
   const {clock,fx,palette,core,bands,py,px,r,boom}=v
+  const opacity=v.opacity??1
   const radius=core*(1+.14*boom)
   c.rotate(-.16+.21*sin(clock*.43)*fx.drift+.35*px)
   const tilt=.18+.09*cos(clock*.67)*fx.drift+py*.1
-  stars(c,v,0,core)
-  accretion(c,v,radius)
-  bloom(c,0,0,radius*2.7,palette[0],(.45+.16*boom)*fx.glow)
-  // Back half of the disk wraps over the silhouette. The near half
-  // crosses in front of it. Inner orbits turn faster than outer lanes.
-  c.save()
-  c.scale(1,tilt)
-  bloom(c,0,0,1.9,palette[1],.52*fx.glow)
-  c.restore()
-  circle(c,radius,'#010104',0,1)
+  if(layer!=='lanes'){
+    stars(c,v,0,core)
+    accretion(c,v,radius)
+    bloom(c,0,0,radius*2.7,palette[0],(.45+.16*boom)*fx.glow*opacity)
+    // Back half of the disk wraps over the silhouette. The near half
+    // crosses in front of it. Inner orbits turn faster than outer lanes.
+    c.save()
+    c.scale(1,tilt)
+    bloom(c,0,0,1.9,palette[1],.52*fx.glow*opacity)
+    c.restore()
+    if(layer==='field') return
+  }
+  if(layer==='all') circle(c,radius,'#010104',0,1)
   c.globalCompositeOperation='lighter'
   for(let i=8;i>=1;i--){
-    circle(c,radius*(1+i*.015),palette[1],radius*i*.043,fx.glow*(.048+.026*boom))
+    circle(c,radius*(1+i*.015),palette[1],radius*i*.043,opacity*fx.glow*(.048+.026*boom))
   }
-  circle(c,radius,palette[2],.009,.95)
-  circle(c,radius,'white',.003,.94)
+  circle(c,radius,palette[2],.009,.95*opacity)
+  circle(c,radius,'white',.003,.94*opacity)
   const lanes=v.mobile?72:r<180?56:128
   for(let j=0;j<lanes;j++){
     const {a,q,s}=dust[j]
@@ -260,7 +264,7 @@ function blackHole(c,v,t,hits=[]){
       c.lineTo(x,y*height+arch+.005*sin(theta*9+phase))
     }
     c.strokeStyle=j%11===0?'white':palette[f<.24?2:f<.6?0:1]
-    c.globalAlpha=(.095+.36*q)*(.54+.46*energy)*(1-.76*f)
+    c.globalAlpha=opacity*(.095+.36*q)*(.54+.46*energy)*(1-.76*f)
     c.lineWidth=Math.max(.65/r,.002+s*.008)*(1+.4*wave)
     c.stroke()
   }

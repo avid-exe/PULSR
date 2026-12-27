@@ -2,7 +2,8 @@ import * as T from 'three'
 
 const additive={transparent:true,depthWrite:false,blending:T.AdditiveBlending}
 const center=`
-  vec2 center(){return .2*pointer+drift*.17*vec2(sin(clock*.46),cos(clock*.34));}
+  uniform vec2 origin;
+  vec2 center(){return origin;}
 `
 
 function singularity(scene,material,u,hole){
@@ -18,27 +19,37 @@ function singularity(scene,material,u,hole){
         float r=core*1.13+uv.y*1.66;
         float depth=r*sin(theta);
         float farSide=smoothstep(0.,core,-depth);
-        float orbit=r+boom*hit*.09*sin(uv.y*6.28);
+        float wave=0.;
+        for(int i=0;i<3;i++){
+          float offset=(impulses[i].x-.085-.24*uv.y)/.085;
+          float envelope=max(0.,1.-offset*offset);
+          wave=max(wave,impulses[i].y*envelope*envelope);
+        }
+        float lift=boom*hit*(1.-uv.y)*(1.-uv.y);
+        float orbit=r+core*(.16*lift+.19*wave*boom);
+        depth=orbit*sin(theta);
         float x=orbit*cos(theta);
-        float y=-depth*(.135+.07*pointer.y+.045*drift*sin(clock*.47));
-        float arc=core*1.13*exp(-pow(abs(x/core),2.)*.48);
-        y+=farSide*(.72+warp*.47)*(arc+.086*abs(depth))*exp(-abs(x)*.55);
-        vec2 pos=turn(.16-.27*pointer.x+.1*drift*sin(clock*.44))*vec2(x,y);
-        vec3 p=vec3(pos+center(),depth*.82);
+        float y=-depth*(.18-.1*pointer.y+.09*drift*cos(clock*.67))
+          *(1.+boom*(.2*bands[int(uv.y*11.)]+.16*wave));
+        float arc=core*1.55*warp*exp(-x*x/(core*core*1.6));
+        y+=farSide*(1.+.13*lift)*arc*abs(sin(theta));
+        vec2 pos=turn(.16-.35*pointer.x-.21*drift*sin(clock*.43))*vec2(x,y);
+        vec3 p=vec3(pos+center(),depth*.4);
         tex=uv;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,`
       varying vec2 tex;
       void main(){
         float x=tex.x*tau,y=tex.y;
-        float rot=x-clock*(.26+1.2/(y+.27));
+        float radius=(.21+.21*gravity)*1.13+y*1.66;
+        float rot=x-clock*.55/(radius*sqrt(radius));
         float grain=sin(rot*5.+sin(12.*x+clock)+y*64.);
         float gas=.83+.34*cos(133.*y+grain*2.)+.22*sin(301.*y+rot*3.);
         float bright=exp(-y*3.2)*(.84+.34*sin(rot*2.+grain))*(1.+boom*hit*1.8);
-        vec3 tint=mix(a,b,.5+.48*sin(8.*y+rot));
+        vec3 tint=mix(d,mix(a,b,.5+.48*sin(8.*y+rot)),smoothstep(.0,.22,y));
         vec3 col=tint*(.32+gas*.88)+vec3(.69)*exp(-y*22.);
         float wave=exp(-pow(abs(y-fract(max(0.,age)*1.3)) * 19.,2.))*step(0.,age)*step(age,.77);
-        gl_FragColor=vec4(col,clamp((bright+.42*wave)*(.9+.54*glow)*(1.-y),0.,1.));
+        gl_FragColor=vec4(col,.24*clamp((bright+.42*wave)*(.9+.54*glow)*(1.-y),0.,1.));
       }`,{...additive,side:T.DoubleSide,forceSinglePass:true})
     scene.add(new T.Mesh(new T.PlaneGeometry(1,1,192,64),disk))
   }
@@ -56,12 +67,10 @@ function singularity(scene,material,u,hole){
       float flux=exp(-distance*17.)*glow*(.46+.4*hit*boom);
       gl_FragColor=vec4(mix(b,vec3(1.),edge),edge+flux);
     }`,additive)
-  scene.add(new T.Mesh(new T.PlaneGeometry(2,2),rim))
+  if(!hole)scene.add(new T.Mesh(new T.PlaneGeometry(2,2),rim))
   return ()=>{
-    const t=u.clock.value
-    core.position.set(.2*u.pointer.value.x+.17*u.drift.value*Math.sin(t*.46),
-      .2*u.pointer.value.y+.17*u.drift.value*Math.cos(t*.34),0)
-    core.scale.setScalar(.21+.21*u.gravity.value)
+    core.position.set(u.origin.value.x,u.origin.value.y,0)
+    core.scale.setScalar((.21+.21*u.gravity.value)*(hole?1+.14*u.hit.value*u.boom.value:1))
   }
 }
 
@@ -83,13 +92,7 @@ function dust(scene,material,name){
       opacity=.74;
       tint=q;
       float size=1.2+q*2.;
-      if(MODE==0){
-        float s=fract(z-clock*(.034+.054*gravity));
-        float r=(.21+.21*gravity)+s*s*3.3;
-        theta+=clock*.4+3.*gravity/(r+.1);
-        p=vec3(cos(theta)*r,sin(theta)*r*(.08+q*q*.92),sin(theta)*r*.65);
-        opacity=(.22+.55*q)*smoothstep(0.,.16,s);
-      }else if(MODE==1){
+      if(MODE==1){
         float elapsed=max(0.,age);
         float blast=step(0.,age)*smoothstep(.16,.51,elapsed)*exp(-max(0.,elapsed-.8)*.64);
         float h=z*2.-1.;
@@ -134,7 +137,7 @@ function dust(scene,material,name){
 
 export function space({name,scene,material,u}){
   if(!['Black Hole','Event Horizon','Supernova','Nebula','Cosmic Ocean'].includes(name))return
-  const update=dust(scene,material,name)
+  const update=name==='Black Hole'?null:dust(scene,material,name)
   const core=['Black Hole','Event Horizon'].includes(name)?singularity(scene,material,u,name==='Black Hole'):null
   if(name==='Cosmic Ocean'){
     const sunset=material(`
@@ -206,5 +209,5 @@ export function space({name,scene,material,u}){
         gl_FragColor=vec4(mix(a,b,.5+.5*sin(uv.x*3.+energy)),energy*(.33+glow*.65));
       }`,{...additive,defines:{CLOUD:nebula?1:0}})))
   }
-  return (t,fx)=>{core?.();update(fx.particles)}
+  return (t,fx)=>{core?.();update?.(fx.particles)}
 }
