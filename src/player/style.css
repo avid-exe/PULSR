@@ -128,7 +128,7 @@ dialog .style-picker div{display:grid;grid-template-columns:repeat(3,minmax(0,1f
 #studio #options .style-picker label:nth-child(5n)::after{left:auto;right:0;transform:none}
 dialog .style-picker div label{min-width:0}
 dialog .style-picker label span{display:grid;place-items:center;padding:0}
-#studio .style-picker :is(label span,.selectionSlide){
+#studio .style-picker label span{
   width:min(100%,var(--icon-size,30px));height:var(--icon-size,30px);margin:auto;border-radius:8px
 }
 dialog section{border-top:1px solid #ffffff14;padding:10px 0}
@@ -329,7 +329,7 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
   #studio #art .choices label:nth-child(4)::after{left:auto;right:0;transform:none}
 }
 #studio .bar button:not(.dismiss){font-size:12px;padding-inline:5px}
-#studio .choices:not(.style-picker) :is(label span,.selectionSlide){max-width:72px;margin-inline:auto}
+#studio .choices:not(.style-picker) label span{max-width:72px;margin-inline:auto}
 #studio #options .style-picker legend span{display:inline}
 #studio .style-picker label::after{bottom:auto;top:calc(100% + 4px)}
 #studio .style-picker label:first-child::after{left:0;transform:none}
@@ -391,8 +391,8 @@ dialog>.bar:first-child{backdrop-filter:blur(12px)}
   #tools button::after{transition:opacity .12s}
   #tools button svg{transition:scale .15s}
   @media(hover:hover){#tools button:hover svg{scale:1.09}}
-  #studio[open] section:not([hidden]){animation:tool-enter .18s ease-out}
-  @keyframes tool-enter{from{opacity:.3;translate:12px 0}to{opacity:1;translate:0 0}}
+  #studio[open]>section:not([hidden]){animation:tool-enter .16s ease-out}
+  @keyframes tool-enter{from{translate:6px 0}to{translate:0 0}}
 }
 
 #studio[data-tool=playlistPanel] #studioMeter{display:none}
@@ -502,24 +502,20 @@ dialog .dismiss{background:radial-gradient(circle,#ffffff0e 51%,transparent 54%)
 @media(forced-colors:none){
   #studio,#queue{--silver:linear-gradient(#fff,#dedfe5)}
   :is(#studio,#queue) :is(#record,#findLyrics,#share,#add):not(:disabled),
-  #studio .choices:not(.style-picker) input:checked+span,
-  #studio .choices:not(.style-picker) .selectionSlide{
+  #studio .choices:not(.style-picker) input:checked+span{
     color:#101013;background:var(--silver);font-weight:600;border-radius:9px;
     box-shadow:inset 0 1px #ffffffb3
   }
   #studio .choices:not(.style-picker) div{border-color:transparent}
-  #studio .choices:not(.style-picker) label{isolation:isolate}
-  #studio .choices:not(.style-picker) .selectionSlide{z-index:-1}
-  #studio .choices:not(.style-picker) input:checked+span{position:relative}
-  #studio .choices:not(.style-picker) label:has(.selectionSlide) span{color:white;mix-blend-mode:difference}
   #studio .bar :is(#record,#findLyrics,#share):enabled:hover,#queue #add:hover{background:#fff;color:#090909}
 }
 :is(#studio,#queue) .bar button:not(.dismiss){min-height:var(--action-height);border-radius:8px;font-size:12px}
 @media(hover:hover){#tools button:hover{color:var(--accent)}}
 body :is(button,a,input):focus-visible{outline-color:var(--accent)}
 .buttonHint{position:fixed;bottom:auto;inset-inline-start:auto;max-width:min(260px,90vw);white-space:normal;text-align:center;overflow-wrap:anywhere;box-shadow:0 3px 12px #0005}
-.choices label:has(.selectionSlide) span{background:transparent!important;box-shadow:none!important}
-.selectionSlide{position:absolute;inset:0;pointer-events:none;background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 42%,transparent);border-radius:6px}
+/* Paint selection directly on the checked option, including during rapid taps. */
+#studio .choices label span{transition-property:scale}
+body :is(button,a):active{opacity:1}
 @media(hover:hover){
   :is(header,footer,dialog) button:not(:disabled,#play):hover{color:var(--accent)}
 }
@@ -702,7 +698,6 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
   dialog{--choice-height:30px;--action-height:36px}
   dialog .choices div{padding-block:0}
   dialog .choices div label{padding-block:7px}
-  dialog .choices .selectionSlide{inset-block:7px}
   dialog .style-picker div,#studio #art .choices div{row-gap:0}
   dialog .choices{margin-bottom:2px}
   #outputs .choices{margin-block:0}

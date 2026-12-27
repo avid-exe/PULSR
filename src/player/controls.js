@@ -1,28 +1,10 @@
 import {defaults} from '../visualizer/effects.js'
 
 export function setupControls(){
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   for(const input of document.querySelectorAll('input[type=range]:not(#seek)')){
     input.addEventListener('dblclick',()=>{
       input.value=defaults[input.id]??input.defaultValue
       input.dispatchEvent(new Event('input',{bubbles:true}))
-    })
-  }
-  for(const group of document.querySelectorAll('.choices div')){
-    let previous=group.querySelector(':checked')?.parentElement
-    group.addEventListener('change',e=>{
-      const active=e.target.parentElement
-      if(previous && previous!==active && !reduced.matches){
-        const a=previous.getBoundingClientRect(),b=active.getBoundingClientRect()
-        const indicator=document.createElement('i')
-        indicator.className='selectionSlide'
-        active.append(indicator)
-        indicator.animate([
-          {transform:'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px) scaleX('+a.width/b.width+')'},
-          {transform:'none'}
-        ],{duration:200,easing:'cubic-bezier(.2,.75,.24,1)'}).onfinish=()=>indicator.remove()
-      }
-      previous=active
     })
   }
   // A single hint follows mouse and keyboard focus, including in modal dialogs.
