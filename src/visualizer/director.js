@@ -42,9 +42,10 @@ function buffer(c){
   return layer
 }
 
-export function cinema(c,r,t,colors,amp,rhythm,fx,style,mobile){
+export function cinema(c,r,t,colors,amp,rhythm,fx,style,mobile,three,exporting){
   if(!r) return
   function paint(ctx,name){
+    if(three?.(ctx,r,t,colors,amp,rhythm,fx,name,mobile,null,null,1,exporting))return
     if(name==='Infinite City') city(ctx,r,t,colors,amp,rhythm,fx,mobile)
     else if(name==='Ferrofluid') ferrofluid(ctx,r,t,colors,amp,rhythm,fx,mobile)
     else cosmos(ctx,r,t,colors,amp,rhythm,fx,name,null,mobile)

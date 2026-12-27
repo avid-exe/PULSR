@@ -1,3 +1,4 @@
+import {prepareThree} from '../visualizer/accelerate.js'
 import {scene,styles} from '../visualizer/scenes.js'
 import {createImpact} from '../audio/spectrum.js'
 const detectImpact=createImpact()
@@ -29,6 +30,7 @@ socket.onmessage=e=>{
   const hex=Array.from(data.slice(12,21),n=>n.toString(16).padStart(2,'0')).join('')
   const colors=hex.match(/.{6}/g).map(x=>'#'+x)
   message.hidden=true
+  prepareThree(styles[data[21]])
   scene(c,levels,colors,data[23]/100,reduced.matches?0:now/1000,null,styles[data[21]],data[22]/100,null,reduced.matches?0:detectImpact(levels,dt))
   clearTimeout(timer)
   timer=setTimeout(()=>idle('Waiting for music…'),2000)

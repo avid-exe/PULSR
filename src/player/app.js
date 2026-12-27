@@ -1,3 +1,4 @@
+import {prepareThree} from '../visualizer/accelerate.js'
 import {captionTime} from '../lyrics/captions.js'
 import {setupPatterns} from '../visualizer/backgrounds.js'
 import {setupLyrics} from '../lyrics/lyrics.js'
@@ -259,6 +260,7 @@ function updateMeter(){
   }
 }
 function render(dt=0) {
+  prepareThree(mode.value,()=>render())
   updateMeter()
   // Keep the previous frame briefly instead of painting a temporary preset
   // while the new embedded cover decodes. Audio never waits on this.

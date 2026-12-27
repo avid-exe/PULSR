@@ -31,21 +31,25 @@ await build({...options,entryPoints:['src/audio/demo-worker.js'],outfile:'dist/s
 await build({...options,entryPoints:['src/export/encode.js'],outfile:'dist/src/encode.js'})
 await build({...options,entryPoints:['src/lyrics/lyricsfile.js'],outfile:'dist/src/lyricsfile.js',
   banner:{js:'/*! '+await readFile('node_modules/yaml/LICENSE','utf8')+' */'}})
+await build({...options,entryPoints:['src/visualizer/three/render.js'],outfile:'dist/src/three.js',
+  banner:{js:'/*! '+await readFile('node_modules/three/LICENSE','utf8')+' */'}})
 const modules={}
-for(const name of ['encode','metadata']){
+for(const name of ['encode','metadata','three']){
   const url='/src/'+name+'.js'
   const hash=createHash('sha256').update(await readFile('dist'+url)).digest('hex').slice(0,16)
   modules[name]=url+'?v='+hash
 }
-await build({...options,entryPoints:['src/player/app.js'],outfile:'dist/src/app.js',plugins:[{
+const plugins=[{
   name:'version-local-modules',
   setup(build){
+    build.onResolve({filter:/^\.\/three\/render\.js$/},()=>({path:modules.three,external:true}))
     build.onResolve({filter:/^\.\/lyricsfile\.js$/},()=>({path:'/src/lyricsfile.js',external:true}))
     build.onResolve({filter:/^\.\/encode\.js$/},()=>({path:modules.encode,external:true}))
     build.onResolve({filter:/^\.\.\/audio\/metadata\.js$/},()=>({path:modules.metadata,external:true}))
   }
-}]})
-await build({...options,entryPoints:['src/live/watch.js'],outfile:'dist/src/watch.js'})
+}]
+await build({...options,plugins,entryPoints:['src/player/app.js'],outfile:'dist/src/app.js'})
+await build({...options,plugins,entryPoints:['src/live/watch.js'],outfile:'dist/src/watch.js'})
 await build({...options,entryPoints:['src/site/pages.js'],external:['/pulsr.js'],outfile:'dist/src/pages.js'})
 
 const footer=await readFile('src/site/footer.html','utf8')

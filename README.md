@@ -25,7 +25,7 @@ Under **Visualizer**, choose **Director Mode** to let the live 12-band meter sel
 - **Infinite City** projects audio-driven towers along an avenue. Adjust the height and street width. Mouse movement steers the camera.
 - **Ferrofluid** deforms a reflective metal surface on bass hits. Move the mouse over it and adjust spike height and count.
 
-Ferrofluid uses WebGL2 when available. A Canvas 2D fallback keeps it usable with WebGL disabled. The browser decides whether WebGL runs on hardware. The current source and locally built widget support these options. Check the published npm version before using them in an older install.
+The player and live viewer load Three.js on demand for 3D Vinyl, Liquid Chrome, Cassette, Inside the Bass, Infinite City, Ferrofluid, Director Mode and the six space scenes. The recorder uses the same renderer. A browser without WebGL 2 uses the existing Canvas versions. The standalone JavaScript and React widgets keep their lightweight renderer.
 
 ### Space visualizers
 
@@ -34,9 +34,9 @@ Select a scene in **Visualizer**, then open **Beat effects**. Move the mouse to 
 | Scene | Music response | Controls |
 | --- | --- | --- |
 | Wormhole | Bass curves a moving mesh. Strong attacks accelerate the stars. | Bend and warp |
-| Black Hole | A tilted disk bends the background. Bass hits pulse the dark core and send a wave through the disk without zooming the camera. Particles spiral into the core and the background twists around it. Dolly and Roll apply zoom to the stars only. Optional dives blend into a wormhole and back. | Bass punch, gravity, lensing and dive duration |
+| Black Hole | A tilted disk bends the background. Bass hits pulse the gas around the dark core and send a wave through the disk without zooming the camera. Particles spiral into the core and the background twists around it. Dolly and Roll apply zoom to the stars only. Optional dives blend into a wormhole and back. | Bass punch, gravity, lensing and dive duration |
 | Supernova | The star contracts on a strong attack and ejects a shell of particles. | Blast radius and turbulence |
-| Event Horizon | Starlight stretches toward a growing dark core. | Gravity and star stretch |
+| Event Horizon | Bass stretches starlight around the dark core. | Gravity and star stretch |
 | Cosmic Ocean | Different bands move rows of water under a reflected sun. | Wave height and choppiness |
 | Nebula | Twelve translucent cloud layers respond to individual frequency bands. | Cloud depth and turbulence |
 

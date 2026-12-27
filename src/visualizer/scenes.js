@@ -11,6 +11,8 @@ import {cosmos} from './cosmos.js'
 import {tunnel} from './tunnel.js'
 import {chrome} from './chrome.js'
 
+let three
+export function enableThree(draw){three=draw}
 export {styles} from './styles.js'
 export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,impact=0,fx=defaults,mirror,rhythm=beat(c,t,impact),sky) {
   const {width:w,height:h}=c.canvas
@@ -55,7 +57,11 @@ export function scene(c,bands,colors,gain,t,cover,style='Orbit',size=1,samples,i
     if(!mirror || !rhythm.shot) rhythm.shot=direct(rhythm.shot,t,amp,rhythm,fx)
   }else if(!mirror) rhythm.shot=null
   if(cinematic){
-    cinema(c,r,t,colors,amp,rhythm,fx,style,sky?.mobile)
+    cinema(c,r,t,colors,amp,rhythm,fx,style,sky?.mobile,three,!!mirror)
+  } else if(three&&(immersive||style==='3D Vinyl'||style==='Cassette'||style==='Liquid Chrome')&&
+      three(c,r,t,colors,amp,rhythm,fx,style,sky?.mobile,cover,sky?.context||(mirror?c:null),starScale,!!mirror)){
+    c.restore()
+    return
   } else if(cosmic) {
     cosmos(c,r,t,colors,amp,rhythm,fx,style,sky?.context || (mirror?c:null),sky?.mobile,starScale)
   } else if(immersive) {
