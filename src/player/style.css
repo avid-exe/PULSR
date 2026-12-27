@@ -254,6 +254,20 @@ dialog li button:not(:first-child){padding-inline:6px}
 #outputs .choices div:has(>label:nth-child(2):last-child){max-width:154px}
 #outputs .choices div label{min-width:0}
 #outputs .choices span{padding:0;font-size:12px}
+#studio #outputs .choices div{border-color:#ffffff24;background:#08080a99;border-radius:10px}
+#studio #outputs .choices label span{border-radius:7px;max-width:none}
+#motion .bar:has(#resetFx){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#studio #motion .bar button{
+  gap:6px;padding-inline:4px;white-space:nowrap;color:#eee;
+  border:1px solid #ffffff21;background:#ffffff0a
+}
+#motion .bar svg{width:15px;flex:none;stroke-width:1.8}
+#presetStatus:empty{display:none}
+#presetStatus,#presetLink{scroll-margin-bottom:10px}
+@media(hover:hover){#studio #motion .bar button:hover{background:#ffffff18;border-color:#ffffff40}}
+@media(max-width:639px) and (max-height:559px){
+  #studio #motion .bar button{font-size:11px;gap:4px}
+}
 .clipTimes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;font-size:13px}
 .clipTimes label{min-width:0}
 .clipTimes input{min-width:0;width:88px;border:1px solid #ffffff24;background:#ffffff08;border-radius:7px;color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 2px}
@@ -702,6 +716,9 @@ body :is(button,a):active{opacity:1}
   dialog .choices{margin-bottom:2px}
   #outputs .choices{margin-block:0}
   #outputs .choices legend{line-height:46px}
+  #outputs .choices div{margin-block:4px}
+  #outputs .choices div label{padding-block:3px;min-height:36px}
+  #outputs .choices div input{inset-block:-4px;height:calc(100% + 8px)}
   #outputs #shareCard{margin-bottom:8px}
   #studio #art .choices{--icon-size:var(--choice-height)}
   dialog .bar button:not(.dismiss),#speedPanel .rates button{position:relative}

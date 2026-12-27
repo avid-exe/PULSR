@@ -190,6 +190,9 @@ $('#preset').onclick=async()=>{
     field.select()
     $('#presetStatus').textContent='Copy the selected link.'+local
   }
+  if(studio.open && studio.dataset.tool==='motion'){
+    (field.hidden?$('#presetStatus'):field).scrollIntoView({block:'nearest'})
+  }
 }
 let image,video,mediaId=0, currentFile, search, transition=0, fromColors=colors, toColors=colors
 let tags={},currentFrame,waitingForCover=false
