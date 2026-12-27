@@ -1,8 +1,10 @@
 # PULSR
 
-Play a track and watch its frequencies move a ring of light. Bass sits at the bottom, mids fill the sides and treble reaches the top.
+PULSR turns music into real-time visuals in your browser. Open a local track or press Play to try **Night Signal**. Choose from 18 visualizers, match colours to cover art, sync lyrics and export a video. You can also embed the visualizer in your own player with JavaScript or React.
 
 [Open PULSR](https://pulsr-visualizer.vercel.app/) · [npm package](https://www.npmjs.com/package/pulsr-visualizer) · [@pulsrvisuals on X](https://x.com/pulsrvisuals)
+
+[Run locally](#run-locally) · [Embed the widget](#add-pulsr-to-your-site) · [Contribute](https://github.com/avid-exe/PULSR/blob/main/CONTRIBUTING.md) · [Get help](https://github.com/avid-exe/PULSR/blob/main/SUPPORT.md) · [Security](https://github.com/avid-exe/PULSR/security/policy)
 
 Press **F** for a clean fullscreen visualizer. Tap the canvas or press **Escape** to return.
 
@@ -194,7 +196,16 @@ Pass your own connected WebSocket. The module includes no relay, credentials or 
 
 ## Run locally
 
-With Node.js 20 or newer, run `npm ci` once, then `npm start` and open [PULSR](http://127.0.0.1:4180). Startup bundles the metadata reader locally. Run `npm test` to check the meter and palette.
+Use Node.js 24 to match CI. No account, API key or environment file is required.
+
+```sh
+git clone https://github.com/avid-exe/PULSR.git
+cd PULSR
+npm ci
+npm start
+```
+
+Open [the player](http://127.0.0.1:4180). Run `npm run build` after edits and reload the page. Run `npm test` for the Node test suite.
 
 Tracks with embedded artwork automatically set the record label, wave colours and background. Pick a preset to override the colours or tap the cover thumbnail to restore them. Tracks without readable artwork use the landscape and last manual preset. Artwork is read locally with music-metadata.
 
@@ -233,3 +244,15 @@ The player loads [Mediabunny and its AAC encoder](https://github.com/Vanilagy/me
 Run `npm ci`, `npm test`, `npm run build` and `npm pack ./package`. Distribute the generated package, which includes the standalone browser module and optional React entry. The root repository also contains the player and WebSocket server.
 
 Pushes to main deploy the site to Vercel. To publish the widget, bump the version in package.json and package-lock.json, commit the change and publish a GitHub release tagged `vX.Y.Z` matching that version. The `npm.yml` workflow checks the tag, tests the code and publishes the generated package with provenance using [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/). No static npm token is needed.
+
+The same release triggers the [GitHub Packages mirror](https://github.com/avid-exe/PULSR/packages). See [release notes](https://github.com/avid-exe/PULSR/releases) for published versions. Features on `main` can be newer than the npm package.
+
+## Community
+
+Start with the [contribution guide](https://github.com/avid-exe/PULSR/blob/main/CONTRIBUTING.md) and [code of conduct](https://github.com/avid-exe/PULSR/blob/main/CODE_OF_CONDUCT.md). [Report a bug or propose a feature](https://github.com/avid-exe/PULSR/issues/new/choose). For a potential vulnerability, [report privately](https://github.com/avid-exe/PULSR/security/advisories/new).
+
+## License
+
+PULSR’s original source code and widget are available under the [MIT License](https://github.com/avid-exe/PULSR/blob/main/LICENSE). Keep the copyright and license notice with copies or substantial portions of the code.
+
+The PULSR brand artwork, promotional film and previews are excluded from the code license. Third-party software, fonts and marks retain their own terms. See [third-party notices and asset credits](https://github.com/avid-exe/PULSR/blob/main/THIRD_PARTY_NOTICES.md).

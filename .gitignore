@@ -11,3 +11,8 @@ dist/
 
 *.tgz
 package/
+
+# Local project handoffs
+/AGENT_HANDOFF.md
+/MOBILE_UX_HANDOFF.md
+/PROJECT_HANDOFF.md

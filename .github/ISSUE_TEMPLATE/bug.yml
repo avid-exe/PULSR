@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a reproducible problem with the player, exports or widget.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, [report privately](https://github.com/avid-exe/PULSR/security/advisories/new).
+        Keep room links, private media, full lyrics and credentials out of this public report.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Playback or queue
+        - Visualizers or backgrounds
+        - Lyrics or fonts
+        - Recording or export
+        - Live sharing
+        - Widget or React
+        - Website or documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device, OS and browser or package version
+      placeholder: Pixel 8, Android 15, Chrome 134, portrait
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Can you reproduce it with Night Signal? Include the visualizer and relevant settings.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: For exports, include the format, resolution, clip length and last progress message.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or error messages
+      description: Redact sensitive information first.

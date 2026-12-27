@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a new scene, control, integration or improvement.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the point in your workflow where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: How should it work?
+      description: For a visualizer, explain what should move when the bass hits and what should appear in an export.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Alternatives or examples
+      description: Include relevant device constraints, accessibility needs or a public example.

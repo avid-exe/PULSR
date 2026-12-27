@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/avid-exe/PULSR/security/advisories/new
+    about: Send security details directly to the maintainer.
+  - name: Troubleshooting and support
+    url: https://github.com/avid-exe/PULSR/blob/main/SUPPORT.md
+    about: Check playback, lyrics, exports, live sharing and widget setup.
+  - name: Media rights
+    url: https://pulsr-visualizer.vercel.app/about.html#report
+    about: Find the right contact for a rights concern.
