@@ -144,7 +144,7 @@ dialog :disabled{opacity:.35;cursor:default}
 .skip{min-width:28px}
 @media(max-width:600px){
   header{gap:0;padding-inline:8px}
-  #open{font-size:12px;padding:0 8px;margin-inline:4px}
+  #open{font-size:12px;padding:0 10px}
   #open svg{display:none}
   .transport{gap:8px}
   .transport:has(.skip:not([hidden])){gap:4px}
@@ -720,8 +720,19 @@ body :is(button,a,input):focus-visible{outline-color:var(--accent)}
   dialog .bar a,dialog a.credits{display:inline-flex;align-items:center;min-height:44px}
   .rightsNote a{padding-block:13px;margin-block:-13px;line-height:18px}
 }
-@media(max-width:600px){
-  #open{margin-inline:0}
+@media(max-width:900px){
+  .tunnel header{background:linear-gradient(#08080bef,#08080ba8 58%,transparent)}
+  /* Keep a full touch target around the compact button face. */
+  header #open{
+    position:relative;isolation:isolate;min-height:44px;border:0;border-radius:10px;
+    background:transparent;color:#101012;font-weight:600;white-space:nowrap;text-shadow:none
+  }
+  #open::before{
+    content:"";position:absolute;inset:6px 0;z-index:-1;border-radius:8px;
+    background:linear-gradient(#fff,#e3e3e7);box-shadow:0 1px 4px #0004
+  }
+  header #open:hover{background:transparent;color:#101012}
+  #open:active::before{background:#d6d6da}
 }
 @media(max-width:345px){
   .transport:has(.skip:not([hidden])){gap:2px}
