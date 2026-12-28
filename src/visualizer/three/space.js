@@ -133,10 +133,10 @@ export function space({name,scene,material,u}){
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`,{side:T.DoubleSide})
-    scene.add(new T.Mesh(new T.PlaneGeometry(36,21,162,144),waves))
+    scene.add(new T.Mesh(new T.PlaneGeometry(36,23,162,158),waves))
   }
   if(name==='Nebula'){
-    scene.add(new T.Mesh(new T.PlaneGeometry(12,7),material(`
+    scene.add(new T.Mesh(new T.PlaneGeometry(16,16),material(`
       varying vec2 p;
       void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
     `,`

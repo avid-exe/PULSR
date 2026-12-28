@@ -3,8 +3,20 @@ import {deck} from './deck.js'
 import {matter} from './matter.js'
 import {space} from './space.js'
 import {flight} from './flight.js'
-import {threeStyles} from '../styles.js'
+import {threeStyles,immersiveStyles} from '../styles.js'
 import {lens} from '../ripple.js'
+
+// Convert the centred Canvas transform (pixels, Y down) to clip space
+// (normalised coordinates, Y up) without allocating a matrix per frame.
+export function frameCamera(camera,framing,m,width,height){
+  framing.set(
+    m.a,-m.c*height/width,0,2*m.e/width-1,
+    -m.b*width/height,m.d,0,1-2*m.f/height,
+    0,0,1,0,
+    0,0,0,1)
+  camera.projectionMatrix.premultiply(framing)
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+}
 
 // One offscreen context per JS realm. The player, recorder and both sides
 // of a Director crossfade submit complete frames sequentially.
@@ -15,6 +27,7 @@ export function createRenderer(){
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true})
   const camera=new T.PerspectiveCamera(30,1,.025,125)
   camera.position.z=4
+  const framing=new T.Matrix4()
   const scenes=new Map()
   const color=()=>new T.Color()
   const u={}
@@ -54,6 +67,10 @@ export function createRenderer(){
     camera.aspect=width/height
     camera.fov=Math.atan(height/(8*r))*360/Math.PI
     camera.updateProjectionMatrix()
+    // Move the view before WebGL clips the scene. Rotating the finished
+    // rectangle instead exposes its borders on tall screens and in exports.
+    const fullFrame=immersiveStyles.includes(name)
+    if(fullFrame)frameCamera(camera,framing,c.getTransform(),width,height)
     u.span.value.set(width/(2*r),height/(2*r))
     u.a.value.set(colors[0]);u.b.value.set(colors[1]);u.d.value.set(colors[2])
     const {x=0,y=0,power=0,seed=0}=fx.hover||{}
@@ -79,7 +96,12 @@ export function createRenderer(){
     const {scene,update}=scenes.get(name)||build(name)
     update(t,fx,rhythm,cover,colors,mobile,c,r)
     renderer.render(scene,camera)
-    c.drawImage(canvas,-width/2,-height/2,width,height)
+    if(fullFrame){
+      c.save()
+      c.resetTransform()
+      c.drawImage(canvas,0,0,width,height)
+      c.restore()
+    }else c.drawImage(canvas,-width/2,-height/2,width,height)
     return true
   }
   return draw
