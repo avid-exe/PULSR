@@ -25,7 +25,7 @@ Under **Visualizer**, choose **Director Mode** to let the live 12-band meter sel
 - **Infinite City** projects audio-driven towers along an avenue. Adjust the height and street width. Mouse movement steers the camera.
 - **Ferrofluid** deforms a reflective metal surface on bass hits. Move the mouse over it and adjust spike height and count.
 
-The player and live viewer load Three.js on demand for Liquid Chrome, Cassette, Inside the Bass, Infinite City, Ferrofluid, Director Mode, Wormhole, Event Horizon, Cosmic Ocean and Nebula. 3D Vinyl, Black Hole and Supernova use the original Canvas renderer. The recorder uses the same renderer. A browser without WebGL 2 uses the existing Canvas versions. The standalone JavaScript and React widgets keep their lightweight renderer.
+The player and live viewer load Three.js on demand for Liquid Chrome, Cassette, Inside the Bass, Ferrofluid, Director Mode, Wormhole, Event Horizon, Cosmic Ocean and Nebula. 3D Vinyl, Infinite City, Black Hole and Supernova use the original Canvas renderer. The recorder uses the same renderer. A browser without WebGL 2 uses the existing Canvas versions. The standalone JavaScript and React widgets keep their lightweight renderer.
 
 ### Space visualizers
 
